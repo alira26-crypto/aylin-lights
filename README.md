@@ -1,3 +1,5 @@
-# Aylin Lights website
+# Aylin Lights
 
-Public pages of the Aylin Lights shop. These files are made by `export_static.py` in the private `aylin-lights-store` repository, so change them there.
+## [Open the website](https://alira26-crypto.github.io/aylin-lights/)
+
+This page only holds the files of the website. They are made by `export_static.py` in the private store repository, so change them there.
