@@ -1,6 +1,7 @@
 // Field checks. Every form names its rules here; app.py repeats them, because a browser can be bypassed.
 const letters = v => (v.match(/\p{L}/gu) || []).length;
 const is = {
+  login: v => { const t = v.trim(); return !t ? 'Please enter your mobile number or email.' : t.includes('@') ? (MAIL.test(t) ? '' : 'Please enter an email like name@gmail.com.') : is.phone(t); },
   need: m => v => v.trim() ? '' : m,
   phone: v => /^(0092|92|0)?3\d{9}$/.test(v.replace(/[\s()+-]/g, '')) ? '' : v.trim() ? 'Please enter a mobile number like 0300 1234567.' : 'Please enter your mobile number.',
   whole: (what, need, min = 0, max = 1e8) => v => v === '' ? (need ? `Please enter the ${what}.` : '') : !/^\d+$/.test(v) ? `The ${what} must be a whole number.` : +v < min ? `The ${what} must be ${min} or more.` : +v > max ? `The ${what} is too high.` : '',
@@ -17,10 +18,10 @@ const RULES = {
     address: v => !v.trim() ? 'Please enter your full address.' : v.trim().length < 10 ? 'Please enter the full address: house, street and area.' : ''
   },
   track: { no: is.order, phone: is.phone },
-  join: { name: v => letters(v) < 3 ? 'Please enter your full name.' : '', phone: is.phone, password: v => v.length < 8 ? 'Please use at least 8 characters.' : '' },
-  signin: { phone: is.phone, password: is.need('Please enter your password.') },
-  reset: { phone: is.phone, code: v => v.replace(/\D/g, '').length === 8 ? '' : 'Please enter the 8 digit code we sent you.', password: v => v.length < 8 ? 'Please use at least 8 characters.' : '' },
-  me: { name: v => letters(v) < 3 ? 'Please enter your full name.' : '', email: v => !v.trim() || MAIL.test(v.trim()) ? '' : 'Please enter an email like name@gmail.com.' },
+  join: { name: v => letters(v) < 3 ? 'Please enter your full name.' : '', login: is.login, password: v => v.length < 8 ? 'Please use at least 8 characters.' : '' },
+  signin: { login: is.login, password: is.need('Please enter your password.') },
+  reset: { login: is.login, code: v => v.replace(/\D/g, '').length === 8 ? '' : 'Please enter the 8 digit code we sent you.', password: v => v.length < 8 ? 'Please use at least 8 characters.' : '' },
+  me: { phone: v => v.trim() ? is.phone(v) : '', name: v => letters(v) < 3 ? 'Please enter your full name.' : '', email: v => !v.trim() || MAIL.test(v.trim()) ? '' : 'Please enter an email like name@gmail.com.' },
   suggest: { text: is.need('Please write your suggestion.'), phone: v => v.trim() ? is.phone(v) : '' },
   review: { no: is.order, phone: is.phone, text: is.need('Please write a few words about the light.') },
   'a-setup': { code: v => /^\d{8}$/.test(v.trim()) ? '' : 'The setup code is 8 digits.', password: v => v.length < 8 ? 'Please use at least 8 characters.' : '' },

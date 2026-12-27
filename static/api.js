@@ -33,7 +33,7 @@ const serverApi = {
   reset: d => http('POST', '/api/reset', d),
   editMe: d => http('PUT', '/api/me', d),
   details: id => http('GET', '/api/details/' + encodeURIComponent(id)),
-  resetCode: phone => http('POST', `/api/admin/accounts/${phone}/code`),
+  resetCode: id => http('POST', `/api/admin/members/${id}/code`),
   receipt(d, file) { const f = new FormData(); f.append('no', d.no); f.append('phone', d.phone); f.append('file', file); return http('POST', '/api/receipt', f); },
   ownerOrder: d => http('POST', '/api/admin/orders', d),
   amounts: (id, d) => http('PUT', `/api/admin/orders/${id}`, d),
@@ -61,7 +61,10 @@ const deviceMember = {
   read: () => { try { return JSON.parse(localStorage.getItem('aylin.member')); } catch { return null; } },
   write(m) { try { localStorage.setItem('aylin.member', JSON.stringify(m)); } catch {} return m; },
   async me() { const m = this.read(); if (!m) throw Object.assign(Bad('Please sign in to continue.'), { status: 401 }); return { ...m, orders: [] }; },
-  async join(d) { return this.write({ email: '', city: '', address: '', saved: [], name: d.name.trim(), phone: '0' + d.phone.replace(/\D/g, '').replace(/^(0092|92|0)/, '') }); },
+  async join(d) {
+    const mail = d.login.includes('@'), login = mail ? d.login.trim().toLowerCase() : '0' + d.login.replace(/\D/g, '').replace(/^(0092|92|0)/, '');
+    return this.write({ login, phone: mail ? '' : login, email: mail ? login : '', city: '', address: '', saved: [], offers: !!d.offers, name: d.name.trim() });
+  },
   async signout() { try { localStorage.removeItem('aylin.member'); } catch {} },
   async editMe(d) { return this.write({ ...this.read(), ...d }); }
 };
@@ -104,6 +107,8 @@ const previewApi = (() => {
   return {
     ...deviceMember,
     preview: true,
+    async join(d) { const m = await deviceMember.join.call(this, d), id = m.login.replace(/[^a-z0-9]/g, '-'), old = await one('members/' + id); await put('members/' + id, { log: [], at: Date.now(), ...old, name: m.name, login: m.login, phone: m.phone, email: m.email, offers: m.offers, city: '', address: '' }); return m; },
+    async resetCode() { throw Bad('Reset codes work on the live server, not in this preview.'); },
     async details(id) { const p = (await lights()).find(p => p.id === id); return { specs: p?.specs || [], sku: p?.sku || '' }; },
     async shop() {
       const [c, p, s, sl, rl, rv] = await Promise.all([list('categories'), lights(), shopSet(), list('slides'), list('reels'), list('reviews').catch(() => [])]);
@@ -136,10 +141,10 @@ const previewApi = (() => {
     receiptUrl: u => u,
     async sale({ pct, cat }) { let n = 0; for (const { id, ...p } of await lights()) if ((!cat || p.cat === cat) && (p.price != null || p.variants?.some(v => v.price != null))) { await put('products/' + id, { ...p, disc: +pct, discType: 'percent' }); n++; } return { changed: n, products: await lights() }; },
     async message(d) {
-      let to = d.to; const all = await list('customers'); if (to.length > 1) to = to.filter(i => all.find(c => c.id === i)?.offers);
-      if (d.way === 'email') throw Bad('Email works on the live server, not in this preview.');
-      for (const c of all.filter(c => to.includes(c.id))) { const { id, ...x } = c; await put('customers/' + id, { ...x, log: [...(x.log || []), { way: d.way, text: d.text.slice(0, 300), at: Date.now() }].slice(-30) }); }
-      return { sent: to.length, customers: await list('customers') };
+      const K = d.who === 'members' ? 'members' : 'customers'; let to = d.to; const all = await list(K); if (to.length > 1) to = to.filter(i => all.find(c => c.id === i)?.offers);
+      if (d.way === 'email' && !d.opened) throw Bad('Email works on the live server, not in this preview.');
+      for (const c of all.filter(c => to.includes(c.id))) { const { id, ...x } = c; await put(K + '/' + id, { ...x, log: [...(x.log || []), { way: d.way, text: d.text.slice(0, 300), at: Date.now() }].slice(-30) }); }
+      return { sent: to.length, customers: await list('customers'), members: await list('members') };
     },
     async track(d) {
       const ph = phone(d.phone), o = await one('orders/AL-' + (String(d.no).replace(/\D/g, '') || 0));
@@ -153,7 +158,7 @@ const previewApi = (() => {
     },
     state: async () => ({ signedIn: true }),
     async all() {
-      const K = ['categories', 'coupons', 'orders', 'slides', 'reels', 'reviews', 'customers', 'suggestions'], [settings, products, ...l] = await Promise.all([shopSet(), lights(), ...K.map(list)]), D = { settings, products, mailOn: false, members: [] };
+      const K = ['categories', 'coupons', 'orders', 'slides', 'reels', 'reviews', 'customers', 'suggestions', 'members'], [settings, products, ...l] = await Promise.all([shopSet(), lights(), ...K.map(list)]), D = { settings, products, mailOn: false };
       K.forEach((k, i) => D[k] = l[i]); D.orders = D.orders.map(o => calc.total({ payments: [], receipts: [], extra: 0, ...o })).sort((a, b) => b.at - a.at);
       return D;
     },
