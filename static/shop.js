@@ -9,7 +9,7 @@ const ICON = {
   menu: '<path d="M3 7h18M3 12h18M3 17h18"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', left: '<path d="m15 5-7 7 7 7"/>', right: '<path d="m9 5 7 7-7 7"/>',
   chat: '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.800z"/><path d="M9 9.500c0 3 2.500 5.500 5.500 5.500"/>', share: '<path d="M12 15V4M8 7l4-4 4 4M5 12v8h14v-8"/>', power: '<path d="M12 3v9M6.500 7a8 8 0 1 0 11 0"/>',
   home: '<path d="M4 11l8-7 8 7v9H4z"/>', tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.500" cy="8.500" r="1"/>', box: '<path d="M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9"/>', grid: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
-  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"/>', pct: '<path d="M6 18 18 6"/><circle cx="7.500" cy="7.500" r="2.500"/><circle cx="16.500" cy="16.500" r="2.500"/>', photo: '<path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5"/><circle cx="16" cy="9" r="1.500"/>', cash: '<path d="M3 6h18v12H3z"/><circle cx="12" cy="12" r="3"/><path d="M6 9v.01M18 15v.01"/>', heart: '<path d="M12 20S4 15 4 9.200A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.200C20 15 12 20 12 20z"/>', star: '<path d="m12 3 2.700 5.800 6.300.800-4.600 4.300 1.200 6.300L12 17.100 6.400 20.200l1.200-6.300L3 9.600l6.300-.800z"/>', pause: '<path d="M8 5v14M16 5v14"/>', people: '<circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4.500a4 4 0 0 1 0 7M18 14.500c2.500.700 4 2.500 4 5.500"/>', dots: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>', play: '<path d="M8 5v14l11-7z"/>', edit: '<path d="M4 20l1-5L16 4l4 4L9 19z"/>', bin: '<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>'
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"/>', pct: '<path d="M6 18 18 6"/><circle cx="7.500" cy="7.500" r="2.500"/><circle cx="16.500" cy="16.500" r="2.500"/>', photo: '<path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5"/><circle cx="16" cy="9" r="1.500"/>', cash: '<path d="M3 6h18v12H3z"/><circle cx="12" cy="12" r="3"/><path d="M6 9v.01M18 15v.01"/>', heart: '<path d="M12 20S4 15 4 9.200A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.200C20 15 12 20 12 20z"/>', star: '<path d="m12 3 2.700 5.800 6.300.800-4.600 4.300 1.200 6.300L12 17.100 6.400 20.200l1.200-6.300L3 9.600l6.300-.800z"/>', pause: '<path d="M8 5v14M16 5v14"/>', person: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/>', lock: '<path d="M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3"/>', ok: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>', warn: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.500v.01"/>', people: '<circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4.500a4 4 0 0 1 0 7M18 14.500c2.500.700 4 2.500 4 5.500"/>', dots: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>', play: '<path d="M8 5v14l11-7z"/>', edit: '<path d="M4 20l1-5L16 4l4 4L9 19z"/>', bin: '<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>'
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 
@@ -25,8 +25,57 @@ const lineOf = i => { const p = P(i.id); if (!p) return null; const v = p.varian
 const lines = () => cart.map(lineOf).filter(i => i && i.price != null);
 const plain = () => lines().map(({ id, variant, tone, qty }) => ({ id, variant, tone, qty }));
 
-function toast(m, bad) { const t = $('#toast'); t.textContent = m; t.className = 'on' + (bad ? ' bad' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', bad ? 5200 : 2800); }
-const oops = e => { if (!e?.user) console.error(e); const el = e?.field && document.querySelector(`form [name="${e.field}"]`); if (el?.id) { mark(el, e.message); el.closest('details')?.setAttribute('open', ''); el.focus(); } toast(e?.user ? e.message : 'Something went wrong. Try again.', true); };
+// Short messages. undo = [label, function] adds one button.
+function toast(m, bad, undo) {
+  const t = $('#toast'); t.setAttribute('role', bad ? 'alert' : 'status');
+  t.innerHTML = `${ic(bad ? 'warn' : 'ok')}<span>${h(m)}</span>${undo ? `<button class="lk" id="t-undo">${h(undo[0])}</button>` : ''}<button class="tx" aria-label="Close message">${ic('x')}</button>`;
+  t.className = 'on' + (bad ? ' bad' : ''); const off = () => { t.className = ''; };
+  $('.tx', t).onclick = off; if (undo) $('#t-undo').onclick = () => { off(); undo[1](); };
+  clearTimeout(toast.t); toast.t = setTimeout(off, bad ? 7000 : undo ? 6000 : 3800);
+}
+// A question or a notice in the middle of the screen. Resolves to true when the main button is pressed.
+function ask(title, text, yes, no = 'Cancel') {
+  const from = document.activeElement;
+  return new Promise(done => {
+    const b = document.createElement('div'); b.className = 'pop';
+    b.innerHTML = `<div class="shade"></div><div class="popbox" role="alertdialog" aria-modal="true" aria-labelledby="pop-t" aria-describedby="pop-d"><h2 id="pop-t">${h(title)}</h2>${text ? `<p id="pop-d">${h(text)}</p>` : ''}<div class="row"><button class="btn" data-y="1">${h(yes)}</button>${no ? `<button class="btn line">${h(no)}</button>` : ''}</div></div>`;
+    const end = v => { b.remove(); from?.isConnected && from.focus(); done(v); }, B = () => $$('button', b);
+    document.body.append(b); B().forEach(x => x.onclick = () => end(!!x.dataset.y)); $('.shade', b).onclick = () => end(false); B().at(-1).focus();
+    b.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape') end(false); if (e.key === 'Tab') { e.preventDefault(); const l = B(); l[(l.indexOf(document.activeElement) + (e.shiftKey ? l.length - 1 : 1)) % l.length].focus(); } };
+  });
+}
+// A mistake in one box is explained under that box. Everything else gets a message at the top.
+const oops = e => {
+  if (!e?.user) console.error(e);
+  const el = e?.field && document.querySelector(`form [name="${e.field}"]`);
+  if (el?.id && el.offsetParent) { mark(el, e.message); el.closest('details')?.setAttribute('open', ''); el.focus(); return; }
+  toast(e?.user ? e.message : 'Something went wrong on our side. Please try again.', true);
+};
+
+/* Customer account: only saving a light and seeing extra details ask for it. */
+let me = null, then = null;
+const need = (why, act) => me ? act() : (then = act, gate(why));
+const first = () => me.name.split(' ')[0];
+function gate(why, mode = 'join', phone = '') {
+  const dev = api.device, W = { save: ['Sign in to save this light', 'Your saved lights will be waiting for you when you come back.'], more: ['Sign in to see all the details', 'You will see the full details of this light right away.'], '': [dev ? 'Welcome to Aylin Lights' : mode === 'signin' ? 'Welcome back' : 'Create your account', 'Save the lights you like and see full details.'] }[why || ''];
+  const pw = (id, n, ac) => `<label for="${id}">${n}<span class="pwbox"><input id="${id}" name="password" type="password" autocomplete="${ac}" maxlength="200"><button type="button" data-a="eye" aria-label="Show password">Show</button></span></label>`, ph = `<label for="j-phone">Mobile number<input id="j-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0300 1234567" value="${h(phone)}"></label>`;
+  const F = {
+    join: `<form data-f="join" class="form" novalidate><label for="j-name">Full name<input id="j-name" name="name" autocomplete="name" maxlength="80"></label>${ph}${dev ? '<p class="mut">No password is needed. Your name and saved lights stay on this device.</p>' : pw('j-pw', 'Choose a password<small class="tip">At least 8 characters</small>', 'new-password')}<button class="btn">${dev ? 'Continue' : 'Create account'}</button></form>`,
+    signin: `<form data-f="signin" class="form" novalidate>${ph}${pw('j-pw', 'Password', 'current-password')}<button class="btn">Sign in</button><button type="button" class="lk" data-a="gate" data-m="reset">Forgot your password?</button></form>`,
+    reset: `<form data-f="reset" class="form" novalidate><p>Please message us on WhatsApp from your own number. We will send you a code that works for 24 hours.</p><a class="btn line" target="_blank" rel="noopener" href="${h(wa('Hello Aylin Lights, I forgot my website password. Please send me a reset code.'))}">${ic('chat')}Ask for a code</a>${ph}<label for="j-code">Code<input id="j-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="12"></label>${pw('j-pw', 'New password<small class="tip">At least 8 characters</small>', 'new-password')}<button class="btn">Change password</button></form>`
+  };
+  gate.why = why;
+  openLayer(`<button class="ib popx" data-a="shut" aria-label="Close">${ic('x')}</button><img src="static/logo-192.webp" width="84" height="84" alt=""><h2>${mode === 'reset' ? 'Reset your password' : W[0]}</h2>${mode === 'reset' ? '' : `<p class="mut">${W[1]}</p>`}${dev ? '' : `<div class="tabs" role="group" aria-label="Account"><button data-a="gate" data-m="join" aria-pressed="${mode === 'join'}">New here</button><button data-a="gate" data-m="signin" aria-pressed="${mode === 'signin'}">I have an account</button></div>`}${F[mode]}<p class="mut foot">You can look around and order without an account.</p>`, 'gatebox');
+  $(mode === 'join' ? '#j-name' : '#j-phone').focus();
+}
+function entered(m, words) {
+  const old = saved; me = m; store.set('in', 1); saved = [...new Set([...(m.saved || []), ...old])]; store.set('saved', saved);
+  if (saved.length !== (m.saved || []).length) api.editMe({ saved }).catch(() => {});
+  const act = then; then = null; shut(); keep(draw); toast(words); if (act) act();
+}
+const fresh = () => { if (me && !api.device) api.me().then(x => { me = x; if (route() === 'account') keep(draw); }).catch(() => {}); };
+const gone = () => { me = null; saved = []; store.set('saved', []); store.set('in', 0); };
+async function loadMe() { if (!store.get('in') && !api.device) return; try { me = await api.me(); saved = me.saved || []; } catch (e) { if (e.status === 401 && store.get('in')) gone(); } }
 
 /* Addresses: real paths on the server so every page can be found on Google, #names in the preview. */
 const SRV = !!window.SERVER;
@@ -64,7 +113,7 @@ function header() {
   <a class="brand" href="#home"><img src="static/logo-192.webp" width="56" height="56" alt=""><span>Aylin Lights<small>and Power Supply</small></span></a>
   <nav class="only-l" aria-label="Main"><a href="#shop">All lights</a>${cats().slice(0, 4).map(c => `<a href="#c-${h(c.id)}">${h(c.name)}</a>`).join('')}<a href="#help">Help</a></nav>
   <form class="find" data-f="find" role="search">${ic('search')}<input id="q" type="search" placeholder="Search lights" aria-label="Search lights" value="${h(f.q)}"></form>
-  <a class="ib" href="#saved" aria-label="Saved lights">${ic('heart')}</a><button class="ib" data-a="cart" aria-label="Cart, ${n} items">${ic('cart')}<b id="cn"${n ? '' : ' hidden'}>${n}</b></button></header>`;
+  <a class="ib hh" href="#saved" aria-label="Saved lights">${ic('heart')}</a><button class="ib${me ? ' in' : ''}" data-a="account" aria-label="${me ? `Your account, ${h(first())}` : 'Sign in'}">${ic('person')}</button><button class="ib" data-a="cart" aria-label="Cart, ${n} items">${ic('cart')}<b id="cn"${n ? '' : ' hidden'}>${n}</b></button></header>`;
 }
 const flow = l => l.length < 5 ? '' : `<section class="stage" aria-label="Lights in the spotlight"><h2>In the spotlight</h2><div class="flow" id="flow" tabindex="0" role="region" aria-label="Spotlight, scroll sideways">${l.map(p => `<a href="#p-${h(p.id)}"><div class="pic">${photo(p) ? `<img src="${src(small(photo(p)))}" alt="" width="440" height="520" loading="lazy" decoding="async">` : ic('photo')}</div><b>${h(p.name)}</b><span>${price(p)}</span></a>`).join('')}</div><div class="arrows"><button class="ib" data-a="flow" data-by="-1" aria-label="Previous light">${ic('left')}</button><button class="ib" data-a="flow" data-by="1" aria-label="Next light">${ic('right')}</button><button class="ib" data-a="flowauto" aria-label="${flowAuto ? 'Pause' : 'Play'} spotlight">${ic(flowAuto ? 'pause' : 'play')}</button></div></section>`;
 const voice = () => `<section class="wrap"><div class="voice"><div><h2>Bought a light from us?</h2><p>Tell others how it looks in your home. We show reviews from real orders only.</p>${api.still ? `<a class="btn" target="_blank" rel="noopener" href="${h(wa('Hello Aylin Lights, here is my review: '))}">Write a review</a>` : '<button class="btn" data-a="revopen" data-shop="1">Write a review</button>'}</div><div><h2>Have a suggestion?</h2><p>A light we should stock, or something we can do better. The owner reads every one.</p>${api.still ? `<a class="btn line" target="_blank" rel="noopener" href="${h(wa('Hello Aylin Lights, I have a suggestion: '))}">Send a suggestion</a>` : '<button class="btn line" data-a="sugopen">Send a suggestion</button>'}</div></div></section>`;
@@ -125,7 +174,7 @@ const V = {
     ${many ? `<div class="dots${auto ? ' run' : ''}"><button class="ib" data-a="turn" data-by="-1" aria-label="Previous slide">${ic('left')}</button>${[0, ...sl].map((_, i) => `<button class="dot" data-a="slideto" data-i="${i}" aria-label="Slide ${i + 1}"${i ? '' : ' aria-current="true"'}></button>`).join('')}<button class="ib" data-a="turn" data-by="1" aria-label="Next slide">${ic('right')}</button><button class="ib" data-a="auto" aria-label="${auto ? 'Pause' : 'Play'} slides">${ic(auto ? 'pause' : 'play')}</button></div>` : ''}</section>
     ${rail('Shop by category', cats().map(c => `<a class="cat" href="#c-${h(c.id)}"><div class="pic">${cpic(c) ? `<img src="${src(small(cpic(c)))}" alt="" width="180" height="180" loading="lazy" decoding="async">` : ic('photo')}</div><span>${h(c.name)}</span></a>`).join(''), '', 'catrail')}
     ${flow((pick.length > 4 ? pick : rest).slice(0, 9))}
-    ${S.products.length ? `<section class="wrap"><div class="hd"><h2>${pick.length ? 'Our picks' : 'New lights'}</h2><a href="#shop">See all ${S.products.length}</a></div><div class="grid">${(pick.length ? pick : rest).slice(0, 8).map(p => card(p)).join('')}</div></section>` : `<section class="wrap empty"><h2>New lights are on their way</h2><p>Message us on WhatsApp to see what is in stock today.</p></section>`}
+    ${S.products.length ? `${rail(pick.length ? 'Our picks' : 'New lights', (pick.length ? pick : rest).slice(0, 12).map(p => card(p)).join(''), `<a href="#shop">See all ${S.products.length}</a>`, 'three')}` : `<section class="wrap empty"><h2>New lights are on their way</h2><p>Message us on WhatsApp to see what is in stock today.</p></section>`}
     ${sale.length > 1 ? rail('On sale now', sale.slice(0, 12).map(p => card(p)).join(''), '<a href="#sale">See all</a>') : ''}
     ${tones()}
     ${pick.length && rest.length > 4 ? rail('New lights', rest.slice(0, 12).map(p => card(p)).join(''), '<a href="#shop">See all</a>') : ''}
@@ -136,7 +185,7 @@ const V = {
   },
   shop(cat, sale) {
     const c = S.categories.find(c => c.id === cat), q = f.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    let l = S.products.filter(p => (!c || p.cat === cat) && (!sale || (p.disc && from(p)[0] != null)) && (!f.tone || p.tones?.includes(f.tone)) && q.every(w => [p.name, p.sku, p.desc, S.categories.find(c => c.id === p.cat)?.name, ...(p.specs || []).flat(), ...(p.variants || []).map(v => v.n)].join(' ').toLowerCase().includes(w)));
+    let l = S.products.filter(p => (!c || p.cat === cat) && (!sale || (p.disc && from(p)[0] != null)) && (!f.tone || p.tones?.includes(f.tone)) && q.every(w => [p.name, p.desc, S.categories.find(c => c.id === p.cat)?.name, ...(p.variants || []).map(v => v.n)].join(' ').toLowerCase().includes(w)));
     const n = p => from(p)[0] ?? Infinity;
     l.sort({ new: (a, b) => b.at - a.at, low: (a, b) => n(a) - n(b), high: (a, b) => (from(b)[0] ?? -1) - (from(a)[0] ?? -1) }[f.sort]);
     return `<section class="wrap list"><h1>${h(c?.name || (sale ? 'On sale' : '') || (f.q ? `Results for ${f.q}` : 'All lights'))}</h1>
@@ -163,13 +212,13 @@ const V = {
     <a class="btn ${pr == null ? '' : 'line'}" target="_blank" rel="noopener" href="${h(ask)}">${ic('chat')}Ask on WhatsApp</a>
     ${(x => x ? `<a class="btn line" target="_blank" rel="noopener" href="${link(x.url)}">${ic('play')}Watch the reel</a>` : '')(S.reels.find(r => r.title === p.name))}
     ${p.desc ? `<p class="desc">${h(p.desc)}</p>` : ''}
-    ${p.specs?.length || p.sku ? `<dl>${[...(p.specs || []), ...(p.sku ? [['Code', p.sku]] : [])].map(([a, b]) => `<div><dt>${h(a)}</dt><dd>${h(b)}</dd></div>`).join('')}</dl>` : ''}
+    ${p.more ? `<div class="more" id="more">${me && cur.open === id ? '<p class="mut">Loading details</p>' : `<button class="btn line" data-a="more">${ic(me ? 'plus' : 'lock')}See full details</button>${me ? '' : '<p class="mut">Please sign in to see them. It takes a few seconds.</p>'}`}</div>` : ''}
     ${SRV ? `<div class="share"><span>Share</span><a target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(p.name + ' ' + url)}">WhatsApp</a><a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}">Facebook</a><button class="lk" data-a="share">Copy link</button></div>` : ''}</div></div>
     <div class="revs"><div class="hd"><h2>Reviews</h2>${api.still ? '' : '<button class="btn line" data-a="revopen">Write a review</button>'}</div>${rv.length ? `<div class="revl">${rv.sort((a, b) => b.at - a.at).map(rev()).join('')}</div>` : '<p class="mut">No reviews yet. If you bought this light, tell others how it looks at home.</p>'}</div>
     ${more.length ? `<h2>You may also like</h2><div class="grid">${more.map(p => card(p)).join('')}</div>` : ''}</section>${old.length > 1 ? rail('Seen recently', old.map(p => card(p)).join('')) : ''}`;
   },
   checkout() {
-    const l = lines(), s = S.settings, d = store.get('draft', {});
+    const l = lines(), s = S.settings, d = { ...(me && { name: me.name, phone: me.phone, email: me.email, city: me.city, address: me.address }), ...Object.fromEntries(Object.entries(store.get('draft', {})).filter(([, v]) => v)) };
     if (!l.length) return `<section class="wrap empty"><h1>Your cart is empty</h1><p>Add a light and come back here to order it.</p><a class="btn" href="#shop">Shop all lights</a></section>`;
     const towns = 'Lahore,Karachi,Islamabad,Rawalpindi,Faisalabad,Multan,Gujranwala,Sialkot,Peshawar,Quetta,Hyderabad,Bahawalpur,Sargodha,Gujrat,Sahiwal,Sheikhupura,Jhelum,Abbottabad,Rahim Yar Khan,Sukkur'.split(',');
     const fld = (k, n, a = '') => `<label for="o-${k}">${n}<input id="o-${k}" name="${k}" value="${h(d[k])}" ${a}></label>`;
@@ -189,7 +238,16 @@ const V = {
     ${o.pay !== 'cod' ? payBox(o, o.phone) : ''}${orderBox(o)}
     <div class="row"><a class="btn" target="_blank" rel="noopener" href="${h(wa(t))}">${ic('chat')}Send order on WhatsApp</a><a class="btn line" href="#shop">Keep shopping</a></div></section>`;
   },
-  saved() { const l = saved.map(P).filter(Boolean); return `<section class="wrap list"><h1>Saved lights</h1>${l.length ? `<div class="grid" style="margin-top:26px">${l.map(card).join('')}</div>` : `<div class="empty"><p>Tap the heart on a light to keep it here while you decide.</p><a class="btn" href="#shop">Shop all lights</a></div>`}</section>`; },
+  saved() {
+    if (!me) return `<section class="wrap empty"><h1>Your saved lights</h1><p>Please sign in to see the lights you saved.</p><button class="btn" data-a="account">Sign in</button></section>`;
+    const l = saved.map(P).filter(Boolean); return `<section class="wrap list"><h1>Saved lights</h1>${l.length ? `<div class="grid" style="margin-top:26px">${l.map(card).join('')}</div>` : `<div class="empty"><p>You have not saved any lights yet. Tap the heart on a light to keep it here.</p><a class="btn" href="#shop">Shop all lights</a></div>`}</section>`;
+  },
+  account() {
+    if (!me) return `<section class="wrap empty"><h1>Your account</h1><p>Please sign in to see your details${api.device ? '' : ', orders'} and saved lights.</p><button class="btn" data-a="account">Sign in</button></section>`;
+    const f = (k, n, a = '') => `<label for="me-${k}">${n}<input id="me-${k}" name="${k}" value="${h(me[k])}" ${a}></label>`;
+    return `<section class="wrap co"><div class="hd"><h1>Hello, ${h(first())}</h1><button class="btn line" data-a="leave">Sign out</button></div><div class="two"><form data-f="me" class="form" novalidate><h2>Your details</h2><p class="mut">We fill these in for you at checkout.</p>${f('name', 'Full name', 'autocomplete="name" maxlength="80"')}<label for="me-ph">Mobile number<input id="me-ph" value="${h(me.phone)}" readonly></label>${f('email', 'Email, if you have one', 'type="email" autocomplete="email" maxlength="120"')}${f('city', 'City', 'autocomplete="address-level2" maxlength="60"')}${f('address', 'Address', 'autocomplete="street-address" maxlength="300"')}<button class="btn">Save my details</button></form>
+    <div class="form">${api.device ? '' : `<h2>Your orders</h2>${me.orders?.length ? `<ul class="myo">${me.orders.map(o => `<li><details><summary><b>${h(o.id)}</b><span>${STEP[o.status]}</span><span>${rs(o.total)}</span></summary>${orderBox(o)}</details></li>`).join('')}</ul>` : '<p class="mut">Orders you place while signed in show up here.</p>'}`}<h2>Saved lights</h2><p>${saved.length ? `You have ${saved.length} saved ${saved.length === 1 ? 'light' : 'lights'}.` : 'You have not saved any lights yet.'}</p><a class="btn line" href="#${saved.length ? 'saved' : 'shop'}">${saved.length ? 'See saved lights' : 'Shop all lights'}</a></div></div></section>`;
+  },
   help() {
     const s = S.settings, pay = (s.pays || []).map(p => p.id === 'cod' ? 'cash on delivery' : p.name).join(', ').replace(/, ([^,]*)$/, ' or $1'), fee = s.deliveryFee == null ? 'We tell you the delivery charge by phone before we send your order.' : `Delivery is ${s.deliveryFee ? rs(s.deliveryFee) : 'free'}.${s.freeOver != null ? ` Orders of ${rs(s.freeOver)} or more go free.` : ''}`;
     const q = [['How do I order?', 'Add lights to your cart, open Checkout and fill in your address. We call you to confirm before we send anything. For a light without a price, ask us on WhatsApp.'], ['How can I pay?', `You can pay by ${pay}.`], ['What does delivery cost?', fee], ...(api.still ? [] : [['How do I check my order?', 'Open Track your order and enter your order number and mobile number.']]), ...(s.policy ? [['Returns and exchange', s.policy]] : [])];
@@ -225,7 +283,7 @@ function tones() {
 const saveCart = () => { store.set('cart', cart); coupon = null; const n = cart.reduce((a, i) => a + i.qty, 0), b = $('#cn'); if (b) { b.textContent = n; b.hidden = !n; b.parentElement.setAttribute('aria-label', `Cart, ${n} items`); } };
 function add(i) {
   const p = P(i.id), had = cart.filter(x => x.id === i.id).reduce((a, x) => a + x.qty, 0);
-  if (p.stock != null && had + i.qty > p.stock) return toast(had ? `You have ${had} in your cart and we have ${p.stock} in stock.` : `Only ${p.stock} in stock.`, true), false;
+  if (p.stock != null && had + i.qty > p.stock) return toast(had ? `You already have ${had} in your cart, and we have ${p.stock} in stock.` : `We have only ${p.stock} of these in stock.`, true), false;
   const e = cart.find(x => x.id === i.id && x.variant === i.variant && x.tone === i.tone);
   e ? e.qty += i.qty : cart.push(i); saveCart(); tell('AddToCart', { content_ids: [i.id], content_type: 'product', value: lineOf(i).price * i.qty, currency: 'PKR' }); return true;
 }
@@ -284,9 +342,9 @@ function draw() {
   const r = route();
   if (r === 'admin' || r.startsWith('admin-')) return openAdmin();
   document.body.className = '';
-  const view = r.startsWith('p-') ? V.product(r.slice(2)) : r.startsWith('c-') ? V.shop(r.slice(2)) : r === 'shop' ? V.shop() : r === 'sale' ? V.shop(null, true) : r === 'tones' ? V.home() : (['checkout', 'done', 'track', 'saved', 'help', 'lost'].includes(r) ? V[r]() : V.home());
+  const view = r.startsWith('p-') ? V.product(r.slice(2)) : r.startsWith('c-') ? V.shop(r.slice(2)) : r === 'shop' ? V.shop() : r === 'sale' ? V.shop(null, true) : r === 'tones' ? V.home() : (['checkout', 'done', 'track', 'saved', 'account', 'help', 'lost'].includes(r) ? V[r]() : V.home());
   $('#app').innerHTML = `${header()}<main id="main" tabindex="-1">${view}</main>${footer()}`;
-  wire($('#app')); frame(); show(); spotlight(); codes();
+  wire($('#app')); frame(); show(); spotlight(); codes(); if (cur.open && r === 'p-' + cur.open) fullDetails();
   if (last !== r) { shut(); if (r === 'tones') $('#tones').scrollIntoView(); else if (last !== undefined) { scrollTo(0, stepped ? 0 : spots[r] || 0); if (stepped) $('#main').focus({ preventScroll: true }); } stepped = false; }
   const p = r.startsWith('p-') && P(r.slice(2)), c = r.startsWith('c-') && S.categories.find(c => c.id === r.slice(2));
   document.title = p ? `${p.name} | Aylin Lights` : c ? `${c.name} | Aylin Lights` : S.settings.seoTitle || 'Aylin Lights & Power Supply';
@@ -294,52 +352,75 @@ function draw() {
 }
 const frame = () => { for (const s of $$('.room')) s.setAttribute('viewBox', innerWidth < 760 ? '690 0 720 900' : '0 0 1600 900'); };
 addEventListener('resize', () => { frame(); const t = $('#track'); if (t) t.scrollTo({ left: slideNow(t) * t.clientWidth }); });
-function openAdmin() { clearInterval(timer); clearInterval(flowTimer); if (window.Admin) return Admin.open(); const s = document.createElement('script'); s.src = 'static/admin.js' + (window.ADMINV ? '?v=' + ADMINV : ''); s.onload = () => Admin.open(); s.onerror = () => toast('Admin did not load. Reload the page.', true); document.body.append(s); }
-const keep = fn => { const y = scrollY; fn(); scrollTo(0, y); };
+function openAdmin() { clearInterval(timer); clearInterval(flowTimer); if (window.Admin) return Admin.open(); const s = document.createElement('script'); s.src = 'static/admin.js' + (window.ADMINV ? '?v=' + ADMINV : ''); s.onload = () => Admin.open(); s.onerror = () => toast('The admin did not load. Please refresh the page.', true); document.body.append(s); }
+// Redraw without losing anyone's place, down the page or along a slider.
+const keep = fn => { const y = scrollY, side = () => $$('.rail,.track,.flow,.chips,.reel'), x = side().map(e => e.scrollLeft); fn(); scrollTo(0, y); const now = side(); if (now.length === x.length) now.forEach((e, i) => { e.scrollLeft = x[i]; }); };
 
 const A = {
-  menu: () => openLayer(`<div class="sh"><h2>Menu</h2><button class="ib" data-a="shut" aria-label="Close menu">${ic('x')}</button></div><nav class="mn"><a href="#shop">All lights</a>${cats().map(c => `<a href="#c-${h(c.id)}">${h(c.name)}</a>`).join('')}${api.still ? '' : '<a href="#track">Track order</a>'}<a href="#help">Help</a></nav>`, 'left'),
+  menu: () => openLayer(`<div class="sh"><h2>Menu</h2><button class="ib" data-a="shut" aria-label="Close menu">${ic('x')}</button></div><nav class="mn"><a href="#shop">All lights</a>${cats().map(c => `<a href="#c-${h(c.id)}">${h(c.name)}</a>`).join('')}<a href="#saved">Saved lights</a>${api.still ? '' : '<a href="#track">Track order</a>'}<a href="#help">Help</a></nav>`, 'left'),
   cart: drawCart, shut,
   sw() { lit = !lit; $('.hero').classList.toggle('off', !lit); $('.sw').setAttribute('aria-pressed', lit); $('.sw span').textContent = lit ? 'Switch off' : 'Switch on'; },
   tone(e) { tone = e.dataset.t; $('.hero').dataset.tone = tone; if (!lit) A.sw(); $$('.plate [data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === tone)); },
   bytone(e) { go('shop'); f = { q: '', tone: e.dataset.t, sort: 'new' }; if (SRV) draw(); },
-  skip() { $('#main').focus(); }, slide(b) { const r = $('.rail', b.closest('.railbox')); r.scrollBy({ left: b.dataset.by * r.clientWidth * .8, behavior: calm ? 'auto' : 'smooth' }); },
+  skip() { $('#main').focus(); }, slide(b) { const r = $('.rail', b.closest('.railbox')); r.scrollBy({ left: b.dataset.by * (r.closest('.three') ? r.clientWidth - 24 : r.clientWidth * .8), behavior: calm ? 'auto' : 'smooth' }); },
   turn(b) { if (auto) A.auto(); turn(slideNow($('#track')) + +b.dataset.by); }, slideto(b) { if (auto) A.auto(); turn(+b.dataset.i); },
   auto() { auto = !auto; $('.dots')?.classList.toggle('run', auto); const b = $('[data-a=auto]'); if (b) { b.innerHTML = ic(auto ? 'pause' : 'play'); b.setAttribute('aria-label', `${auto ? 'Pause' : 'Play'} slides`); } },
   tick(b) { ticking = !ticking; $('.tick').classList.toggle('stop', !ticking); b.innerHTML = ic(ticking ? 'pause' : 'play'); b.setAttribute('aria-label', `${ticking ? 'Pause' : 'Play'} messages`); },
-  save(b) { const id = b.dataset.id, on = !saved.includes(id); saved = on ? [id, ...saved] : saved.filter(x => x !== id); store.set('saved', saved); $$(`.heart[data-id="${CSS.escape(id)}"]`).forEach(x => { x.setAttribute('aria-pressed', on); x.setAttribute('aria-label', `${on ? 'Remove' : 'Save'} ${P(id).name}`); }); toast(on ? 'Saved' : 'Removed from saved lights'); if (route() === 'saved') keep(draw); },
+  save(b) {
+    const id = b.dataset.id;
+    need('save', async () => {
+      const was = saved, on = !saved.includes(id), show = () => { store.set('saved', saved); $$(`.heart[data-id="${CSS.escape(id)}"]`).forEach(x => { const y = saved.includes(id); x.setAttribute('aria-pressed', y); x.setAttribute('aria-label', `${y ? 'Remove' : 'Save'} ${P(id).name}`); }); if (route() === 'saved') keep(draw); };
+      if (!on && b.dataset.fresh) return; saved = on ? [id, ...saved] : saved.filter(x => x !== id); show();
+      try { await api.editMe({ saved }); toast(on ? `${P(id).name} is saved to your list.` : 'Removed from your saved lights.', false, on ? ['View list', () => go('saved')] : ['Undo', () => A.save({ dataset: { id } })]); }
+      catch (e) { saved = was; show(); if (e.status === 401) { gone(); then = () => A.save(b); gate('save', 'signin'); } else oops(e); }
+    });
+  },
+  more() { need('more', () => { cur.open = cur.id; keep(draw); fullDetails(); }); },
+  gate(b) { gate(gate.why, b.dataset.m, $('#j-phone')?.value || ''); }, account: () => me ? (go('account'), fresh()) : (then = () => go('account'), gate('')),
+  eye(b) { const i = b.previousElementSibling, on = i.type === 'password'; i.type = on ? 'text' : 'password'; b.textContent = on ? 'Hide' : 'Show'; b.setAttribute('aria-label', on ? 'Hide password' : 'Show password'); },
+  async leave() { if (!await ask('Sign out?', api.device ? 'Your name and saved lights will be removed from this device.' : 'Your saved lights stay in your account.', 'Sign out', 'Stay signed in')) return; await api.signout(); gone(); go('home'); toast('You are signed out. See you soon.'); },
   revopen(b) { revFor = b.dataset.shop ? 'shop' : cur.id; openLayer(`<div class="sh"><h2>Write a review</h2><button class="ib" data-a="shut" aria-label="Close">${ic('x')}</button></div><form data-f="review" class="form" style="padding:20px" novalidate><fieldset><legend>Your stars</legend><div class="pick">${[1, 2, 3, 4, 5].map(i => `<label><input type="radio" name="stars" value="${i}" aria-label="${i} ${i === 1 ? 'star' : 'stars'}">${ic('star')}</label>`).join('')}</div></fieldset><label for="v-text">Your review<textarea id="v-text" name="text" rows="4" maxlength="800"></textarea></label><label for="v-no">Order number<input id="v-no" name="no" placeholder="AL-1001"></label><label for="v-phone">Mobile number used for the order<input id="v-phone" name="phone" type="tel" placeholder="0300 1234567"></label><p class="mut">Reviews need a real order. We show your first name only.</p><button class="btn">Send review</button></form>`); },
   reset() { f = { q: '', tone: '', sort: 'new' }; go('shop'); },
   clearq() { f.q = ''; draw(); },
   quick(e) { if (add({ id: e.dataset.id, variant: '', tone: P(e.dataset.id).tones?.[0] || '', qty: 1 })) drawCart(); },
   var(e) { cur.variant = e.dataset.v; keep(draw); }, ptone(e) { cur.tone = e.dataset.t; keep(draw); },
-  'q-'() { cur.qty = Math.max(1, cur.qty - 1); $('#qty').textContent = cur.qty; saveLine(); }, 'q+'() { const p = P(cur.id); if (p.stock != null && cur.qty >= p.stock) return toast(`Only ${p.stock} in stock.`, true); cur.qty++; $('#qty').textContent = cur.qty; saveLine(); },
+  'q-'() { cur.qty = Math.max(1, cur.qty - 1); $('#qty').textContent = cur.qty; saveLine(); }, 'q+'() { const p = P(cur.id); if (p.stock != null && cur.qty >= p.stock) return toast(`We have only ${p.stock} of these in stock.`, true); cur.qty++; $('#qty').textContent = cur.qty; saveLine(); },
   add() { const { id, variant, tone, qty } = cur; if (add({ id, variant, tone, qty })) drawCart(); },
   now() { const { id, variant, tone, qty } = cur; if (cart.some(x => x.id === id && x.variant === variant && x.tone === tone) || add({ id, variant, tone, qty })) go('checkout'); },
   thumb(e) { const r = $('#reel'); r.scrollTo({ left: r.clientWidth * e.dataset.i, behavior: 'smooth' }); },
   'c-'(e) { const i = cart[e.dataset.i]; if (--i.qty < 1) cart.splice(e.dataset.i, 1); saveCart(); drawCart(); recheck(); },
   'c+'(e) { const i = cart[e.dataset.i]; add({ ...i, qty: 1 }); drawCart(); recheck(); },
-  crm(e) { cart.splice(e.dataset.i, 1); saveCart(); drawCart(); recheck(); },
-  async share() { try { await navigator.clipboard.writeText(location.origin + path('p-' + cur.id)); toast('Link copied'); } catch { toast('Copy did not work. Copy the address bar instead.', true); } },
+  crm(e) { const [x] = cart.splice(e.dataset.i, 1), redo = () => { saveCart(); if ($('.sheet.cart')) drawCart(); recheck(); }; redo(); toast(`${P(x.id).name} is removed from your cart.`, false, ['Undo', () => { cart.push(x); redo(); }]); },
+  async share() { try { await navigator.clipboard.writeText(location.origin + path('p-' + cur.id)); toast('The link is copied.'); } catch { toast('We could not copy the link. Please copy it from the address bar.', true); } },
   sugopen() { openLayer(`<div class="sh"><h2>Send a suggestion</h2><button class="ib" data-a="shut" aria-label="Close">${ic('x')}</button></div><form data-f="suggest" class="form" style="padding:20px" novalidate><label for="g-text">Your suggestion<textarea id="g-text" name="text" rows="5" maxlength="1000"></textarea></label><label for="g-name">Your name, if you like<input id="g-name" name="name" maxlength="80" autocomplete="name"></label><label for="g-phone">Mobile number, if you want an answer<input id="g-phone" name="phone" type="tel" autocomplete="tel" placeholder="0300 1234567"></label><button class="btn">Send suggestion</button></form>`); },
-  async copy(b) { try { await navigator.clipboard.writeText(b.dataset.t); toast('Copied'); } catch { toast('Copy did not work. Hold the number to select it.', true); } },
+  async copy(b) { try { await navigator.clipboard.writeText(b.dataset.t); toast('The number is copied.'); } catch { toast('We could not copy the number. Please hold it to select it.', true); } },
   flowauto(b) { flowAuto = !flowAuto; b.innerHTML = ic(flowAuto ? 'pause' : 'play'); b.setAttribute('aria-label', `${flowAuto ? 'Pause' : 'Play'} spotlight`); },
   flow(b) { const f = $('#flow'), n = f.children.length, i = flowNow(f) + +b.dataset.by; flowTo(f, Math.max(0, Math.min(n - 1, i))); },
   async code(e) { const c = $('#o-code').value.trim(); if (!c) { coupon = null; return $('#sum').innerHTML = summary(); } e.disabled = true; try { coupon = await api.coupon(c, plain()); $('#sum').innerHTML = summary(); } catch (x) { e.disabled = false; coupon = null; oops(x); } }
 };
+async function fullDetails() {
+  const id = cur.id, box = () => cur.id === id && $('#more'); if (!box()) return;
+  try { const d = await api.details(id); if (box()) $('#more').innerHTML = `<h2>Full details</h2><dl>${[...d.specs, ...(d.sku ? [['Code', d.sku]] : [])].map(([a, b]) => `<div><dt>${h(a)}</dt><dd>${h(b)}</dd></div>`).join('')}</dl>`; }
+  catch (e) { cur.open = ''; if (e.status === 401) { gone(); keep(draw); then = () => A.more(); gate('more', 'signin'); } else { keep(draw); oops(e); } }
+}
 const saveLine = () => { const p = P(cur.id), x = calc.price(p, p.variants?.find(v => v.n === cur.variant)); if ($('#save')) $('#save').textContent = `You save ${rs((x.list - x.price) * cur.qty)}`; };
 const recheck = () => { if (route() === 'checkout') $('.co') && keep(draw); };
+async function entry(fm, call, words) { const b = $('.btn:not(.line)', fm); b.disabled = true; try { const m = await call(); entered(m, words(m)); fresh(); } catch (e) { b.disabled = false; oops(e); } }
 const F = {
   find(d, fm) { f.q = $('input', fm).value; f.tone = ''; if (!f.q.trim()) return $('input', fm).focus(); go('shop'); },
   async order(d, fm) {
-    if (api.still) { const o = cartSum(); const t = `Hello Aylin Lights, I want to order:\n${o.items.map(i => `${i.qty} x ${i.p.name}${i.variant ? `, ${i.variant}` : ''}${i.tone ? `, ${TONES[i.tone][0]}` : ''}: ${rs(i.price * i.qty)}`).join('\n')}\nTotal ${rs(o.total)}${o.fee == null ? ' plus delivery' : ''}\nPayment: ${PAYS[d.pay]}\n\n${d.name}\n${d.phone}\n${d.address}, ${d.city}${d.note ? `\nNote: ${d.note}` : ''}`; const a = document.createElement('a'); a.href = wa(t); a.target = '_blank'; a.rel = 'noopener'; a.click(); return toast('Press send in WhatsApp to finish your order.'); }
+    if (api.still) { const o = cartSum(); const t = `Hello Aylin Lights, I want to order:\n${o.items.map(i => `${i.qty} x ${i.p.name}${i.variant ? `, ${i.variant}` : ''}${i.tone ? `, ${TONES[i.tone][0]}` : ''}: ${rs(i.price * i.qty)}`).join('\n')}\nTotal ${rs(o.total)}${o.fee == null ? ' plus delivery' : ''}\nPayment: ${PAYS[d.pay]}\n\n${d.name}\n${d.phone}\n${d.address}, ${d.city}${d.note ? `\nNote: ${d.note}` : ''}`; const a = document.createElement('a'); a.href = wa(t); a.target = '_blank'; a.rel = 'noopener'; a.click(); return toast('WhatsApp is open with your order. Please press send to finish.'); }
     const b = $('#place'); b.disabled = true; b.textContent = 'Placing your order';
     let key = store.get('key'); if (!key) store.set('key', key = Math.random().toString(36).slice(2) + Date.now().toString(36));
-    try { cur.order = await api.order({ ...d, coupon: coupon?.code, items: plain(), key }); cart = []; saveCart(); store.set('key', null); store.set('draft', { ...d, note: '' }); tell('Purchase', { value: cur.order.total, currency: 'PKR', order: cur.order.id, content_ids: cur.order.items.map(i => i.id), content_type: 'product' }); go('done'); api.shop().then(x => S = x).catch(() => {}); }
+    try { cur.order = await api.order({ ...d, coupon: coupon?.code, items: plain(), key }); cart = []; saveCart(); store.set('key', null); store.set('draft', { ...d, note: '' }); tell('Purchase', { value: cur.order.total, currency: 'PKR', order: cur.order.id, content_ids: cur.order.items.map(i => i.id), content_type: 'product' }); go('done'); fresh(); api.shop().then(x => S = x).catch(() => {}); }
     catch (e) { b.disabled = false; b.textContent = 'Place order'; oops(e); }
   },
-  async review(d, fm) { if (!d.stars) { $('.pick').focus?.(); throw Bad('Choose 1 to 5 stars.'); } const b = $('.btn', fm); b.disabled = true; try { await api.review({ ...d, stars: +d.stars, product: revFor }); shut(); toast('Thank you. Your review shows here after we check it.'); } catch (e) { b.disabled = false; oops(e); } },
-  async suggest(d, fm) { const b = $('.btn', fm); b.disabled = true; try { await api.suggest(d); shut(); toast('Thank you. We got your suggestion.'); } catch (e) { b.disabled = false; oops(e); } },
+  join: (d, fm) => entry(fm, () => api.join(d), m => `Welcome, ${m.name.split(' ')[0]}. ${api.device ? 'You are all set.' : 'Your account is ready.'}`),
+  signin: (d, fm) => entry(fm, () => api.signin(d), m => `Welcome back, ${m.name.split(' ')[0]}.`),
+  reset: (d, fm) => entry(fm, () => api.reset(d), () => 'Your password is changed and you are signed in.'),
+  async me(d, fm) { const b = $('.btn', fm); b.disabled = true; try { Object.assign(me, await api.editMe(d)); toast('Your details are saved.'); } catch (e) { oops(e); } b.disabled = false; },
+  async review(d, fm) { if (!d.stars) { $('.pick').focus?.(); throw Bad('Please choose 1 to 5 stars.'); } const b = $('.btn', fm); b.disabled = true; try { await api.review({ ...d, stars: +d.stars, product: revFor }); shut(); toast('Thank you for your review. It will appear here once we have checked it.'); } catch (e) { b.disabled = false; oops(e); } },
+  async suggest(d, fm) { const b = $('.btn', fm); b.disabled = true; try { await api.suggest(d); shut(); toast('Thank you. We have received your suggestion.'); } catch (e) { b.disabled = false; oops(e); } },
   async track(d, fm) { const b = $('button', fm); b.disabled = true; try { const o = await api.track(d); const steps = o.status === 'cancelled' ? ['new', 'cancelled'] : ['new', 'confirmed', 'shipped', 'delivered'], at = steps.indexOf(o.status); $('#found').innerHTML = `<h2>${h(o.id)}: ${STEP[o.status]}</h2><ol class="steps">${steps.map((s, i) => { const t = o.log.filter(l => l[0] === s).pop(); return `<li class="${i <= at ? 'on' : ''}">${STEP[s]}<small>${i <= at && t ? new Date(t[1]).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''}</small></li>`; }).join('')}</ol>${o.due > 0 && o.status !== 'cancelled' ? payBox(o, d.phone) : ''}${orderBox(o)}`; } catch (e) { $('#found').innerHTML = ''; oops(e); } b.disabled = false; }
 };
 
@@ -351,7 +432,7 @@ document.addEventListener('click', e => {
 document.addEventListener('submit', e => { e.preventDefault(); const fm = e.target; if (!check(fm)) return; const fn = F[fm.dataset.f] || window.Admin?.forms[fm.dataset.f]; if (fn) Promise.resolve(fn(Object.fromEntries(new FormData(fm)), fm)).catch(oops); });
 document.addEventListener('input', e => { if (e.target.id === 'cmpr') $('#cmp').style.setProperty('--x', e.target.value + '%'); });
 document.addEventListener('change', async e => {
-  if (e.target.id === 'rc-file') { const t = e.target, file = t.files[0]; if (!file) return; const n = t.previousSibling; t.disabled = true; n.textContent = 'Sending'; try { await api.receipt({ no: t.dataset.no, phone: t.dataset.ph }, file); n.textContent = 'Screenshot sent'; toast('We got your payment screenshot. We will check it and confirm.'); } catch (x) { t.disabled = false; n.textContent = 'Send payment screenshot'; oops(x); } }
+  if (e.target.id === 'rc-file') { const t = e.target, file = t.files[0]; if (!file) return; const n = t.previousSibling; t.disabled = true; n.textContent = 'Sending'; try { await api.receipt({ no: t.dataset.no, phone: t.dataset.ph }, file); n.textContent = 'Screenshot sent'; toast('Thank you. We have received your screenshot and will confirm your payment soon.'); } catch (x) { t.disabled = false; n.textContent = 'Send payment screenshot'; oops(x); } }
   if (e.target.id === 'fsort') { f.sort = e.target.value; keep(draw); } if (e.target.id === 'ftone') { f.tone = e.target.value; keep(draw); } });
 document.addEventListener('input', e => { const fm = e.target.closest('[data-f=order]'); if (fm) store.set('draft', Object.fromEntries(new FormData(fm))); });
 document.addEventListener('keydown', e => {
@@ -370,7 +451,7 @@ function pixels() {
   if (pixelId) { const q = window.fbq = function () { q.callMethod ? q.callMethod.apply(q, arguments) : q.queue.push(arguments); }; q.push = q; q.loaded = true; q.version = '2.0'; q.queue = []; load('https://connect.facebook.net/en_US/fbevents.js'); fbq('init', pixelId); fbq('track', 'PageView'); }
 }
 async function boot() {
-  try { S = window.DATA || await api.shop(); window.DATA = null; pixels(); cart = cart.filter(i => P(i.id)); draw(); }
-  catch (e) { $('#app').innerHTML = `<div class="boot"><img src="static/logo-192.png" width="96" height="96" alt="Aylin Lights"><p>${h(e.user ? e.message : 'The shop did not load.')}</p><button class="btn" data-a="again">Try again</button></div>`; }
+  try { S = window.DATA || await api.shop(); window.DATA = null; pixels(); cart = cart.filter(i => P(i.id)); draw(); await loadMe(); if (me && !route().startsWith('admin') && !$('.sheet')) keep(draw); }
+  catch (e) { $('#app').innerHTML = `<div class="boot"><img src="static/logo-192.png" width="96" height="96" alt="Aylin Lights"><p>${h(e.user ? e.message : 'We could not load the shop. Please check your internet and try again.')}</p><button class="btn" data-a="again">Try again</button></div>`; }
 }
 A.again = boot; boot();

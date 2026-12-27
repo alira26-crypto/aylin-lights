@@ -7,15 +7,15 @@ async function http(method, url, data, onProgress) {
     const x = new XMLHttpRequest();
     x.open(method, url); x.setRequestHeader('X-Aylin', '1');
     x.upload.onprogress = e => onProgress?.(e.loaded / e.total);
-    x.onerror = () => no(Bad('No connection. Check your internet and try again.'));
-    x.onload = () => { let d = {}; try { d = JSON.parse(x.responseText); } catch {} x.status < 300 ? ok(d) : no(Bad(d.error || 'Upload failed. Try again.')); };
+    x.onerror = () => no(Bad('You seem to be offline. Please check your internet and try again.'));
+    x.onload = () => { let d = {}; try { d = JSON.parse(x.responseText); } catch {} x.status < 300 ? ok(d) : no(Bad(d.error || 'The upload did not finish. Please try again.')); };
     x.send(data);
   });
   let r;
   try { r = await fetch(url, { method, headers: { 'X-Aylin': '1', ...(data && { 'Content-Type': 'application/json' }) }, body: data && JSON.stringify(data) }); }
-  catch { throw Bad('No connection. Check your internet and try again.'); }
+  catch { throw Bad('You seem to be offline. Please check your internet and try again.'); }
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(Bad(d.error || 'Something went wrong. Try again.'), { status: r.status, field: d.field });
+  if (!r.ok) throw Object.assign(Bad(d.error || 'Something went wrong on our side. Please try again.'), { status: r.status, field: d.field });
   return d;
 }
 
@@ -26,6 +26,14 @@ const serverApi = {
   track: d => http('POST', '/api/track', d),
   review: d => http('POST', '/api/review', d),
   suggest: d => http('POST', '/api/suggest', d),
+  me: () => http('GET', '/api/me'),
+  join: d => http('POST', '/api/join', d),
+  signin: d => http('POST', '/api/signin', d),
+  signout: () => http('POST', '/api/signout', {}),
+  reset: d => http('POST', '/api/reset', d),
+  editMe: d => http('PUT', '/api/me', d),
+  details: id => http('GET', '/api/details/' + encodeURIComponent(id)),
+  resetCode: phone => http('POST', `/api/admin/accounts/${phone}/code`),
   receipt(d, file) { const f = new FormData(); f.append('no', d.no); f.append('phone', d.phone); f.append('file', file); return http('POST', '/api/receipt', f); },
   ownerOrder: d => http('POST', '/api/admin/orders', d),
   amounts: (id, d) => http('PUT', `/api/admin/orders/${id}`, d),
@@ -46,27 +54,39 @@ const serverApi = {
   upload(file, p) { const f = new FormData(); f.append('file', file); return http('POST', '/api/admin/upload', f, p); }
 };
 
+// Without a server there is nowhere safe to check a password, so none is asked for:
+// the person's name, number and saved lights stay on their own device.
+const deviceMember = {
+  device: true,
+  read: () => { try { return JSON.parse(localStorage.getItem('aylin.member')); } catch { return null; } },
+  write(m) { try { localStorage.setItem('aylin.member', JSON.stringify(m)); } catch {} return m; },
+  async me() { const m = this.read(); if (!m) throw Object.assign(Bad('Please sign in to continue.'), { status: 401 }); return { ...m, orders: [] }; },
+  async join(d) { return this.write({ email: '', city: '', address: '', saved: [], name: d.name.trim(), phone: '0' + d.phone.replace(/\D/g, '').replace(/^(0092|92|0)/, '') }); },
+  async signout() { try { localStorage.removeItem('aylin.member'); } catch {} },
+  async editMe(d) { return this.write({ ...this.read(), ...d }); }
+};
+
 // Preview: the same rules as app.py, kept in the page's own database.
 const previewApi = (() => {
   let db;
-  const wait = (p, ms = 12000) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(Bad('The shop is taking too long to load. Reload the page.')), ms))]);
-  const ready = async () => { db ??= await wait(window.claude.use('db')); if (!db) throw Bad('Sign in to Claude to open this preview.'); return db; };
+  const wait = (p, ms = 12000) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(Bad('The shop is taking too long to load. Please refresh the page.')), ms))]);
+  const ready = async () => { db ??= await wait(window.claude.use('db')); if (!db) throw Bad('Please sign in to Claude to open this preview.'); return db; };
   const list = async k => (await wait((await ready()).collection(k).get())).docs.map(d => ({ ...d.data(), id: d.id }));
   const one = async p => { const s = await wait((await ready()).doc(p).get()); return s.exists ? s.data() : null; };
   const lights = async () => (await list('products')).map(calc.fromOld);
   const shopSet = async () => { const s = await one('settings/main') || {}; return s.pays ? s : { ...s, pays: Object.keys(PAYS).map(id => ({ id, on: id === 'cod', title: '', no: '', qr: '', note: '' })) }; };
   const put = async (p, d) => { await (await ready()).doc(p).set(JSON.parse(JSON.stringify(d))); return d; };
-  const phone = v => { const n = String(v || '').replace(/\D/g, '').replace(/^(0092|92|0)/, ''); if (!/^3\d{9}$/.test(n)) throw Bad('Enter a mobile number like 0300 1234567.'); return '0' + n; };
+  const phone = v => { const n = String(v || '').replace(/\D/g, '').replace(/^(0092|92|0)/, ''); if (!/^3\d{9}$/.test(n)) throw Bad('Please enter a mobile number like 0300 1234567.'); return '0' + n; };
   const lines = async items => {
     if (!items?.length) throw Bad('Your cart is empty.');
     const all = await lights();
     return items.map(i => {
       const p = all.find(p => p.id === i.id && !p.hidden);
-      if (!p) throw Bad('A light in your cart is no longer available. Remove it to continue.');
+      if (!p) throw Bad('One of the lights in your cart is no longer available. Please remove it to continue.');
       const v = p.variants?.length ? p.variants.find(v => v.n === i.variant) : null;
-      if (p.variants?.length && !v) throw Bad(`Choose an option for ${p.name}.`);
+      if (p.variants?.length && !v) throw Bad(`Please choose an option for ${p.name}.`);
       const { list: full, price } = calc.price(p, v);
-      if (price == null) throw Bad(`Ask us for the price of ${p.name} on WhatsApp first.`);
+      if (price == null) throw Bad(`Please ask us for the price of ${p.name} on WhatsApp first.`);
       return { p, id: p.id, name: p.name, sku: p.sku || '', variant: v?.n || '', tone: i.tone || '', qty: i.qty, price, list: full, cost: p.cost ?? null, img: p.media?.find(m => m.type === 'image')?.url || '' };
     });
   };
@@ -74,7 +94,7 @@ const previewApi = (() => {
     code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (!code) return { code: null, disc: 0 };
     const c = await one('coupons/' + code);
-    if (!c?.active) throw Bad('This code is not valid.');
+    if (!c?.active) throw Bad('This discount code is not valid. Please check the spelling and try again.');
     if (sub < c.min) throw Bad(`This code works on orders of ${rs(c.min)} or more.`);
     return { code, disc: Math.min(sub, c.type === 'percent' ? Math.floor(sub * c.value / 100) : c.value) };
   };
@@ -82,17 +102,19 @@ const previewApi = (() => {
   const sum = l => l.reduce((a, i) => a + i.price * i.qty, 0);
   const setStock = async (id, by) => { const p = await one('products/' + id); if (p && p.stock != null) await put('products/' + id, { ...p, stock: Math.max(0, p.stock + by) }); };
   return {
+    ...deviceMember,
     preview: true,
+    async details(id) { const p = (await lights()).find(p => p.id === id); return { specs: p?.specs || [], sku: p?.sku || '' }; },
     async shop() {
       const [c, p, s, sl, rl, rv] = await Promise.all([list('categories'), lights(), shopSet(), list('slides'), list('reels'), list('reviews').catch(() => [])]);
       const cats = c.filter(c => !c.hidden);
-      return { settings: { ...s, pays: s.pays.filter(p => p.on).map(p => ({ id: p.id, name: PAYS[p.id] })) }, categories: cats, products: p.filter(p => !p.hidden && cats.some(c => c.id === p.cat)), slides: sl.filter(x => !x.hidden), reels: rl.filter(x => !x.hidden), reviews: rv.filter(r => r.status === 'shown') };
+      return { settings: { ...s, pays: s.pays.filter(p => p.on).map(p => ({ id: p.id, name: PAYS[p.id] })) }, categories: cats, products: p.filter(p => !p.hidden && cats.some(c => c.id === p.cat)).map(({ specs, sku, cost, ...p }) => ({ ...p, more: !!(specs?.length || sku) })), slides: sl.filter(x => !x.hidden), reels: rl.filter(x => !x.hidden), reviews: rv.filter(r => r.status === 'shown') };
     },
     coupon: async (code, items) => coupon(code, sum(await lines(items))),
     async order(d, owner) {
-      if (!d.name?.trim()) throw Bad('Enter the name.', 'name');
+      if (!d.name?.trim()) throw Bad('Please enter the name.', 'name');
       const s = await shopSet(), ph = phone(d.phone), l = await lines(d.items), need = {}; l.forEach(i => need[i.id] = (need[i.id] || 0) + i.qty);
-      for (const { p } of l) if (p.stock != null && p.stock < need[p.id]) throw Bad(p.stock < 1 ? `${p.name} is sold out.` : `Only ${p.stock} left of ${p.name}.`);
+      for (const { p } of l) if (p.stock != null && p.stock < need[p.id]) throw Bad(p.stock < 1 ? `${p.name} is sold out at the moment.` : `Only ${p.stock} left of ${p.name}. Please lower the quantity.`);
       const sub = sum(l), { code, disc } = owner ? { code: null, disc: 0 } : await coupon(d.coupon, sub), extra = owner ? +d.extra || 0 : 0;
       if (extra > sub) throw Bad('The discount is more than the order.', 'extra');
       const fee = owner ? (d.fee === '' || d.fee == null ? null : +d.fee) : s.freeOver != null && sub - disc >= s.freeOver ? 0 : s.deliveryFee ?? null, paid = owner ? +d.paid || 0 : 0;
@@ -121,29 +143,29 @@ const previewApi = (() => {
     },
     async track(d) {
       const ph = phone(d.phone), o = await one('orders/AL-' + (String(d.no).replace(/\D/g, '') || 0));
-      if (!o || o.phone !== ph) throw Bad('No order matches this number and phone. Check both and try again.', 'no');
+      if (!o || o.phone !== ph) throw Bad('We could not find an order with these details. Please check the order number and mobile number.', 'no');
       return { ...calc.total({ ...o }), payInfo: await info(o) };
     },
     async review(d) {
       const ph = phone(d.phone), id = 'AL-' + String(d.no).replace(/\D/g, ''), o = await one('orders/' + id);
-      if (!o || o.phone !== ph || o.status === 'cancelled' || (d.product !== 'shop' && !o.items.some(i => i.id === d.product))) throw Bad('We could not find that order. Check the order number and phone.', 'no');
+      if (!o || o.phone !== ph || o.status === 'cancelled' || (d.product !== 'shop' && !o.items.some(i => i.id === d.product))) throw Bad('We could not find that order. Please check the order number and mobile number.', 'no');
       await put(`reviews/${id}-${d.product}`, { product: d.product, order: id, name: o.name.split(' ')[0], stars: d.stars, text: d.text.trim(), status: 'new', at: Date.now() });
     },
     state: async () => ({ signedIn: true }),
     async all() {
-      const K = ['categories', 'coupons', 'orders', 'slides', 'reels', 'reviews', 'customers', 'suggestions'], [settings, products, ...l] = await Promise.all([shopSet(), lights(), ...K.map(list)]), D = { settings, products, mailOn: false };
+      const K = ['categories', 'coupons', 'orders', 'slides', 'reels', 'reviews', 'customers', 'suggestions'], [settings, products, ...l] = await Promise.all([shopSet(), lights(), ...K.map(list)]), D = { settings, products, mailOn: false, members: [] };
       K.forEach((k, i) => D[k] = l[i]); D.orders = D.orders.map(o => calc.total({ payments: [], receipts: [], extra: 0, ...o })).sort((a, b) => b.at - a.at);
       return D;
     },
     async save(kind, id, d) {
       if (kind === 'settings') return put('settings/main', { ...(await one('settings/main')), ...d });
       const { id: _, stockWas, ...x } = d;
-      if (kind === 'products' && x.sku && (await list('products')).some(p => p.id !== id && (p.sku || '').toLowerCase() === x.sku.toLowerCase())) throw Bad('Another light already has this code.', 'sku');
+      if (kind === 'products' && x.sku && (await list('products')).some(p => p.id !== id && (p.sku || '').toLowerCase() === x.sku.toLowerCase())) throw Bad('Another light already uses this code. Please choose a different one.', 'sku');
       if (kind === 'products' && stockWas != null && x.stock != null) { const now = await one('products/' + id); if (now?.stock != null) x.stock = Math.max(0, now.stock + x.stock - stockWas); }
       await put(`${kind}/${id}`, x); return { ...x, id };
     },
     async del(kind, id) {
-      if (kind === 'categories' && (await list('products')).some(p => p.cat === id)) throw Bad('Move or delete the lights in this category first.');
+      if (kind === 'categories' && (await list('products')).some(p => p.cat === id)) throw Bad('Please move or delete the lights in this category first.');
       await (await ready()).doc(`${kind}/${id}`).delete();
     },
     async status(id, status) {
@@ -160,9 +182,11 @@ const previewApi = (() => {
 })();
 // Static copy (GitHub Pages): the shop is read from the page, and an order travels to the owner by WhatsApp.
 const staticApi = {
+  ...deviceMember,
   still: true,
+  async details(id) { this.all ??= await http('GET', 'static/details.json'); return this.all[id] || { specs: [], sku: '' }; },
   shop: async () => window.DATA,
-  coupon: async () => { throw Bad('Send your code with the order on WhatsApp.'); },
+  coupon: async () => { throw Bad('Please send your code with the order on WhatsApp.'); },
 };
 const api = window.STATIC ? staticApi : window.SERVER ? serverApi : previewApi;
 const rs = n => 'Rs ' + Number(n || 0).toLocaleString('en-PK');
