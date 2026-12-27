@@ -1,0 +1,366 @@
+const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
+const h = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('aylin.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('aylin.' + k, JSON.stringify(v)); } catch {} } };
+const small = u => String(u || '').replace(/^(media\/[a-f0-9]+)\.webp$/, '$1-600.webp'); // cards use the 600 px copy the server keeps
+const src = u => /^(media\/|static\/|\/_blob\/|blob:)/.test(u || '') ? h(u) : '';
+const link = u => /^https:\/\//.test(u || '') ? h(u) : '#';
+const ICON = {
+  search: '<circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/>', cart: '<path d="M6 8h12l1 13H5zM9 8V6a3 3 0 0 1 6 0v2"/>', x: '<path d="M5 5l14 14M19 5 5 19"/>',
+  menu: '<path d="M3 7h18M3 12h18M3 17h18"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', left: '<path d="m15 5-7 7 7 7"/>', right: '<path d="m9 5 7 7-7 7"/>',
+  chat: '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.800z"/><path d="M9 9.500c0 3 2.500 5.500 5.500 5.500"/>', share: '<path d="M12 15V4M8 7l4-4 4 4M5 12v8h14v-8"/>', power: '<path d="M12 3v9M6.500 7a8 8 0 1 0 11 0"/>',
+  home: '<path d="M4 11l8-7 8 7v9H4z"/>', tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.500" cy="8.500" r="1"/>', box: '<path d="M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9"/>', grid: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"/>', pct: '<path d="M6 18 18 6"/><circle cx="7.500" cy="7.500" r="2.500"/><circle cx="16.500" cy="16.500" r="2.500"/>', photo: '<path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5"/><circle cx="16" cy="9" r="1.500"/>', cash: '<path d="M3 6h18v12H3z"/><circle cx="12" cy="12" r="3"/><path d="M6 9v.01M18 15v.01"/>', heart: '<path d="M12 20S4 15 4 9.200A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.200C20 15 12 20 12 20z"/>', star: '<path d="m12 3 2.700 5.800 6.300.800-4.600 4.300 1.200 6.300L12 17.100 6.400 20.200l1.200-6.300L3 9.600l6.300-.800z"/>', pause: '<path d="M8 5v14M16 5v14"/>', people: '<circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4.500a4 4 0 0 1 0 7M18 14.500c2.500.700 4 2.500 4 5.500"/>', dots: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>', play: '<path d="M8 5v14l11-7z"/>', edit: '<path d="M4 20l1-5L16 4l4 4L9 19z"/>', bin: '<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>'
+};
+const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+
+let S = { settings: {}, categories: [], products: [], slides: [], reels: [], reviews: [] }, cart = store.get('cart', []), saved = store.get('saved', []), seen = store.get('seen', []), coupon = null, lit = true, tone = 'warm', f = { q: '', tone: '', sort: 'new' };
+const cur = {};
+const P = id => S.products.find(p => p.id === id);
+const photo = p => p.media?.find(m => m.type === 'image')?.url;
+const from = p => { const l = (p.variants?.length ? p.variants : [null]).map(v => calc.price(p, v)).filter(x => x.price != null); if (!l.length) return [null, false, null]; const m = l.reduce((a, b) => b.price < a.price ? b : a); return [m.price, new Set(l.map(x => x.price)).size > 1, m.list]; };
+const offText = p => p.disc ? (p.discType === 'fixed' ? `${rs(p.disc)} off` : `${p.disc}% off`) : '';
+const sold = p => p.stock != null && p.stock < 1;
+const wa = t => `https://wa.me/${(S.settings.phone || '').replace(/\D/g, '').replace(/^0/, '92')}?text=${encodeURIComponent(t)}`;
+const lineOf = i => { const p = P(i.id); if (!p) return null; const v = p.variants?.find(v => v.n === i.variant); return { ...i, p, ...calc.price(p, v) }; };
+const lines = () => cart.map(lineOf).filter(i => i && i.price != null);
+const plain = () => lines().map(({ id, variant, tone, qty }) => ({ id, variant, tone, qty }));
+
+function toast(m, bad) { const t = $('#toast'); t.textContent = m; t.className = 'on' + (bad ? ' bad' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', bad ? 5200 : 2800); }
+const oops = e => { if (!e?.user) console.error(e); const el = e?.field && document.querySelector(`form [name="${e.field}"]`); if (el?.id) { mark(el, e.message); el.closest('details')?.setAttribute('open', ''); el.focus(); } toast(e?.user ? e.message : 'Something went wrong. Try again.', true); };
+
+/* Addresses: real paths on the server so every page can be found on Google, #names in the preview. */
+const SRV = !!window.SERVER;
+const BASE = window.BASE || '/';
+const path = r => !SRV ? '#' + r : BASE + (r === 'home' || !r ? '' : /^[cp]-/.test(r) ? `${r[0]}/${r.slice(2)}` : r.startsWith('admin-') ? 'admin/' + r.slice(6) : r) + (window.STATIC && r !== 'home' && r ? '/' : '');
+const route = () => { if (!SRV) return location.hash.slice(1) || 'home'; if (window.START) return START; const [a, b] = decodeURIComponent(location.pathname).slice(BASE.length - 1).split('/').filter(Boolean); return !a ? 'home' : b ? (a.length === 1 ? `${a}-${b}` : `${a}-${b}`) : a; };
+const spots = {}; let stepped = false;
+function go(r) { if (route() === r && !window.START) { last = null; return draw(); } spots[route()] = scrollY; stepped = true; if (SRV) { window.START = null; history.pushState(null, '', path(r)); draw(); } else location.hash = r; }
+const wire = el => $$('a[href^="#"]:not(.skip)', el).forEach(a => { a.dataset.r = a.getAttribute('href').slice(1); a.setAttribute('href', path(a.dataset.r)); });
+const tell = (ev, p) => { try { window.fbq?.('track', ev, p); window.gtag?.('event', { ViewContent: 'view_item', AddToCart: 'add_to_cart', Purchase: 'purchase' }[ev], { currency: 'PKR', value: p.value, transaction_id: p.order }); } catch {} };
+
+/* ---------- pieces ---------- */
+function price(p) {
+  const [n, many, was] = from(p);
+  if (n == null) return '<span class="price">Ask for price</span>';
+  const off = was > n;
+  return `<span class="price${off ? ' cut' : ''}">${many ? 'From ' : ''}${rs(n)}</span>${off ? ` <s>${rs(was)}</s>` : ''}`;
+}
+const starsOf = id => { const l = S.reviews.filter(r => r.product === id); return l.length ? [l.reduce((a, r) => a + r.stars, 0) / l.length, l.length] : null; };
+const stars = n => `<span class="stars" role="img" aria-label="${Math.round(n * 10) / 10} out of 5 stars">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= Math.round(n) ? 'on' : ''}">${ic('star')}</i>`).join('')}</span>`;
+const heart = p => { const on = saved.includes(p.id); return `<button class="heart" data-a="save" data-id="${h(p.id)}" aria-pressed="${on}" aria-label="${on ? 'Remove' : 'Save'} ${h(p.name)}">${ic('heart')}</button>`; };
+const card = (p, i = 9, list) => { const H = Array.isArray(list) ? 'h2' : 'h3'; // on list pages the light's name comes right under the page heading
+
+  const [n] = from(p), off = n != null && offText(p), quick = n != null && !sold(p) && !p.variants?.length && (p.tones?.length || 0) < 2, st = starsOf(p.id);
+  return `<article class="card${sold(p) ? ' out' : ''}"><a href="#p-${h(p.id)}"><div class="pic">${photo(p) ? `<img src="${src(small(photo(p)))}" alt="${h(p.name)}" width="440" height="520" ${i < 4 ? '' : 'loading="lazy" '}decoding="async">` : ic('photo')}${sold(p) ? '<b class="flag">Sold out</b>' : off ? `<b class="flag sale">${off}</b>` : ''}</div><${H} class="cn">${h(p.name)}</${H}><p>${price(p)}</p>${st ? `<p class="rate">${stars(st[0])} ${st[1]}</p>` : ''}</a>${heart(p)}${quick ? `<button class="quick" data-a="quick" data-id="${h(p.id)}" aria-label="Add ${h(p.name)} to cart">${ic('plus')}</button>` : ''}</article>`;
+};
+const rail = (title, body, more = '', cls = '') => `<section class="wrap railbox ${cls}"><div class="hd"><h2>${title}</h2><div class="arrows">${more}<button class="ib" data-a="slide" data-by="-1" aria-label="Scroll back">${ic('left')}</button><button class="ib" data-a="slide" data-by="1" aria-label="Scroll forward">${ic('right')}</button></div></div><div class="rail" tabindex="0" role="region" aria-label="${title}">${body}</div></section>`;
+const cpic = c => c.img || photo(S.products.find(p => p.cat === c.id && photo(p)) || {});
+const cats = () => [...S.categories].sort((a, b) => a.sort - b.sort);
+
+function header() {
+  const n = cart.reduce((a, i) => a + i.qty, 0), a = (S.settings.announce || '').split('\n').map(x => x.trim()).filter(Boolean), run = k => `<ul${k ? ' aria-hidden="true"' : ''}>${a.map(x => `<li>${h(x)}</li>`).join('')}</ul>`;
+  return `${api.preview ? '<div class="note" role="region" aria-label="Preview">Private preview. Sample lights, pictures and prices. <a href="#admin">Open admin</a></div>' : ''}${a.length > 1 ? `<div class="announce" role="region" aria-label="Shop news"><div class="tick${ticking ? '' : ' stop'}">${run(0) + run(1) + run(2) + run(3)}</div><button data-a="tick" aria-label="${ticking ? 'Pause' : 'Play'} messages">${ic(ticking ? 'pause' : 'play')}</button></div>` : a.length ? `<div class="announce one" role="region" aria-label="Shop news">${h(a[0])}</div>` : ''}
+  <a class="skip" href="#main" data-a="skip">Skip to the lights</a><header class="top"><button class="ib only-s" data-a="menu" aria-label="Menu">${ic('menu')}</button>
+  <a class="brand" href="#home"><img src="static/logo-192.webp" width="56" height="56" alt=""><span>Aylin Lights<small>and Power Supply</small></span></a>
+  <nav class="only-l" aria-label="Main"><a href="#shop">All lights</a>${cats().slice(0, 4).map(c => `<a href="#c-${h(c.id)}">${h(c.name)}</a>`).join('')}<a href="#help">Help</a></nav>
+  <form class="find" data-f="find" role="search">${ic('search')}<input id="q" type="search" placeholder="Search lights" aria-label="Search lights" value="${h(f.q)}"></form>
+  <a class="ib" href="#saved" aria-label="Saved lights">${ic('heart')}</a><button class="ib" data-a="cart" aria-label="Cart, ${n} items">${ic('cart')}<b id="cn"${n ? '' : ' hidden'}>${n}</b></button></header>`;
+}
+const flow = l => l.length < 5 ? '' : `<section class="stage" aria-label="Lights in the spotlight"><h2>In the spotlight</h2><div class="flow" id="flow" tabindex="0" role="region" aria-label="Spotlight, scroll sideways">${l.map(p => `<a href="#p-${h(p.id)}"><div class="pic">${photo(p) ? `<img src="${src(small(photo(p)))}" alt="" width="440" height="520" loading="lazy" decoding="async">` : ic('photo')}</div><b>${h(p.name)}</b><span>${price(p)}</span></a>`).join('')}</div><div class="arrows"><button class="ib" data-a="flow" data-by="-1" aria-label="Previous light">${ic('left')}</button><button class="ib" data-a="flow" data-by="1" aria-label="Next light">${ic('right')}</button></div></section>`;
+const voice = () => `<section class="wrap"><div class="voice"><div><h2>Bought a light from us?</h2><p>Tell others how it looks in your home. We show reviews from real orders only.</p>${api.still ? `<a class="btn" target="_blank" rel="noopener" href="${h(wa('Hello Aylin Lights, here is my review: '))}">Write a review</a>` : '<button class="btn" data-a="revopen" data-shop="1">Write a review</button>'}</div><div><h2>Have a suggestion?</h2><p>A light we should stock, or something we can do better. The owner reads every one.</p>${api.still ? `<a class="btn line" target="_blank" rel="noopener" href="${h(wa('Hello Aylin Lights, I have a suggestion: '))}">Send a suggestion</a>` : '<button class="btn line" data-a="sugopen">Send a suggestion</button>'}</div></div></section>`;
+const compare = () => `<section class="cmp"><div class="hd2"><h2>See what the right light does</h2><p>Drag the handle across the room.</p></div><div class="cmpbox" id="cmp" data-tone="warm" style="--x:50%">${room()}<div class="off">${room()}</div><input type="range" id="cmpr" min="4" max="96" value="50" aria-label="Lights off to lights on"><i></i></div></section>`;
+const NET = [['ig', 'Instagram'], ['fb', 'Facebook'], ['tt', 'TikTok'], ['yt', 'YouTube'], ['wa', 'WhatsApp channel']];
+const nets = () => NET.filter(([k]) => /^https:/.test(S.settings[k] || ''));
+const handle = u => /@[\w.-]+/.exec(u)?.[0] || (/instagram\.com\/([\w.]+)/.exec(u) ? '@' + /instagram\.com\/([\w.]+)/.exec(u)[1] : 'Open page');
+function insta() {
+  const l = [...S.reels].sort((a, b) => a.sort - b.sort), s = S.settings; if (!l.length && !nets().length) return '';
+  return `<div class="social">${l.length ? rail('See our lights on Instagram', l.map(x => `<a class="reelc" target="_blank" rel="noopener" href="${link(x.url)}"><img src="${src(small(x.img))}" alt="" width="379" height="677" loading="lazy" decoding="async"><b>${h(x.title)}</b><span>Watch on Instagram</span></a>`).join(''), s.ig ? `<a target="_blank" rel="noopener" href="${link(s.ig)}">Follow ${h(handle(s.ig))}</a>` : '') : ''}
+  <div class="wrap nets"><h2>Find us everywhere</h2><p>Scan a code with your phone camera, or tap it.</p><ul>${nets().map(([k, n]) => `<li><a target="_blank" rel="noopener" href="${link(s[k])}"><i class="qr" data-qr="${h(s[k])}"></i><b>${n}</b><span>${h(handle(s[k]))}</span></a></li>`).join('')}</ul></div></div>`;
+}
+function footer() {
+  const s = S.settings;
+  return `<section class="ask" aria-label="Get advice"><div><h2>Not sure which light fits your room?</h2><p>Send us a photo of the room on WhatsApp. We will tell you which lights suit it and what they cost.</p></div><a class="btn" target="_blank" rel="noopener" href="${h(wa('Hello Aylin Lights, I need help choosing a light. I am sending a photo of my room.'))}">${ic('chat')}Send a photo</a></section>
+  <footer><div class="fb"><img src="static/logo-512.webp" width="150" height="150" alt="Aylin Lights and Power Supply" loading="lazy"><p>Lighting your home, charging your life</p></div>
+  <div><h3>Shop</h3><a href="#shop">All lights</a>${cats().slice(0, 6).map(c => `<a href="#c-${h(c.id)}">${h(c.name)}</a>`).join('')}</div>
+  <div><h3>Help</h3>${api.still ? '' : '<a href="#track">Track your order</a>'}<a href="#help">Delivery and contact</a><a href="#tones">Choose a light colour</a><a href="#saved">Saved lights</a></div>
+  <div><h3>Contact</h3><a href="tel:${h((s.phone || '').replace(/\s/g, ''))}">${h(s.phone)}</a><a href="mailto:${h(s.email)}">${h(s.email)}</a><span>${h(s.address)}</span>
+  <p class="soc">${nets().map(([k, n]) => `<a target="_blank" rel="noopener" href="${link(s[k])}">${n}</a>`).join('')}</p></div></footer>
+  <aside aria-label="Chat"><a class="float" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" href="${h(wa('Hello Aylin Lights'))}">${ic('chat')}<span>WhatsApp</span></a></aside>`;
+}
+
+/* ---------- the room ---------- */
+function room() {
+  const cr = (x, y, a, b, w) => {
+    let d = ''; for (let i = 0; i < 40; i++) { const t = i / 20 * Math.PI, X = x + a * Math.cos(t), Y = y + b * Math.sin(t); d += `<path d="M${X - 5} ${Y + 9}l5 ${38 + 10 * Math.sin(t)}l5-${38 + 10 * Math.sin(t)}z" fill="#fff4d8" opacity="${(.3 + .25 * Math.sin(t)).toFixed(2)}"/>`; }
+    const e = `cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="none"`;
+    return `<ellipse ${e} stroke="var(--tone)" stroke-width="${w * 3}" filter="url(#hb)" class="lit" opacity=".8"/>${d}<ellipse ${e} stroke="url(#hg)" stroke-width="${w + 8}"/><ellipse cx="${x}" cy="${y + 5}" rx="${a}" ry="${b}" fill="none" stroke="#6d5a35" stroke-width="${w * .5}"/><ellipse cx="${x}" cy="${y + 5}" rx="${a}" ry="${b}" fill="none" stroke="var(--core)" stroke-width="${w * .5}" class="lit"/>`;
+  };
+  const wall = x => `<g class="lit"><path d="M${x - 16} 330L${x + 16} 330L${x + 110} 90L${x - 110} 90Z" fill="url(#hu)" filter="url(#hb)"/><path d="M${x - 16} 470L${x + 16} 470L${x + 110} 710L${x - 110} 710Z" fill="url(#hd)" filter="url(#hb)"/></g><rect x="${x - 17}" y="330" width="34" height="140" rx="4" fill="url(#hg)"/><rect x="${x - 15}" y="327" width="30" height="5" fill="var(--core)" class="lit"/><rect x="${x - 15}" y="468" width="30" height="5" fill="var(--core)" class="lit"/>`;
+  const panel = (x, w) => `<rect x="${x}" y="150" width="${w}" height="480" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="7"/><rect x="${x + 4}" y="154" width="${w}" height="480" fill="none" stroke="#fff" stroke-opacity=".06" stroke-width="3"/>`;
+  return `<svg class="room" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+  <linearGradient id="hg" x1="0" x2="1"><stop stop-color="#6b4a16"/><stop offset=".3" stop-color="#f3d990"/><stop offset=".6" stop-color="#a9782a"/><stop offset="1" stop-color="#4d340e"/></linearGradient>
+  <radialGradient id="hh"><stop class="t" stop-opacity=".8"/><stop offset=".4" class="t" stop-opacity=".26"/><stop offset="1" class="t" stop-opacity="0"/></radialGradient>
+  <linearGradient id="hd" x1="0" x2="0" y1="0" y2="1"><stop class="t" stop-opacity=".85"/><stop offset="1" class="t" stop-opacity="0"/></linearGradient><linearGradient id="hu" x1="0" x2="0" y1="1" y2="0"><stop class="t" stop-opacity=".85"/><stop offset="1" class="t" stop-opacity="0"/></linearGradient>
+  <filter id="hb" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="16"/></filter></defs>
+  <rect width="1600" height="900" fill="#3a2d22"/><rect width="1600" height="60" fill="#241b14"/>
+  <g class="lit"><rect y="52" width="1600" height="26" fill="var(--tone)" filter="url(#hb)"/><rect y="60" width="1600" height="230" fill="url(#hd)" opacity=".55"/><rect y="60" width="1600" height="4" fill="var(--core)"/></g>
+  ${panel(60, 440)}${panel(620, 170)}${panel(850, 400)}${panel(1310, 170)}<ellipse class="lit" cx="1050" cy="330" rx="620" ry="480" fill="url(#hh)"/>
+  ${wall(705)}${wall(1395)}
+  <path d="M0 690H1600V900H0Z" fill="#1d140d"/><path d="M0 690H1600" stroke="#0c0805" stroke-width="10"/><ellipse class="lit" cx="1050" cy="850" rx="560" ry="80" fill="var(--tone)" opacity=".3" filter="url(#hb)"/>
+  <g><path d="M790 570Q790 540 822 540H1278Q1310 540 1310 570V700H790Z" fill="#1f4a46"/><path d="M750 625Q750 595 786 595Q822 595 822 628V690H1278V628Q1278 595 1314 595Q1350 595 1350 625V775H750Z" fill="#286059"/><path d="M822 680H1278V730H822Z" fill="#2f6d65"/><path d="M1050 680V730" stroke="#1f4a46" stroke-width="4"/><path d="M850 590h92v88h-92z" fill="#c8903f" transform="rotate(-9 896 634)"/><path d="M1160 592h88v86h-88z" fill="#e9dcc0" transform="rotate(8 1204 634)"/><path d="M790 775v34M1310 775v34" stroke="#a9782a" stroke-width="10"/></g>
+  <path d="M1050 0V210M1010 0L880 212M1090 0L1220 212" stroke="#a9782a" stroke-width="3" fill="none"/><path d="M1050 210V390" stroke="#a9782a" stroke-width="3"/><rect x="980" width="140" height="18" rx="4" fill="#a9782a"/>
+  ${cr(1050, 235, 225, 52, 17)}${cr(1050, 400, 132, 32, 14)}</svg>`;
+}
+const toneBtns = () => Object.entries(TONES).map(([k, [n, t]]) => `<button data-a="tone" data-t="${k}" aria-pressed="${tone === k}">${n}<small>${t}</small></button>`).join('');
+
+/* ---------- views ---------- */
+const V = {
+  home() {
+    const s = S.settings, pick = S.products.filter(p => p.featured), rest = [...S.products].sort((a, b) => b.at - a.at);
+    const sl = [...S.slides].sort((a, b) => a.sort - b.sort), sale = S.products.filter(p => p.disc && from(p)[0] != null && !sold(p)), many = sl.length > 0;
+    return `<section class="show" aria-roledescription="carousel" aria-label="Featured"><div class="track" id="track" tabindex="0">
+    <div class="hero${lit ? '' : ' off'}" data-tone="${tone}" role="group" aria-label="1 of ${sl.length + 1}">${room()}<div class="say"><h1>${h(s.heroTitle)}</h1><p>${h(s.heroText)}</p><a class="btn" href="#shop">Shop all lights</a></div>
+    <div class="plate" role="group" aria-label="Room lights"><button class="sw" data-a="sw" aria-pressed="${lit}">${ic('power')}<span>${lit ? 'Switch off' : 'Switch on'}</span></button>${toneBtns()}</div></div>
+    ${sl.map((x, i) => `<div class="hero slide" role="group" aria-label="${i + 2} of ${sl.length + 1}"><div class="say"><h2>${h(x.title)}</h2>${x.text ? `<p>${h(x.text)}</p>` : ''}${x.link ? `<a class="btn" href="#${h(x.link)}">${h(x.label || 'See more')}</a>` : ''}</div><img src="${src(x.img)}" alt="" loading="lazy" decoding="async"></div>`).join('')}</div>
+    ${many ? `<div class="dots${auto ? ' run' : ''}"><button class="ib" data-a="turn" data-by="-1" aria-label="Previous slide">${ic('left')}</button>${[0, ...sl].map((_, i) => `<button class="dot" data-a="slideto" data-i="${i}" aria-label="Slide ${i + 1}"${i ? '' : ' aria-current="true"'}></button>`).join('')}<button class="ib" data-a="turn" data-by="1" aria-label="Next slide">${ic('right')}</button><button class="ib" data-a="auto" aria-label="${auto ? 'Pause' : 'Play'} slides">${ic(auto ? 'pause' : 'play')}</button></div>` : ''}</section>
+    ${rail('Shop by category', cats().map(c => `<a class="cat" href="#c-${h(c.id)}"><div class="pic">${cpic(c) ? `<img src="${src(small(cpic(c)))}" alt="" width="180" height="180" loading="lazy" decoding="async">` : ic('photo')}</div><span>${h(c.name)}</span></a>`).join(''), '', 'catrail')}
+    ${flow((pick.length > 4 ? pick : rest).slice(0, 9))}
+    ${S.products.length ? `<section class="wrap"><div class="hd"><h2>${pick.length ? 'Our picks' : 'New lights'}</h2><a href="#shop">See all ${S.products.length}</a></div><div class="grid">${(pick.length ? pick : rest).slice(0, 8).map(p => card(p)).join('')}</div></section>` : `<section class="wrap empty"><h2>New lights are on their way</h2><p>Message us on WhatsApp to see what is in stock today.</p></section>`}
+    ${sale.length > 1 ? rail('On sale now', sale.slice(0, 12).map(p => card(p)).join(''), '<a href="#sale">See all</a>') : ''}
+    ${tones()}
+    ${pick.length && rest.length > 4 ? rail('New lights', rest.slice(0, 12).map(p => card(p)).join(''), '<a href="#shop">See all</a>') : ''}
+    ${compare()}
+    ${S.reviews.length ? rail('What customers say', [...S.reviews].sort((a, b) => b.at - a.at).slice(0, 12).map(rev(true)).join('')) : ''}
+    ${voice()}
+    ${insta()}`;
+  },
+  shop(cat, sale) {
+    const c = S.categories.find(c => c.id === cat), q = f.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let l = S.products.filter(p => (!c || p.cat === cat) && (!sale || (p.disc && from(p)[0] != null)) && (!f.tone || p.tones?.includes(f.tone)) && q.every(w => [p.name, p.sku, p.desc, S.categories.find(c => c.id === p.cat)?.name, ...(p.specs || []).flat(), ...(p.variants || []).map(v => v.n)].join(' ').toLowerCase().includes(w)));
+    const n = p => from(p)[0] ?? Infinity;
+    l.sort({ new: (a, b) => b.at - a.at, low: (a, b) => n(a) - n(b), high: (a, b) => (from(b)[0] ?? -1) - (from(a)[0] ?? -1) }[f.sort]);
+    return `<section class="wrap list"><h1>${h(c?.name || (sale ? 'On sale' : '') || (f.q ? `Results for ${f.q}` : 'All lights'))}</h1>
+    <div class="chips"><a href="#shop"${c || sale ? '' : ' aria-current="page"'}>All</a><a href="#sale"${sale ? ' aria-current="page"' : ''}>On sale</a>${cats().map(x => `<a href="#c-${h(x.id)}"${x.id === cat ? ' aria-current="page"' : ''}>${h(x.name)}</a>`).join('')}</div>
+    <div class="bar"><span>${l.length} ${l.length === 1 ? 'light' : 'lights'}${f.q ? ` <button class="lk" data-a="clearq">Clear search</button>` : ''}</span><label>Light colour <select id="ftone"><option value="">Any</option>${Object.entries(TONES).map(([k, [n]]) => `<option value="${k}"${f.tone === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label><label>Sort <select id="fsort">${[['new', 'Newest'], ['low', 'Price, low to high'], ['high', 'Price, high to low']].map(([k, n]) => `<option value="${k}"${f.sort === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
+    ${l.length ? `<div class="grid">${l.map(card).join('')}</div>` : c && !f.q && !f.tone ? `<div class="empty"><h2>Ask us for ${h(c.name.toLowerCase())}</h2><p>We are still adding these to the website. Message us and we will send you pictures and prices.</p><a class="btn" target="_blank" rel="noopener" href="${h(wa(`Hello Aylin Lights, please send me pictures and prices of ${c.name.toLowerCase()}.`))}">${ic('chat')}Ask on WhatsApp</a></div>` : `<div class="empty"><h2>No lights match</h2><p>Try another category or light colour, or ask us on WhatsApp. We may have it in the shop.</p><button class="btn" data-a="reset">Show all lights</button></div>`}</section>`;
+  },
+  product(id) {
+    const p = P(id);
+    if (!p) return `<section class="wrap empty"><h1>This light is no longer here</h1><p>It may be sold out or renamed.</p><a class="btn" href="#shop">Shop all lights</a></section>`;
+    if (cur.id !== id) { tell('ViewContent', { content_ids: [id], content_type: 'product', value: from(p)[0], currency: 'PKR' }); seen = [id, ...seen.filter(x => x !== id)].slice(0, 13); store.set('seen', seen); }
+    if (cur.id !== id) Object.assign(cur, { id, variant: p.variants?.[0]?.n || '', tone: p.tones?.[0] || '', qty: 1 });
+    const old = seen.filter(x => x !== id).map(P).filter(Boolean).slice(0, 12), st = starsOf(id), rv = S.reviews.filter(r => r.product === id), url = SRV ? location.origin + path('p-' + id) : '';
+    const c = S.categories.find(c => c.id === p.cat), v = p.variants?.find(v => v.n === cur.variant), now = calc.price(p, v), pr = now.price, more = S.products.filter(x => x.cat === p.cat && x.id !== id).concat(S.products.filter(x => x.cat !== p.cat && x.featured)).slice(0, 4);
+    const ask = wa(`Hello Aylin Lights, I want to ask about ${p.name}${p.sku ? ` (${p.sku})` : ''}${cur.variant ? `, ${cur.variant}` : ''}.`);
+    return `<section class="wrap pd"><nav class="crumb" aria-label="Where you are"><a href="#shop">All lights</a>${c ? `<a href="#c-${h(c.id)}">${h(c.name)}</a>` : ''}</nav><div class="two">
+    <div class="gal"><div class="reel" id="reel" tabindex="0" aria-label="Photos and videos">${(p.media || []).map((m, i) => `<figure>${m.type === 'video' ? `<video src="${src(m.url)}" controls playsinline preload="metadata"></video>` : `<img src="${src(m.url)}" width="700" height="700" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} alt="${h(p.name)}${i ? `, view ${i + 1}` : ''}">`}</figure>`).join('') || `<figure>${ic('photo')}</figure>`}</div>
+    ${p.media?.length > 1 ? `<div class="thumbs">${p.media.map((m, i) => `<button data-a="thumb" data-i="${i}" aria-label="${m.type === 'video' ? 'Video' : 'Photo'} ${i + 1}">${m.type === 'video' ? ic('play') : `<img src="${src(small(m.url))}" alt="">`}</button>`).join('')}</div>` : ''}</div>
+    <div class="buy"><div class="nm"><h1>${h(p.name)}</h1>${heart(p)}</div>${st ? `<p class="rate">${stars(st[0])} ${st[1]} ${st[1] === 1 ? 'review' : 'reviews'}</p>` : ''}<p class="big">${pr == null ? '<span class="price">Ask for price</span>' : `<span class="price${now.list > pr ? ' cut' : ''}">${rs(pr)}</span>${now.list > pr ? ` <s>${rs(now.list)}</s> <b class="flag sale in">${offText(p)}</b>` : ''}`}</p>${now.list > pr ? `<p class="ok" id="save">You save ${rs((now.list - pr) * cur.qty)}</p>` : ''}
+    ${p.variants?.length ? `<fieldset><legend>Option</legend><div class="opts">${p.variants.map(x => `<button data-a="var" data-v="${h(x.n)}" aria-pressed="${x.n === cur.variant}">${h(x.n)}</button>`).join('')}</div></fieldset>` : ''}
+    ${p.tones?.length ? `<fieldset><legend>Light colour</legend><div class="opts">${p.tones.filter(t => TONES[t]).map(t => `<button data-a="ptone" data-t="${t}" aria-pressed="${t === cur.tone}"><i style="background:${TONES[t][2]}"></i>${TONES[t][0]} ${TONES[t][1]}</button>`).join('')}</div></fieldset>` : ''}
+    ${sold(p) ? '<p class="stock no">Sold out right now. Ask us when it is back.</p>' : p.stock != null && p.stock <= 5 ? `<p class="stock">Only ${p.stock} left</p>` : ''}
+    ${pr != null && !sold(p) ? `<div class="act"><div class="qty"><button data-a="q-" aria-label="One less">${ic('minus')}</button><output id="qty">${cur.qty}</output><button data-a="q+" aria-label="One more">${ic('plus')}</button></div><button class="btn" data-a="add">Add to cart</button></div><button class="btn ghost" data-a="now">Buy now</button>` : ''}
+    <a class="btn ${pr == null ? '' : 'line'}" target="_blank" rel="noopener" href="${h(ask)}">${ic('chat')}Ask on WhatsApp</a>
+    ${(x => x ? `<a class="btn line" target="_blank" rel="noopener" href="${link(x.url)}">${ic('play')}Watch the reel</a>` : '')(S.reels.find(r => r.title === p.name))}
+    ${p.desc ? `<p class="desc">${h(p.desc)}</p>` : ''}
+    ${p.specs?.length || p.sku ? `<dl>${[...(p.specs || []), ...(p.sku ? [['Code', p.sku]] : [])].map(([a, b]) => `<div><dt>${h(a)}</dt><dd>${h(b)}</dd></div>`).join('')}</dl>` : ''}
+    ${SRV ? `<div class="share"><span>Share</span><a target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(p.name + ' ' + url)}">WhatsApp</a><a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}">Facebook</a><button class="lk" data-a="share">Copy link</button></div>` : ''}</div></div>
+    <div class="revs"><div class="hd"><h2>Reviews</h2>${api.still ? '' : '<button class="btn line" data-a="revopen">Write a review</button>'}</div>${rv.length ? `<div class="revl">${rv.sort((a, b) => b.at - a.at).map(rev()).join('')}</div>` : '<p class="mut">No reviews yet. If you bought this light, tell others how it looks at home.</p>'}</div>
+    ${more.length ? `<h2>You may also like</h2><div class="grid">${more.map(p => card(p)).join('')}</div>` : ''}</section>${old.length > 1 ? rail('Seen recently', old.map(p => card(p)).join('')) : ''}`;
+  },
+  checkout() {
+    const l = lines(), s = S.settings, d = store.get('draft', {});
+    if (!l.length) return `<section class="wrap empty"><h1>Your cart is empty</h1><p>Add a light and come back here to order it.</p><a class="btn" href="#shop">Shop all lights</a></section>`;
+    const towns = 'Lahore,Karachi,Islamabad,Rawalpindi,Faisalabad,Multan,Gujranwala,Sialkot,Peshawar,Quetta,Hyderabad,Bahawalpur,Sargodha,Gujrat,Sahiwal,Sheikhupura,Jhelum,Abbottabad,Rahim Yar Khan,Sukkur'.split(',');
+    const fld = (k, n, a = '') => `<label for="o-${k}">${n}<input id="o-${k}" name="${k}" value="${h(d[k])}" ${a}></label>`;
+    return `<section class="wrap co"><h1>Checkout</h1><form data-f="order" class="two" novalidate><div class="form">
+    <h2>Where should we deliver?</h2>${fld('name', 'Full name', 'autocomplete="name" required maxlength="80"')}${fld('phone', 'Mobile number', 'type="tel" inputmode="tel" autocomplete="tel" placeholder="0300 1234567" required')}${fld('email', 'Email, if you have one', 'type="email" autocomplete="email" maxlength="120"')}${fld('city', 'City', 'autocomplete="address-level2" list="towns" required maxlength="60"')}<datalist id="towns">${towns.map(t => `<option value="${t}">`).join('')}</datalist>
+    <label for="o-address">Full address<textarea id="o-address" name="address" rows="3" autocomplete="street-address" required maxlength="300">${h(d.address)}</textarea></label>
+    <label for="o-note">Note for us, if any<textarea id="o-note" name="note" rows="2" maxlength="500">${h(d.note)}</textarea></label>
+    <h2>How will you pay?</h2><div class="pays">${(s.pays || []).map((p, i) => `<label><input type="radio" name="pay" value="${h(p.id)}"${((s.pays.some(x => x.id === d.pay) ? d.pay === p.id : !i)) ? ' checked' : ''}><span><b>${h(p.name)}</b>${p.id === 'cod' ? 'Pay when your lights arrive.' : 'We show the account and QR code after you order.'}</span></label>`).join('')}</div>
+    ${api.still ? '' : `<label class="tick"><input type="checkbox" name="offers"${d.offers ? ' checked' : ''}>Send me offers and new lights by WhatsApp, SMS or email</label>`}</div>
+    <aside class="sum" id="sum">${summary()}</aside></form></section>`;
+  },
+  done() {
+    const o = cur.order;
+    if (!o) return V.track();
+    const t = `Hello Aylin Lights, I placed order ${o.id}.\n${o.items.map(i => `${i.qty} x ${i.name}${i.variant ? `, ${i.variant}` : ''}`).join('\n')}\nTotal ${rs(o.total)}${o.fee == null ? ' plus delivery' : ''}\n${o.name}, ${o.city}`;
+    return `<section class="wrap done"><h1>Thank you, ${h(o.name.split(' ')[0])}. We have your order.</h1><p class="no">Order number <b>${h(o.id)}</b></p><p>We will call ${h(o.phone)} to confirm it before we send anything.</p>
+    ${o.pay !== 'cod' ? payBox(o, o.phone) : ''}${orderBox(o)}
+    <div class="row"><a class="btn" target="_blank" rel="noopener" href="${h(wa(t))}">${ic('chat')}Send order on WhatsApp</a><a class="btn line" href="#shop">Keep shopping</a></div></section>`;
+  },
+  saved() { const l = saved.map(P).filter(Boolean); return `<section class="wrap list"><h1>Saved lights</h1>${l.length ? `<div class="grid" style="margin-top:26px">${l.map(card).join('')}</div>` : `<div class="empty"><p>Tap the heart on a light to keep it here while you decide.</p><a class="btn" href="#shop">Shop all lights</a></div>`}</section>`; },
+  help() {
+    const s = S.settings, pay = (s.pays || []).map(p => p.id === 'cod' ? 'cash on delivery' : p.name).join(', ').replace(/, ([^,]*)$/, ' or $1'), fee = s.deliveryFee == null ? 'We tell you the delivery charge by phone before we send your order.' : `Delivery is ${s.deliveryFee ? rs(s.deliveryFee) : 'free'}.${s.freeOver != null ? ` Orders of ${rs(s.freeOver)} or more go free.` : ''}`;
+    const q = [['How do I order?', 'Add lights to your cart, open Checkout and fill in your address. We call you to confirm before we send anything. For a light without a price, ask us on WhatsApp.'], ['How can I pay?', `You can pay by ${pay}.`], ['What does delivery cost?', fee], ...(api.still ? [] : [['How do I check my order?', 'Open Track your order and enter your order number and mobile number.']]), ...(s.policy ? [['Returns and exchange', s.policy]] : [])];
+    return `<section class="wrap help"><h1>Help and contact</h1>${s.about ? `<p class="desc">${h(s.about)}</p>` : ''}<div class="two"><div class="faq">${q.map(([a, b], i) => `<details${i ? '' : ' open'}><summary>${a}</summary><p>${h(b)}</p></details>`).join('')}</div><div class="obox"><h2>Talk to us</h2><p><a href="tel:${h((s.phone || '').replace(/\s/g, ''))}">${h(s.phone)}</a></p><p><a href="mailto:${h(s.email)}">${h(s.email)}</a></p><p>${h(s.address)}</p><a class="btn" target="_blank" rel="noopener" href="${h(wa('Hello Aylin Lights'))}">${ic('chat')}Message on WhatsApp</a></div></div></section>${voice()}${insta()}`;
+  },
+  lost: () => `<section class="wrap empty"><h1>We could not find that page</h1><p>The link may be old. The lights are all still here.</p><a class="btn" href="#shop">Shop all lights</a></section>`,
+  track: () => api.still ? V.help() : `<section class="wrap co"><h1>Track your order</h1><form data-f="track" class="form slim" novalidate><label for="t-no">Order number<input id="t-no" name="no" placeholder="AL-1001" required></label><label for="t-phone">Mobile number used for the order<input id="t-phone" name="phone" type="tel" placeholder="0300 1234567" required></label><button class="btn">Find my order</button></form><div id="found"></div></section>`
+};
+const rev = (withLight) => r => `<article class="rev">${stars(r.stars)}<p>${h(r.text)}</p><small>${h(r.name)}, ${new Date(r.at).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}${withLight && P(r.product) ? `<br><a href="#p-${h(r.product)}">${h(P(r.product).name)}</a>` : ''}</small></article>`;
+const payBox = (o, ph) => { const p = o.payInfo; return !p || o.pay === 'cod' ? '' : `<div class="bank"><div><h2>Pay ${rs(o.due ?? o.total)} by ${h(p.name)}</h2>${o.fee == null ? '<p>Wait for our call first: we add the delivery charge and tell you the final amount.</p>' : ''}<dl>${p.title ? `<div><dt>Account name</dt><dd>${h(p.title)}</dd></div>` : ''}${p.no ? `<div><dt>Account number</dt><dd>${h(p.no)} <button class="lk" data-a="copy" data-t="${h(p.no)}">Copy</button></dd></div>` : ''}</dl>${p.note ? `<p>${h(p.note)}</p>` : ''}<p>Write ${h(o.id)} in the payment note.</p>
+  <label class="btn up">Send payment screenshot<input type="file" id="rc-file" accept="image/*" data-no="${h(o.id)}" data-ph="${h(ph)}"></label></div>${p.qr ? `<img class="payqr" src="${src(p.qr)}" alt="QR code to pay by ${h(p.name)}">` : ''}</div>`; };
+const STEP = { new: 'Order received', confirmed: 'Confirmed', shipped: 'On the way', delivered: 'Delivered', cancelled: 'Cancelled' };
+const feeText = n => n == null ? 'We confirm it by phone' : n ? rs(n) : 'Free';
+const totals = o => `<dl class="tot">${o.saved ? `<div><dt>Lights at full price</dt><dd>${rs(o.sub + o.saved)}</dd></div><div class="minus"><dt>Discount on lights</dt><dd>-${rs(o.saved)}</dd></div>` : `<div><dt>Lights</dt><dd>${rs(o.sub)}</dd></div>`}${o.disc ? `<div class="minus"><dt>Code ${h(o.coupon || '')}</dt><dd>-${rs(o.disc)}</dd></div>` : ''}${o.extra ? `<div class="minus"><dt>Special discount</dt><dd>-${rs(o.extra)}</dd></div>` : ''}<div><dt>Delivery</dt><dd>${feeText(o.fee)}</dd></div><div class="t"><dt>Total</dt><dd>${rs(o.total)}</dd></div>${o.paid ? `<div><dt>Paid</dt><dd>${rs(o.paid)}</dd></div><div class="t"><dt>Left to pay</dt><dd>${rs(o.due)}</dd></div>` : ''}</dl>`;
+const row = (i, x = '') => `<li><div class="pic">${i.img ? `<img src="${src(small(i.img))}" alt="">` : ic('photo')}</div><div><b>${h(i.name)}</b><small>${h([i.variant, TONES[i.tone]?.[0], x ? '' : `Qty ${i.qty}`].filter(Boolean).join(', '))}</small>${x}</div><span>${rs(i.price * i.qty)}${i.list > i.price ? `<br><s>${rs(i.list * i.qty)}</s>` : ''}</span></li>`;
+const orderBox = o => `<div class="obox"><ul class="lines">${o.items.map(i => row(i)).join('')}</ul>${totals(calc.total({ payments: [], ...o }))}</div>`;
+function cartSum() {
+  const items = lines(), s = S.settings, sub = items.reduce((a, i) => a + i.price * i.qty, 0), disc = Math.min(coupon?.disc || 0, sub);
+  return calc.total({ items, disc, coupon: coupon?.code, fee: s.freeOver != null && sub - disc >= s.freeOver ? 0 : s.deliveryFee ?? null });
+}
+function summary() {
+  const o = cartSum(), s = S.settings, more = s.freeOver != null && s.deliveryFee ? s.freeOver - (o.sub - o.disc) : 0;
+  return `<h2>Your order</h2><ul class="lines">${o.items.map(i => row({ ...i, name: i.p.name, img: photo(i.p) })).join('')}</ul>
+  <div class="code"><input id="o-code" placeholder="Discount code" aria-label="Discount code" value="${h(coupon?.code || '')}"><button type="button" class="btn line" data-a="code">Apply</button></div>${coupon?.code ? `<p class="ok">Code ${h(coupon.code)} applied</p>` : ''}${more > 0 ? `<p class="ok">Add ${rs(more)} more for free delivery</p>` : ''}
+  ${totals(o)}${o.saved + o.disc ? `<p class="yay">You save ${rs(o.saved + o.disc)} on this order</p>` : ''}<button class="btn" id="place">${api.still ? 'Send order on WhatsApp' : 'Place order'}</button>`;
+}
+function tones() {
+  const T = [['warm', 'Soft and golden, like a bulb at home.', 'Bedrooms, drawing rooms, dining'], ['natural', 'Clean, with colours close to daylight.', 'Kitchens, lounges, shops'], ['white', 'Bright and cool, good for detail.', 'Offices, study tables, garages']];
+  return `<section class="tones" id="tones"><h2>Warm, natural or white light?</h2><div>${T.map(([k, a, b]) => `<button data-a="bytone" data-t="${k}" style="--c:${TONES[k][2]}"><b>${TONES[k][0]} <small>${TONES[k][1]}</small></b><span>${a}</span><span>${b}</span><u>Shop ${TONES[k][0].toLowerCase()} lights</u></button>`).join('')}</div></section>`;
+}
+
+/* ---------- cart ---------- */
+const saveCart = () => { store.set('cart', cart); coupon = null; const n = cart.reduce((a, i) => a + i.qty, 0), b = $('#cn'); if (b) { b.textContent = n; b.hidden = !n; b.parentElement.setAttribute('aria-label', `Cart, ${n} items`); } };
+function add(i) {
+  const p = P(i.id), had = cart.filter(x => x.id === i.id).reduce((a, x) => a + x.qty, 0);
+  if (p.stock != null && had + i.qty > p.stock) return toast(had ? `You have ${had} in your cart and we have ${p.stock} in stock.` : `Only ${p.stock} in stock.`, true), false;
+  const e = cart.find(x => x.id === i.id && x.variant === i.variant && x.tone === i.tone);
+  e ? e.qty += i.qty : cart.push(i); saveCart(); tell('AddToCart', { content_ids: [i.id], content_type: 'product', value: lineOf(i).price * i.qty, currency: 'PKR' }); return true;
+}
+let back, revFor;
+function openLayer(html, cls = '') { back = document.activeElement; $('#layer').innerHTML = `<div class="shade" data-a="shut"></div><div class="sheet ${cls}" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`; document.body.classList.add('lock'); wire($('#layer')); $('.sheet').focus(); }
+function shut() { if (!$('#layer').innerHTML) return; $('#layer').innerHTML = ''; document.body.classList.remove('lock'); back?.isConnected && back.focus(); }
+function drawCart() {
+  const l = cart.map((i, n) => [lineOf(i), n]).filter(([i]) => i && i.price != null), sub = l.reduce((a, [i]) => a + i.price * i.qty, 0), off = l.reduce((a, [i]) => a + (i.list - i.price) * i.qty, 0);
+  const body = `<div class="sh"><h2>Your cart</h2><button class="ib" data-a="shut" aria-label="Close cart">${ic('x')}</button></div>${l.length ? `<ul class="lines">${l.map(([i, n]) => row({ ...i, name: i.p.name, img: photo(i.p) }, `<div class="qty s"><button data-a="c-" data-i="${n}" aria-label="One less">${ic('minus')}</button><output>${i.qty}</output><button data-a="c+" data-i="${n}" aria-label="One more">${ic('plus')}</button><button class="lk" data-a="crm" data-i="${n}">Remove</button></div>`)).join('')}</ul><div class="sf">${off ? `<p class="ok"><span>You save</span><b>${rs(off)}</b></p>` : ''}<p><span>Total</span><b>${rs(sub)}</b></p><a class="btn" href="#checkout">Checkout</a></div>` : `<div class="empty"><p>Nothing here yet. Find a light you like and tap Add to cart.</p><a class="btn" href="#shop">Shop all lights</a></div>`}`;
+  $('.sheet.cart') ? ($('.sheet.cart').innerHTML = body, wire($('.sheet.cart'))) : openLayer(body, 'cart');
+}
+
+/* ---------- moving parts ---------- */
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let auto = !calm, ticking = !calm, timer;
+const slideNow = t => Math.round(t.scrollLeft / t.clientWidth);
+function turn(i) { const t = $('#track'); if (!t) return; const n = t.children.length; t.scrollTo({ left: ((i + n) % n) * t.clientWidth, behavior: calm ? 'auto' : 'smooth' }); }
+function show() {
+  clearInterval(timer); const t = $('#track'); if (!t || t.children.length < 2) return;
+  let w; t.addEventListener('scroll', () => { clearTimeout(w); w = setTimeout(() => { $$('.dot').forEach((d, i) => i === slideNow(t) ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')); [...t.children].forEach((c, i) => c.classList.toggle('live', i === slideNow(t))); }, 80); }, { passive: true });
+  // never move a slide away from someone who is reading or using it
+  timer = setInterval(() => { if (auto && !document.hidden && !$('.sheet') && scrollY < innerHeight * .6 && !t.closest('.show').matches(':hover,:focus-within')) turn(slideNow(t) + 1); }, 6500);
+  for (const ev of ['touchstart', 'pointerdown']) t.addEventListener(ev, () => { if (auto) A.auto(); }, { passive: true, once: true });
+}
+
+// Spotlight: the light in the middle is on, the ones beside it turn away and dim.
+const flowNow = f => { const mid = f.scrollLeft + f.clientWidth / 2; let b = 0, d = 1e9; [...f.children].forEach((c, i) => { const x = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (x < d) { d = x; b = i; } }); return b; };
+const flowTo = (f, i, now) => { const c = f.children[i]; f.scrollTo({ left: c.offsetLeft + c.offsetWidth / 2 - f.clientWidth / 2, behavior: calm || now ? 'auto' : 'smooth' }); };
+function spotlight() {
+  const f = $('#flow'); if (!f) return;
+  let q; const paint = () => { q = 0; const mid = f.scrollLeft + f.clientWidth / 2, C = [...f.children].map(c => [c, (c.offsetLeft + c.offsetWidth / 2 - mid) / c.offsetWidth]); C.forEach(([c, d]) => { d = Math.max(-2.5, Math.min(2.5, d)); c.style.setProperty('--d', d.toFixed(3)); c.style.setProperty('--a', Math.min(1, Math.abs(d)).toFixed(3)); c.style.zIndex = 20 - Math.round(Math.abs(d) * 4); }); };
+  f.addEventListener('scroll', () => q ||= requestAnimationFrame(paint), { passive: true });
+  flowTo(f, Math.min(2, f.children.length - 1), true); paint();
+}
+// QR codes are drawn only when someone scrolls near them.
+let qrLib;
+function codes() {
+  const l = $$('[data-qr]'); if (!l.length) return;
+  const lib = () => qrLib ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'static/qr.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+  const io = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); lib().then(() => l.forEach(el => { const q = qrcode(0, 'M'); q.addData(el.dataset.qr); q.make(); el.innerHTML = q.createSvgTag({ cellSize: 4, margin: 16, scalable: true }); })).catch(() => {}); }, { rootMargin: '400px' });
+  l.forEach(x => io.observe(x));
+}
+
+/* ---------- router ---------- */
+let last;
+function draw() {
+  const r = route();
+  if (r === 'admin' || r.startsWith('admin-')) return openAdmin();
+  document.body.className = '';
+  const view = r.startsWith('p-') ? V.product(r.slice(2)) : r.startsWith('c-') ? V.shop(r.slice(2)) : r === 'shop' ? V.shop() : r === 'sale' ? V.shop(null, true) : r === 'tones' ? V.home() : (['checkout', 'done', 'track', 'saved', 'help', 'lost'].includes(r) ? V[r]() : V.home());
+  $('#app').innerHTML = `${header()}<main id="main" tabindex="-1">${view}</main>${footer()}`;
+  wire($('#app')); frame(); show(); spotlight(); codes();
+  if (last !== r) { shut(); if (r === 'tones') $('#tones').scrollIntoView(); else if (last !== undefined) { scrollTo(0, stepped ? 0 : spots[r] || 0); if (stepped) $('#main').focus({ preventScroll: true }); } stepped = false; }
+  const p = r.startsWith('p-') && P(r.slice(2)), c = r.startsWith('c-') && S.categories.find(c => c.id === r.slice(2));
+  document.title = p ? `${p.name} | Aylin Lights` : c ? `${c.name} | Aylin Lights` : S.settings.seoTitle || 'Aylin Lights & Power Supply';
+  last = r;
+}
+const frame = () => { for (const s of $$('.room')) s.setAttribute('viewBox', innerWidth < 760 ? '690 0 720 900' : '0 0 1600 900'); };
+addEventListener('resize', () => { frame(); const t = $('#track'); if (t) t.scrollTo({ left: slideNow(t) * t.clientWidth }); });
+function openAdmin() { clearInterval(timer); if (window.Admin) return Admin.open(); const s = document.createElement('script'); s.src = 'static/admin.js' + (window.ADMINV ? '?v=' + ADMINV : ''); s.onload = () => Admin.open(); s.onerror = () => toast('Admin did not load. Reload the page.', true); document.body.append(s); }
+const keep = fn => { const y = scrollY; fn(); scrollTo(0, y); };
+
+const A = {
+  menu: () => openLayer(`<div class="sh"><h2>Menu</h2><button class="ib" data-a="shut" aria-label="Close menu">${ic('x')}</button></div><nav class="mn"><a href="#shop">All lights</a>${cats().map(c => `<a href="#c-${h(c.id)}">${h(c.name)}</a>`).join('')}${api.still ? '' : '<a href="#track">Track order</a>'}<a href="#help">Help</a></nav>`, 'left'),
+  cart: drawCart, shut,
+  sw() { lit = !lit; $('.hero').classList.toggle('off', !lit); $('.sw').setAttribute('aria-pressed', lit); $('.sw span').textContent = lit ? 'Switch off' : 'Switch on'; },
+  tone(e) { tone = e.dataset.t; $('.hero').dataset.tone = tone; if (!lit) A.sw(); $$('.plate [data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === tone)); },
+  bytone(e) { go('shop'); f = { q: '', tone: e.dataset.t, sort: 'new' }; if (SRV) draw(); },
+  skip() { $('#main').focus(); }, slide(b) { const r = $('.rail', b.closest('.railbox')); r.scrollBy({ left: b.dataset.by * r.clientWidth * .8, behavior: calm ? 'auto' : 'smooth' }); },
+  turn(b) { if (auto) A.auto(); turn(slideNow($('#track')) + +b.dataset.by); }, slideto(b) { if (auto) A.auto(); turn(+b.dataset.i); },
+  auto() { auto = !auto; $('.dots')?.classList.toggle('run', auto); const b = $('[data-a=auto]'); if (b) { b.innerHTML = ic(auto ? 'pause' : 'play'); b.setAttribute('aria-label', `${auto ? 'Pause' : 'Play'} slides`); } },
+  tick(b) { ticking = !ticking; $('.tick').classList.toggle('stop', !ticking); b.innerHTML = ic(ticking ? 'pause' : 'play'); b.setAttribute('aria-label', `${ticking ? 'Pause' : 'Play'} messages`); },
+  save(b) { const id = b.dataset.id, on = !saved.includes(id); saved = on ? [id, ...saved] : saved.filter(x => x !== id); store.set('saved', saved); $$(`.heart[data-id="${CSS.escape(id)}"]`).forEach(x => { x.setAttribute('aria-pressed', on); x.setAttribute('aria-label', `${on ? 'Remove' : 'Save'} ${P(id).name}`); }); toast(on ? 'Saved' : 'Removed from saved lights'); if (route() === 'saved') keep(draw); },
+  revopen(b) { revFor = b.dataset.shop ? 'shop' : cur.id; openLayer(`<div class="sh"><h2>Write a review</h2><button class="ib" data-a="shut" aria-label="Close">${ic('x')}</button></div><form data-f="review" class="form" style="padding:20px" novalidate><fieldset><legend>Your stars</legend><div class="pick">${[1, 2, 3, 4, 5].map(i => `<label><input type="radio" name="stars" value="${i}" aria-label="${i} ${i === 1 ? 'star' : 'stars'}">${ic('star')}</label>`).join('')}</div></fieldset><label for="v-text">Your review<textarea id="v-text" name="text" rows="4" maxlength="800"></textarea></label><label for="v-no">Order number<input id="v-no" name="no" placeholder="AL-1001"></label><label for="v-phone">Mobile number used for the order<input id="v-phone" name="phone" type="tel" placeholder="0300 1234567"></label><p class="mut">Reviews need a real order. We show your first name only.</p><button class="btn">Send review</button></form>`); },
+  reset() { f = { q: '', tone: '', sort: 'new' }; go('shop'); },
+  clearq() { f.q = ''; draw(); },
+  quick(e) { if (add({ id: e.dataset.id, variant: '', tone: P(e.dataset.id).tones?.[0] || '', qty: 1 })) drawCart(); },
+  var(e) { cur.variant = e.dataset.v; keep(draw); }, ptone(e) { cur.tone = e.dataset.t; keep(draw); },
+  'q-'() { cur.qty = Math.max(1, cur.qty - 1); $('#qty').textContent = cur.qty; saveLine(); }, 'q+'() { const p = P(cur.id); if (p.stock != null && cur.qty >= p.stock) return toast(`Only ${p.stock} in stock.`, true); cur.qty++; $('#qty').textContent = cur.qty; saveLine(); },
+  add() { const { id, variant, tone, qty } = cur; if (add({ id, variant, tone, qty })) drawCart(); },
+  now() { const { id, variant, tone, qty } = cur; if (cart.some(x => x.id === id && x.variant === variant && x.tone === tone) || add({ id, variant, tone, qty })) go('checkout'); },
+  thumb(e) { const r = $('#reel'); r.scrollTo({ left: r.clientWidth * e.dataset.i, behavior: 'smooth' }); },
+  'c-'(e) { const i = cart[e.dataset.i]; if (--i.qty < 1) cart.splice(e.dataset.i, 1); saveCart(); drawCart(); recheck(); },
+  'c+'(e) { const i = cart[e.dataset.i]; add({ ...i, qty: 1 }); drawCart(); recheck(); },
+  crm(e) { cart.splice(e.dataset.i, 1); saveCart(); drawCart(); recheck(); },
+  async share() { try { await navigator.clipboard.writeText(location.origin + path('p-' + cur.id)); toast('Link copied'); } catch { toast('Copy did not work. Copy the address bar instead.', true); } },
+  sugopen() { openLayer(`<div class="sh"><h2>Send a suggestion</h2><button class="ib" data-a="shut" aria-label="Close">${ic('x')}</button></div><form data-f="suggest" class="form" style="padding:20px" novalidate><label for="g-text">Your suggestion<textarea id="g-text" name="text" rows="5" maxlength="1000"></textarea></label><label for="g-name">Your name, if you like<input id="g-name" name="name" maxlength="80" autocomplete="name"></label><label for="g-phone">Mobile number, if you want an answer<input id="g-phone" name="phone" type="tel" autocomplete="tel" placeholder="0300 1234567"></label><button class="btn">Send suggestion</button></form>`); },
+  async copy(b) { try { await navigator.clipboard.writeText(b.dataset.t); toast('Copied'); } catch { toast('Copy did not work. Hold the number to select it.', true); } },
+  flow(b) { const f = $('#flow'), n = f.children.length, i = flowNow(f) + +b.dataset.by; flowTo(f, Math.max(0, Math.min(n - 1, i))); },
+  async code(e) { const c = $('#o-code').value.trim(); if (!c) { coupon = null; return $('#sum').innerHTML = summary(); } e.disabled = true; try { coupon = await api.coupon(c, plain()); $('#sum').innerHTML = summary(); } catch (x) { e.disabled = false; coupon = null; oops(x); } }
+};
+const saveLine = () => { const p = P(cur.id), x = calc.price(p, p.variants?.find(v => v.n === cur.variant)); if ($('#save')) $('#save').textContent = `You save ${rs((x.list - x.price) * cur.qty)}`; };
+const recheck = () => { if (route() === 'checkout') $('.co') && keep(draw); };
+const F = {
+  find(d, fm) { f.q = $('input', fm).value; f.tone = ''; if (!f.q.trim()) return $('input', fm).focus(); go('shop'); },
+  async order(d, fm) {
+    if (api.still) { const o = cartSum(); const t = `Hello Aylin Lights, I want to order:\n${o.items.map(i => `${i.qty} x ${i.p.name}${i.variant ? `, ${i.variant}` : ''}${i.tone ? `, ${TONES[i.tone][0]}` : ''}: ${rs(i.price * i.qty)}`).join('\n')}\nTotal ${rs(o.total)}${o.fee == null ? ' plus delivery' : ''}\nPayment: ${PAYS[d.pay]}\n\n${d.name}\n${d.phone}\n${d.address}, ${d.city}${d.note ? `\nNote: ${d.note}` : ''}`; const a = document.createElement('a'); a.href = wa(t); a.target = '_blank'; a.rel = 'noopener'; a.click(); return toast('Press send in WhatsApp to finish your order.'); }
+    const b = $('#place'); b.disabled = true; b.textContent = 'Placing your order';
+    let key = store.get('key'); if (!key) store.set('key', key = Math.random().toString(36).slice(2) + Date.now().toString(36));
+    try { cur.order = await api.order({ ...d, coupon: coupon?.code, items: plain(), key }); cart = []; saveCart(); store.set('key', null); store.set('draft', { ...d, note: '' }); tell('Purchase', { value: cur.order.total, currency: 'PKR', order: cur.order.id, content_ids: cur.order.items.map(i => i.id), content_type: 'product' }); go('done'); api.shop().then(x => S = x).catch(() => {}); }
+    catch (e) { b.disabled = false; b.textContent = 'Place order'; oops(e); }
+  },
+  async review(d, fm) { if (!d.stars) { $('.pick').focus?.(); throw Bad('Choose 1 to 5 stars.'); } const b = $('.btn', fm); b.disabled = true; try { await api.review({ ...d, stars: +d.stars, product: revFor }); shut(); toast('Thank you. Your review shows here after we check it.'); } catch (e) { b.disabled = false; oops(e); } },
+  async suggest(d, fm) { const b = $('.btn', fm); b.disabled = true; try { await api.suggest(d); shut(); toast('Thank you. We got your suggestion.'); } catch (e) { b.disabled = false; oops(e); } },
+  async track(d, fm) { const b = $('button', fm); b.disabled = true; try { const o = await api.track(d); const steps = o.status === 'cancelled' ? ['new', 'cancelled'] : ['new', 'confirmed', 'shipped', 'delivered'], at = steps.indexOf(o.status); $('#found').innerHTML = `<h2>${h(o.id)}: ${STEP[o.status]}</h2><ol class="steps">${steps.map((s, i) => { const t = o.log.filter(l => l[0] === s).pop(); return `<li class="${i <= at ? 'on' : ''}">${STEP[s]}<small>${i <= at && t ? new Date(t[1]).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''}</small></li>`; }).join('')}</ol>${o.due > 0 && o.status !== 'cancelled' ? payBox(o, d.phone) : ''}${orderBox(o)}`; } catch (e) { $('#found').innerHTML = ''; oops(e); } b.disabled = false; }
+};
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (b) { const fn = A[b.dataset.a] || window.Admin?.act[b.dataset.a]; if (fn) { if (b.tagName !== 'INPUT') e.preventDefault(); Promise.resolve(fn(b)).catch(oops); } return; }
+  const a = e.target.closest('a[data-r]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; // let people open a light in a new tab
+  e.preventDefault(); if (a.dataset.r === 'shop' && !a.closest('.chips')) f = { q: '', tone: '', sort: 'new' }; go(a.dataset.r);
+});
+document.addEventListener('submit', e => { e.preventDefault(); const fm = e.target; if (!check(fm)) return; const fn = F[fm.dataset.f] || window.Admin?.forms[fm.dataset.f]; if (fn) Promise.resolve(fn(Object.fromEntries(new FormData(fm)), fm)).catch(oops); });
+document.addEventListener('input', e => { if (e.target.id === 'cmpr') $('#cmp').style.setProperty('--x', e.target.value + '%'); });
+document.addEventListener('change', async e => {
+  if (e.target.id === 'rc-file') { const t = e.target, file = t.files[0]; if (!file) return; const n = t.previousSibling; t.disabled = true; n.textContent = 'Sending'; try { await api.receipt({ no: t.dataset.no, phone: t.dataset.ph }, file); n.textContent = 'Screenshot sent'; toast('We got your payment screenshot. We will check it and confirm.'); } catch (x) { t.disabled = false; n.textContent = 'Send payment screenshot'; oops(x); } }
+  if (e.target.id === 'fsort') { f.sort = e.target.value; keep(draw); } if (e.target.id === 'ftone') { f.tone = e.target.value; keep(draw); } });
+document.addEventListener('input', e => { const fm = e.target.closest('[data-f=order]'); if (fm) store.set('draft', Object.fromEntries(new FormData(fm))); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') shut();
+  if (e.key === 'Tab' && $('.sheet')) { const l = $$('.sheet a,.sheet button,.sheet input,.sheet select,.sheet textarea').filter(x => x.offsetParent), a = document.activeElement; if (e.shiftKey ? a === l[0] || a === $('.sheet') : a === l.at(-1)) { e.preventDefault(); l.at(e.shiftKey ? -1 : 0)?.focus(); } }
+  if (document.activeElement?.id === 'track' && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); if (auto) A.auto(); turn(slideNow($('#track')) + (e.key === 'ArrowRight' ? 1 : -1)); }
+  if (document.activeElement?.id === 'flow' && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); A.flow({ dataset: { by: e.key === 'ArrowRight' ? 1 : -1 } }); }
+  if (document.activeElement?.id === 'reel' && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); $('#reel').scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * $('#reel').clientWidth, behavior: 'smooth' }); }
+});
+addEventListener(SRV ? 'popstate' : 'hashchange', () => { window.START = null; draw(); });
+try { history.scrollRestoration = 'manual'; } catch {}
+function pixels() {
+  const { gaId, pixelId } = S.settings; if (!SRV || route().startsWith('admin')) return;
+  const load = u => { const s = document.createElement('script'); s.async = true; s.src = u; document.head.append(s); };
+  if (gaId) { window.dataLayer = []; window.gtag = function () { dataLayer.push(arguments); }; gtag('js', new Date()); gtag('config', gaId); load('https://www.googletagmanager.com/gtag/js?id=' + gaId); }
+  if (pixelId) { const q = window.fbq = function () { q.callMethod ? q.callMethod.apply(q, arguments) : q.queue.push(arguments); }; q.push = q; q.loaded = true; q.version = '2.0'; q.queue = []; load('https://connect.facebook.net/en_US/fbevents.js'); fbq('init', pixelId); fbq('track', 'PageView'); }
+}
+async function boot() {
+  try { S = window.DATA || await api.shop(); window.DATA = null; pixels(); cart = cart.filter(i => P(i.id)); draw(); }
+  catch (e) { $('#app').innerHTML = `<div class="boot"><img src="static/logo-192.png" width="96" height="96" alt="Aylin Lights"><p>${h(e.user ? e.message : 'The shop did not load.')}</p><button class="btn" data-a="again">Try again</button></div>`; }
+}
+A.again = boot; boot();
