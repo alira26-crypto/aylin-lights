@@ -66,7 +66,7 @@ function header() {
   <form class="find" data-f="find" role="search">${ic('search')}<input id="q" type="search" placeholder="Search lights" aria-label="Search lights" value="${h(f.q)}"></form>
   <a class="ib" href="#saved" aria-label="Saved lights">${ic('heart')}</a><button class="ib" data-a="cart" aria-label="Cart, ${n} items">${ic('cart')}<b id="cn"${n ? '' : ' hidden'}>${n}</b></button></header>`;
 }
-const flow = l => l.length < 5 ? '' : `<section class="stage" aria-label="Lights in the spotlight"><h2>In the spotlight</h2><div class="flow" id="flow" tabindex="0" role="region" aria-label="Spotlight, scroll sideways">${l.map(p => `<a href="#p-${h(p.id)}"><div class="pic">${photo(p) ? `<img src="${src(small(photo(p)))}" alt="" width="440" height="520" loading="lazy" decoding="async">` : ic('photo')}</div><b>${h(p.name)}</b><span>${price(p)}</span></a>`).join('')}</div><div class="arrows"><button class="ib" data-a="flow" data-by="-1" aria-label="Previous light">${ic('left')}</button><button class="ib" data-a="flow" data-by="1" aria-label="Next light">${ic('right')}</button></div></section>`;
+const flow = l => l.length < 5 ? '' : `<section class="stage" aria-label="Lights in the spotlight"><h2>In the spotlight</h2><div class="flow" id="flow" tabindex="0" role="region" aria-label="Spotlight, scroll sideways">${l.map(p => `<a href="#p-${h(p.id)}"><div class="pic">${photo(p) ? `<img src="${src(small(photo(p)))}" alt="" width="440" height="520" loading="lazy" decoding="async">` : ic('photo')}</div><b>${h(p.name)}</b><span>${price(p)}</span></a>`).join('')}</div><div class="arrows"><button class="ib" data-a="flow" data-by="-1" aria-label="Previous light">${ic('left')}</button><button class="ib" data-a="flow" data-by="1" aria-label="Next light">${ic('right')}</button><button class="ib" data-a="flowauto" aria-label="${flowAuto ? 'Pause' : 'Play'} spotlight">${ic(flowAuto ? 'pause' : 'play')}</button></div></section>`;
 const voice = () => `<section class="wrap"><div class="voice"><div><h2>Bought a light from us?</h2><p>Tell others how it looks in your home. We show reviews from real orders only.</p>${api.still ? `<a class="btn" target="_blank" rel="noopener" href="${h(wa('Hello Aylin Lights, here is my review: '))}">Write a review</a>` : '<button class="btn" data-a="revopen" data-shop="1">Write a review</button>'}</div><div><h2>Have a suggestion?</h2><p>A light we should stock, or something we can do better. The owner reads every one.</p>${api.still ? `<a class="btn line" target="_blank" rel="noopener" href="${h(wa('Hello Aylin Lights, I have a suggestion: '))}">Send a suggestion</a>` : '<button class="btn line" data-a="sugopen">Send a suggestion</button>'}</div></div></section>`;
 const compare = () => `<section class="cmp"><div class="hd2"><h2>See what the right light does</h2><p>Drag the handle across the room.</p></div><div class="cmpbox" id="cmp" data-tone="warm" style="--x:50%">${room()}<div class="off">${room()}</div><input type="range" id="cmpr" min="4" max="96" value="50" aria-label="Lights off to lights on"><i></i></div></section>`;
 const NET = [['ig', 'Instagram'], ['fb', 'Facebook'], ['tt', 'TikTok'], ['yt', 'YouTube'], ['wa', 'WhatsApp channel']];
@@ -240,7 +240,7 @@ function drawCart() {
 
 /* ---------- moving parts ---------- */
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-let auto = !calm, ticking = !calm, timer;
+let flowAuto = !calm, flowTimer, auto = !calm, ticking = !calm, timer;
 const slideNow = t => Math.round(t.scrollLeft / t.clientWidth);
 function turn(i) { const t = $('#track'); if (!t) return; const n = t.children.length; t.scrollTo({ left: ((i + n) % n) * t.clientWidth, behavior: calm ? 'auto' : 'smooth' }); }
 function show() {
@@ -259,6 +259,15 @@ function spotlight() {
   let q; const paint = () => { q = 0; const mid = f.scrollLeft + f.clientWidth / 2, C = [...f.children].map(c => [c, (c.offsetLeft + c.offsetWidth / 2 - mid) / c.offsetWidth]); C.forEach(([c, d]) => { d = Math.max(-2.5, Math.min(2.5, d)); c.style.setProperty('--d', d.toFixed(3)); c.style.setProperty('--a', Math.min(1, Math.abs(d)).toFixed(3)); c.style.zIndex = 20 - Math.round(Math.abs(d) * 4); }); };
   f.addEventListener('scroll', () => q ||= requestAnimationFrame(paint), { passive: true });
   flowTo(f, Math.min(2, f.children.length - 1), true); paint();
+  // Moves by itself, there and back. Waits while someone hovers, uses the keyboard or has just swiped.
+  let way = 1, rest = 0; const mouse = matchMedia('(hover:hover)').matches; const n = f.children.length, hold = () => rest = Date.now() + 7000;
+  for (const ev of ['pointerdown', 'touchstart', 'wheel']) f.addEventListener(ev, hold, { passive: true });
+  $('.stage .arrows').addEventListener('click', e => { if (e.isTrusted) hold(); });
+  clearInterval(flowTimer); flowTimer = setInterval(() => {
+    const b = f.getBoundingClientRect();
+    if (!flowAuto || document.hidden || Date.now() < rest || $('.sheet') || b.bottom < 80 || b.top > innerHeight - 80 || f.matches(mouse ? ':hover,:focus-within' : ':focus-visible')) return; // on phones a tap leaves :hover stuck
+    const i = flowNow(f); if (i >= n - 1) way = -1; else if (i <= 0) way = 1; flowTo(f, i + way);
+  }, 2800);
 }
 // QR codes are drawn only when someone scrolls near them.
 let qrLib;
@@ -285,7 +294,7 @@ function draw() {
 }
 const frame = () => { for (const s of $$('.room')) s.setAttribute('viewBox', innerWidth < 760 ? '690 0 720 900' : '0 0 1600 900'); };
 addEventListener('resize', () => { frame(); const t = $('#track'); if (t) t.scrollTo({ left: slideNow(t) * t.clientWidth }); });
-function openAdmin() { clearInterval(timer); if (window.Admin) return Admin.open(); const s = document.createElement('script'); s.src = 'static/admin.js' + (window.ADMINV ? '?v=' + ADMINV : ''); s.onload = () => Admin.open(); s.onerror = () => toast('Admin did not load. Reload the page.', true); document.body.append(s); }
+function openAdmin() { clearInterval(timer); clearInterval(flowTimer); if (window.Admin) return Admin.open(); const s = document.createElement('script'); s.src = 'static/admin.js' + (window.ADMINV ? '?v=' + ADMINV : ''); s.onload = () => Admin.open(); s.onerror = () => toast('Admin did not load. Reload the page.', true); document.body.append(s); }
 const keep = fn => { const y = scrollY; fn(); scrollTo(0, y); };
 
 const A = {
@@ -314,6 +323,7 @@ const A = {
   async share() { try { await navigator.clipboard.writeText(location.origin + path('p-' + cur.id)); toast('Link copied'); } catch { toast('Copy did not work. Copy the address bar instead.', true); } },
   sugopen() { openLayer(`<div class="sh"><h2>Send a suggestion</h2><button class="ib" data-a="shut" aria-label="Close">${ic('x')}</button></div><form data-f="suggest" class="form" style="padding:20px" novalidate><label for="g-text">Your suggestion<textarea id="g-text" name="text" rows="5" maxlength="1000"></textarea></label><label for="g-name">Your name, if you like<input id="g-name" name="name" maxlength="80" autocomplete="name"></label><label for="g-phone">Mobile number, if you want an answer<input id="g-phone" name="phone" type="tel" autocomplete="tel" placeholder="0300 1234567"></label><button class="btn">Send suggestion</button></form>`); },
   async copy(b) { try { await navigator.clipboard.writeText(b.dataset.t); toast('Copied'); } catch { toast('Copy did not work. Hold the number to select it.', true); } },
+  flowauto(b) { flowAuto = !flowAuto; b.innerHTML = ic(flowAuto ? 'pause' : 'play'); b.setAttribute('aria-label', `${flowAuto ? 'Pause' : 'Play'} spotlight`); },
   flow(b) { const f = $('#flow'), n = f.children.length, i = flowNow(f) + +b.dataset.by; flowTo(f, Math.max(0, Math.min(n - 1, i))); },
   async code(e) { const c = $('#o-code').value.trim(); if (!c) { coupon = null; return $('#sum').innerHTML = summary(); } e.disabled = true; try { coupon = await api.coupon(c, plain()); $('#sum').innerHTML = summary(); } catch (x) { e.disabled = false; coupon = null; oops(x); } }
 };
