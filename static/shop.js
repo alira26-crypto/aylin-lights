@@ -16,7 +16,12 @@ const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n
 let S = { settings: {}, categories: [], products: [], slides: [], reels: [], reviews: [] }, cart = store.get('cart', []), saved = store.get('saved', []), seen = store.get('seen', []), coupon = null, lit = true, tone = 'warm', f = { q: '', tone: '', sort: 'new' };
 const cur = {};
 const P = id => S.products.find(p => p.id === id);
-const photo = p => p.media?.find(m => m.type === 'image')?.url;
+const photo = p => p.media?.find(m => m.type === 'image')?.url || p.media?.find(m => m.img)?.img;
+// Every video on the site: its file, cover, name, the light it shows and its Instagram page.
+const reelOf = p => S.reels.find(r => r.title === p.name);
+const clipOf = p => { const m = p.media?.find(m => m.type === 'video'), r = reelOf(p); return m ? { url: m.url, img: m.img || photo(p), title: p.name, p: p.id, ig: r?.url } : r?.video ? { url: r.video, img: r.img, title: p.name, p: p.id, ig: r.url } : null; };
+const reels = () => [...S.reels].sort((a, b) => a.sort - b.sort);
+const clips = () => reels().filter(r => r.video).map(r => ({ url: r.video, img: r.img, title: r.title, ig: r.url, p: S.products.find(p => p.name === r.title)?.id }));
 const from = p => { const l = (p.variants?.length ? p.variants : [null]).map(v => calc.price(p, v)).filter(x => x.price != null); if (!l.length) return [null, false, null]; const m = l.reduce((a, b) => b.price < a.price ? b : a); return [m.price, new Set(l.map(x => x.price)).size > 1, m.list]; };
 const offText = p => p.disc ? (p.discType === 'fixed' ? `${rs(p.disc)} off` : `${p.disc}% off`) : '';
 const sold = p => p.stock != null && p.stock < 1;
@@ -100,7 +105,7 @@ const heart = p => { const on = saved.includes(p.id); return `<button class="hea
 const card = (p, i = 9, list) => { const H = Array.isArray(list) ? 'h2' : 'h3'; // on list pages the light's name comes right under the page heading
 
   const [n] = from(p), off = n != null && offText(p), quick = n != null && !sold(p) && !p.variants?.length && (p.tones?.length || 0) < 2, st = starsOf(p.id);
-  return `<article class="card${sold(p) ? ' out' : ''}"><a href="#p-${h(p.id)}"><div class="pic">${photo(p) ? `<img src="${src(small(photo(p)))}" alt="${h(p.name)}" width="440" height="520" ${i < 4 ? '' : 'loading="lazy" '}decoding="async">` : ic('photo')}${sold(p) ? '<b class="flag">Sold out</b>' : off ? `<b class="flag sale">${off}</b>` : ''}</div><${H} class="cn">${h(p.name)}</${H}><p>${price(p)}</p>${st ? `<p class="rate">${stars(st[0])} ${st[1]}</p>` : ''}</a>${heart(p)}${quick ? `<button class="quick" data-a="quick" data-id="${h(p.id)}" aria-label="Add ${h(p.name)} to cart">${ic('plus')}</button>` : ''}</article>`;
+  return `<article class="card${sold(p) ? ' out' : ''}"><a href="#p-${h(p.id)}"><div class="pic">${photo(p) ? `<img src="${src(small(photo(p)))}" alt="${h(p.name)}" width="440" height="520" ${i < 4 ? '' : 'loading="lazy" '}decoding="async">` : ic('photo')}${sold(p) ? '<b class="flag">Sold out</b>' : off ? `<b class="flag sale">${off}</b>` : ''}</div><${H} class="cn">${h(p.name)}</${H}><p>${price(p)}</p>${st ? `<p class="rate">${stars(st[0])} ${st[1]}</p>` : ''}</a>${heart(p)}${clipOf(p) ? `<div class="onpic"><button class="playb" data-a="watch" data-p="${h(p.id)}" aria-label="Watch the video of ${h(p.name)}">${ic('play')}</button></div>` : ''}${quick ? `<button class="quick" data-a="quick" data-id="${h(p.id)}" aria-label="Add ${h(p.name)} to cart">${ic('plus')}</button>` : ''}</article>`;
 };
 const rail = (title, body, more = '', cls = '') => `<section class="wrap railbox ${cls}"><div class="hd"><h2>${title}</h2><div class="arrows">${more}<button class="ib" data-a="slide" data-by="-1" aria-label="Scroll back">${ic('left')}</button><button class="ib" data-a="slide" data-by="1" aria-label="Scroll forward">${ic('right')}</button></div></div><div class="rail" tabindex="0" role="region" aria-label="${title}">${body}</div></section>`;
 const cpic = c => c.img || photo(S.products.find(p => p.cat === c.id && photo(p)) || {});
@@ -122,8 +127,8 @@ const NET = [['ig', 'Instagram'], ['fb', 'Facebook'], ['tt', 'TikTok'], ['yt', '
 const nets = () => NET.filter(([k]) => /^https:/.test(S.settings[k] || ''));
 const handle = u => /@[\w.-]+/.exec(u)?.[0] || (/instagram\.com\/([\w.]+)/.exec(u) ? '@' + /instagram\.com\/([\w.]+)/.exec(u)[1] : 'Open page');
 function insta() {
-  const l = [...S.reels].sort((a, b) => a.sort - b.sort), s = S.settings; if (!l.length && !nets().length) return '';
-  return `<div class="social">${l.length ? rail('See our lights on Instagram', l.map(x => `<a class="reelc" target="_blank" rel="noopener" href="${link(x.url)}"><img src="${src(small(x.img))}" alt="" width="379" height="677" loading="lazy" decoding="async"><b>${h(x.title)}</b><span>Watch on Instagram</span></a>`).join(''), s.ig ? `<a target="_blank" rel="noopener" href="${link(s.ig)}">Follow ${h(handle(s.ig))}</a>` : '') : ''}
+  const l = reels(), s = S.settings; let n = 0; if (!l.length && !nets().length) return '';
+  return `<div class="social">${l.length ? rail('Watch our lights', l.map(x => { const pic = `<img src="${src(small(x.img))}" alt="" width="379" height="677" loading="lazy" decoding="async">`; return x.video ? `<button class="reelc" data-a="watch" data-i="${n++}"><i>${pic}<em class="playb">${ic('play')}</em></i><b>${h(x.title)}</b><span>Play video</span></button>` : `<a class="reelc" target="_blank" rel="noopener" href="${link(x.url)}"><i>${pic}</i><b>${h(x.title)}</b><span>Watch on Instagram</span></a>`; }).join(''), s.ig ? `<a target="_blank" rel="noopener" href="${link(s.ig)}">Follow ${h(handle(s.ig))}</a>` : '') : ''}
   <div class="wrap nets"><h2>Find us everywhere</h2><p>Scan a code with your phone camera, or tap it.</p><ul>${nets().map(([k, n]) => `<li><a target="_blank" rel="noopener" href="${link(s[k])}"><i class="qr" data-qr="${h(s[k])}"></i><b>${n}</b><span>${h(handle(s[k]))}</span></a></li>`).join('')}</ul></div></div>`;
 }
 function footer() {
@@ -202,15 +207,15 @@ const V = {
     const c = S.categories.find(c => c.id === p.cat), v = p.variants?.find(v => v.n === cur.variant), now = calc.price(p, v), pr = now.price, more = S.products.filter(x => x.cat === p.cat && x.id !== id).concat(S.products.filter(x => x.cat !== p.cat && x.featured)).slice(0, 4);
     const ask = wa(`Hello Aylin Lights, I want to ask about ${p.name}${p.sku ? ` (${p.sku})` : ''}${cur.variant ? `, ${cur.variant}` : ''}.`);
     return `<section class="wrap pd"><nav class="crumb" aria-label="Where you are"><a href="#shop">All lights</a>${c ? `<a href="#c-${h(c.id)}">${h(c.name)}</a>` : ''}</nav><div class="two">
-    <div class="gal"><div class="reel" id="reel" tabindex="0" aria-label="Photos and videos">${(p.media || []).map((m, i) => `<figure>${m.type === 'video' ? `<video src="${src(m.url)}" controls playsinline preload="metadata"></video>` : `<img src="${src(m.url)}" width="700" height="700" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} alt="${h(p.name)}${i ? `, view ${i + 1}` : ''}">`}</figure>`).join('') || `<figure>${ic('photo')}</figure>`}</div>
-    ${p.media?.length > 1 ? `<div class="thumbs">${p.media.map((m, i) => `<button data-a="thumb" data-i="${i}" aria-label="${m.type === 'video' ? 'Video' : 'Photo'} ${i + 1}">${m.type === 'video' ? ic('play') : `<img src="${src(small(m.url))}" alt="">`}</button>`).join('')}</div>` : ''}</div>
+    <div class="gal"><div class="reel" id="reel" tabindex="0" aria-label="Photos and videos">${(p.media || []).map((m, i) => `<figure>${m.type === 'video' ? `<video src="${src(m.url)}"${m.img ? ` poster="${src(small(m.img))}"` : ''} data-idle controls playsinline preload="${m.img ? 'none' : 'metadata'}" aria-label="Video of ${h(p.name)}"></video><button class="playb" data-a="playhere" aria-label="Play the video">${ic('play')}</button>` : `<img src="${src(m.url)}" width="700" height="700" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} alt="${h(p.name)}${i ? `, view ${i + 1}` : ''}">`}</figure>`).join('') || `<figure>${ic('photo')}</figure>`}</div>
+    ${p.media?.length > 1 ? `<div class="thumbs">${p.media.map((m, i) => `<button data-a="thumb" data-i="${i}" aria-label="${m.type === 'video' ? 'Video' : 'Photo'} ${i + 1}">${m.type === 'video' ? `${m.img ? `<img src="${src(small(m.img))}" alt="">` : ''}${ic('play')}` : `<img src="${src(small(m.url))}" alt="">`}</button>`).join('')}</div>` : ''}</div>
     <div class="buy"><div class="nm"><h1>${h(p.name)}</h1>${heart(p)}</div>${st ? `<p class="rate">${stars(st[0])} ${st[1]} ${st[1] === 1 ? 'review' : 'reviews'}</p>` : ''}<p class="big">${pr == null ? '<span class="price">Ask for price</span>' : `<span class="price${now.list > pr ? ' cut' : ''}">${rs(pr)}</span>${now.list > pr ? ` <s>${rs(now.list)}</s> <b class="flag sale in">${offText(p)}</b>` : ''}`}</p>${now.list > pr ? `<p class="ok" id="save">You save ${rs((now.list - pr) * cur.qty)}</p>` : ''}
     ${p.variants?.length ? `<fieldset><legend>Option</legend><div class="opts">${p.variants.map(x => `<button data-a="var" data-v="${h(x.n)}" aria-pressed="${x.n === cur.variant}">${h(x.n)}</button>`).join('')}</div></fieldset>` : ''}
     ${p.tones?.length ? `<fieldset><legend>Light colour</legend><div class="opts">${p.tones.filter(t => TONES[t]).map(t => `<button data-a="ptone" data-t="${t}" aria-pressed="${t === cur.tone}"><i style="background:${TONES[t][2]}"></i>${TONES[t][0]} ${TONES[t][1]}</button>`).join('')}</div></fieldset>` : ''}
     ${sold(p) ? '<p class="stock no">Sold out right now. Ask us when it is back.</p>' : p.stock != null && p.stock <= 5 ? `<p class="stock">Only ${p.stock} left</p>` : ''}
     ${pr != null && !sold(p) ? `<div class="act"><div class="qty"><button data-a="q-" aria-label="One less">${ic('minus')}</button><output id="qty">${cur.qty}</output><button data-a="q+" aria-label="One more">${ic('plus')}</button></div><button class="btn" data-a="add">Add to cart</button></div><button class="btn ghost" data-a="now">Buy now</button>` : ''}
     <a class="btn ${pr == null ? '' : 'line'}" target="_blank" rel="noopener" href="${h(ask)}">${ic('chat')}Ask on WhatsApp</a>
-    ${(x => x ? `<a class="btn line" target="_blank" rel="noopener" href="${link(x.url)}">${ic('play')}Watch the reel</a>` : '')(S.reels.find(r => r.title === p.name))}
+    ${clipOf(p) ? `<button class="btn line" data-a="watch" data-p="${h(p.id)}">${ic('play')}Watch the video</button>` : reelOf(p)?.url ? `<a class="btn line" target="_blank" rel="noopener" href="${link(reelOf(p).url)}">${ic('play')}Watch on Instagram</a>` : ''}
     ${p.desc ? `<p class="desc">${h(p.desc)}</p>` : ''}
     ${p.more ? `<div class="more" id="more">${me && cur.open === id ? '<p class="mut">Loading details</p>' : `<button class="btn line" data-a="more">${ic(me ? 'plus' : 'lock')}See full details</button>${me ? '' : '<p class="mut">Please sign in to see them. It takes a few seconds.</p>'}`}</div>` : ''}
     ${SRV ? `<div class="share"><span>Share</span><a target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(p.name + ' ' + url)}">WhatsApp</a><a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}">Facebook</a><button class="lk" data-a="share">Copy link</button></div>` : ''}</div></div>
@@ -354,7 +359,8 @@ const frame = () => { for (const s of $$('.room')) s.setAttribute('viewBox', inn
 addEventListener('resize', () => { frame(); const t = $('#track'); if (t) t.scrollTo({ left: slideNow(t) * t.clientWidth }); });
 function openAdmin() { clearInterval(timer); clearInterval(flowTimer); if (window.Admin) return Admin.open(); const s = document.createElement('script'); s.src = 'static/admin.js' + (window.ADMINV ? '?v=' + ADMINV : ''); s.onload = () => Admin.open(); s.onerror = () => toast('The admin did not load. Please refresh the page.', true); document.body.append(s); }
 // Redraw without losing anyone's place, down the page or along a slider.
-const keep = fn => { const y = scrollY, side = () => $$('.rail,.track,.flow,.chips,.reel'), x = side().map(e => e.scrollLeft); fn(); scrollTo(0, y); const now = side(); if (now.length === x.length) now.forEach((e, i) => { e.scrollLeft = x[i]; }); };
+const keep = fn => { const v = $$('#reel video').find(x => !x.paused), y = scrollY, side = () => $$('.rail,.track,.flow,.chips,.reel'), x = side().map(e => e.scrollLeft); fn(); scrollTo(0, y); const now = side(); if (now.length === x.length) now.forEach((e, i) => { e.scrollLeft = x[i]; });
+  const n = v && $$('#reel video').find(e => e.getAttribute('src') === v.getAttribute('src')); if (n) { n.replaceWith(v); v.play().catch(() => {}); } };
 
 const A = {
   menu: () => openLayer(`<div class="sh"><h2>Menu</h2><button class="ib" data-a="shut" aria-label="Close menu">${ic('x')}</button></div><nav class="mn"><a href="#shop">All lights</a>${cats().map(c => `<a href="#c-${h(c.id)}">${h(c.name)}</a>`).join('')}<a href="#saved">Saved lights</a>${api.still ? '' : '<a href="#track">Track order</a>'}<a href="#help">Help</a></nav>`, 'left'),
@@ -387,7 +393,11 @@ const A = {
   'q-'() { cur.qty = Math.max(1, cur.qty - 1); $('#qty').textContent = cur.qty; saveLine(); }, 'q+'() { const p = P(cur.id); if (p.stock != null && cur.qty >= p.stock) return toast(`We have only ${p.stock} of these in stock.`, true); cur.qty++; $('#qty').textContent = cur.qty; saveLine(); },
   add() { const { id, variant, tone, qty } = cur; if (add({ id, variant, tone, qty })) drawCart(); },
   now() { const { id, variant, tone, qty } = cur; if (cart.some(x => x.id === id && x.variant === variant && x.tone === tone) || add({ id, variant, tone, qty })) go('checkout'); },
-  thumb(e) { const r = $('#reel'); r.scrollTo({ left: r.clientWidth * e.dataset.i, behavior: 'smooth' }); },
+  thumb(e) { const r = $('#reel'); r.scrollTo({ left: r.clientWidth * e.dataset.i, behavior: 'smooth' }); const v = $('video', r.children[e.dataset.i]); if (v) { v.hold = Date.now() + 1500; startVideo(v); } },
+  playhere(b) { startVideo($('video', b.parentNode)); },
+  watch(b) { const p = b.dataset.p && P(b.dataset.p); p ? player([clipOf(p)], 0) : player(clips(), +b.dataset.i); },
+  clip(b) { player(player.l, (player.i + +b.dataset.by + player.l.length) % player.l.length, true); },
+  visit(b) { const id = b.dataset.p; shut(); go('p-' + id); },
   'c-'(e) { const i = cart[e.dataset.i]; if (--i.qty < 1) cart.splice(e.dataset.i, 1); saveCart(); drawCart(); recheck(); },
   'c+'(e) { const i = cart[e.dataset.i]; add({ ...i, qty: 1 }); drawCart(); recheck(); },
   crm(e) { const [x] = cart.splice(e.dataset.i, 1), redo = () => { saveCart(); if ($('.sheet.cart')) drawCart(); recheck(); }; redo(); toast(`${P(x.id).name} is removed from your cart.`, false, ['Undo', () => { cart.push(x); redo(); }]); },
@@ -398,6 +408,20 @@ const A = {
   flow(b) { const f = $('#flow'), n = f.children.length, i = flowNow(f) + +b.dataset.by; flowTo(f, Math.max(0, Math.min(n - 1, i))); },
   async code(e) { const c = $('#o-code').value.trim(); if (!c) { coupon = null; return $('#sum').innerHTML = summary(); } e.disabled = true; try { coupon = await api.coupon(c, plain()); $('#sum').innerHTML = summary(); } catch (x) { e.disabled = false; coupon = null; oops(x); } }
 };
+/* Videos play here on the site, one at a time, and stop when nobody is looking. */
+function startVideo(v) { v.play().catch(e => { if (e.name === 'NotAllowedError') { v.muted = true; v.play().catch(() => {}); } }); }
+function player(l, i, stay) {
+  const c = l[i]; if (!c) return; Object.assign(player, { l, i });
+  const body = `<div class="vtop"><h2>${h(c.title)}</h2><button class="ib" data-a="shut" aria-label="Close video">${ic('x')}</button></div>
+  <div class="screen"><video src="${src(c.url)}"${c.img ? ` poster="${src(small(c.img))}"` : ''} controls playsinline preload="auto" aria-label="Video of ${h(c.title)}"></video>${l.length > 1 ? `<button class="ib" data-a="clip" data-by="-1" aria-label="Previous video">${ic('left')}</button><button class="ib" data-a="clip" data-by="1" aria-label="Next video">${ic('right')}</button>` : ''}</div>
+  <div class="vfoot">${c.p && route() !== 'p-' + c.p ? `<button class="btn" data-a="visit" data-p="${h(c.p)}">See this light</button>` : ''}${c.ig ? `<a target="_blank" rel="noopener" href="${link(c.ig)}">Open on Instagram</a>` : ''}</div>`;
+  if (stay && $('.player')) { const by = document.activeElement?.dataset?.by; $('.player').innerHTML = body; (by && $(`.player [data-by="${by}"]`) || $('.player')).focus(); } else openLayer(body, 'player');
+  startVideo($('.player video'));
+}
+document.addEventListener('play', e => { delete e.target.dataset.idle; $$('video').forEach(v => v !== e.target && v.pause()); }, true);
+document.addEventListener('error', e => { const v = e.target; if (v.tagName !== 'VIDEO' || !v.closest('.player,#reel')) return; const p = v.parentNode; v.remove(); $('.playb', p)?.remove(); p.insertAdjacentHTML('afterbegin', `<p class="novid">This video could not be played on your device.${player.l?.[player.i]?.ig && p.closest('.player') ? ' You can watch it on Instagram instead.' : ' Please message us and we will send it to you.'}</p>`); }, true);
+document.addEventListener('visibilitychange', () => { if (document.hidden) $$('video').forEach(v => v.pause()); });
+document.addEventListener('scroll', e => { if (e.target.id === 'reel') { const r = e.target; $$('video', r).forEach(v => { if (!v.paused && Math.abs(v.parentNode.offsetLeft - r.children[0].offsetLeft - r.scrollLeft) > r.clientWidth * .6 && !(v.hold > Date.now())) v.pause(); }); } }, true);
 async function fullDetails() {
   const id = cur.id, box = () => cur.id === id && $('#more'); if (!box()) return;
   try { const d = await api.details(id); if (box()) $('#more').innerHTML = `<h2>Full details</h2><dl>${[...d.specs, ...(d.sku ? [['Code', d.sku]] : [])].map(([a, b]) => `<div><dt>${h(a)}</dt><dd>${h(b)}</dd></div>`).join('')}</dl>`; }

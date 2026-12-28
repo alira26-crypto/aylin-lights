@@ -42,7 +42,7 @@ const RULES = {
   'a-pay': { amount: is.whole('amount', true, 1) },
   'a-amt': { fee: is.whole('delivery charge', false), extra: is.whole('discount', false) },
   'a-own': { name: is.need("Please enter the customer's name."), phone: is.phone, email: v => !v.trim() || MAIL.test(v.trim()) ? '' : 'Please enter an email like name@gmail.com.', fee: is.whole('delivery charge', false), extra: is.whole('discount', false), paid: is.whole('amount', false) },
-  'a-rsave': { title: is.need('Please enter a name for this reel.'), url: v => /^https:\/\/(www\.)?instagram\.com\/([\w.]+\/)?(reel|reels|p|tv)\/[\w-]+\/?(\?\S*)?$/.test(v.trim()) ? '' : 'Please paste the link of one reel or post, such as https://www.instagram.com/reel/ABC123/' },
+  'a-rsave': { title: is.need('Please enter a name for this video.'), url: v => !v.trim() || /^https:\/\/(www\.)?instagram\.com\/([\w.]+\/)?(reel|reels|p|tv)\/[\w-]+\/?(\?\S*)?$/.test(v.trim()) ? '' : 'Please paste the link of one reel or post, such as https://www.instagram.com/reel/ABC123/' },
   'a-set': {
     deliveryFee: is.whole('delivery charge', false), freeOver: is.whole('amount', false),
     heroTitle: is.need('Please enter the big heading.'), phone: v => /^\+?[\d\s-]{10,17}$/.test(v.trim()) ? '' : 'Please enter a phone number like +92 312 4828573.',
