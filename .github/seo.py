@@ -95,7 +95,7 @@ class Site:
 
     def product(self, p):
         base, c, n, img = self.base, next(c for c in self.d["categories"] if c["id"] == p["cat"]), rupees(p), pic(p)
-        path, stars = "p/" + p["id"], [r["stars"] for r in self.d["reviews"] if r["product"] == p["id"]]
+        path, stars = "p/" + p["id"], [r["stars"] for r in self.d["reviews"] if r["product"] == p["id"] and r.get("buyer")]
         ld = {"@context": "https://schema.org", "@type": "Product", "name": p["name"], "description": p["desc"] or p["name"], "category": c["name"],
               "image": [self.full(u) for m in p["media"] for u in [m["url"] if m["type"] == "image" else m.get("img")] if u], "brand": {"@type": "Brand", "name": "Aylin Lights"}}
         if n is not None:

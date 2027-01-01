@@ -15,7 +15,7 @@ if not sheet:
     sys.exit("This site has no Sheet.")
 req = urllib.request.Request(sheet[1], data=json.dumps(dict(fn="shop", args=[])).encode(), headers={"Content-Type": "text/plain"})
 shop = json.load(urllib.request.urlopen(req, timeout=90))["ok"]
-links = [m.get("url") for p in shop["products"] for m in p.get("media", []) if m.get("type") == "video"] + [r.get("video") for r in shop["reels"] + shop["slides"]]
+links = [m.get("url") for p in shop["products"] + (shop["settings"].get("home") or []) for m in p.get("media", []) if m.get("type") == "video"] + [r.get("video") for r in shop["reels"] + shop["slides"]]
 ids = list(dict.fromkeys(m[1] for u in links if (m := re.fullmatch(r"https://drive\.google\.com/file/d/([\w-]{20,60})/view", u or ""))))
 new = [i for i in ids if not (media / f"{i}.mp4").exists()]
 print(len(ids), "videos from admin,", len(new), "new")

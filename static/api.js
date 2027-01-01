@@ -112,7 +112,7 @@ const previewApi = (() => {
     async shop() {
       const [c, p, s, sl, rl, rv] = await Promise.all([list('categories'), lights(), shopSet(), list('slides'), list('reels'), list('reviews').catch(() => [])]);
       const cats = c.filter(c => !c.hidden);
-      return { settings: { ...s, pays: s.pays.filter(p => p.on).map(p => ({ id: p.id, name: PAYS[p.id] })) }, categories: cats, products: p.filter(p => !p.hidden && cats.some(c => c.id === p.cat)).map(({ specs, sku, cost, ...p }) => ({ ...p, more: !!(specs?.length || sku) })), slides: sl.filter(x => !x.hidden), reels: rl.filter(x => !x.hidden), reviews: rv.filter(r => r.status === 'shown') };
+      return { settings: { ...s, pays: s.pays.filter(p => p.on).map(p => ({ id: p.id, name: PAYS[p.id] })) }, categories: cats, products: p.filter(p => !p.hidden && cats.some(c => c.id === p.cat)).map(({ specs, sku, cost, ...p }) => ({ ...p, more: !!(specs?.length || sku) })), slides: sl.filter(x => !x.hidden), reels: rl.filter(x => !x.hidden), reviews: rv.filter(r => r.status === 'shown').map(({ order, phone, ...r }) => ({ ...r, buyer: !!order })) };
     },
     coupon: async (code, items) => coupon(code, sum(await lines(items))),
     async order(d, owner) {
@@ -151,9 +151,9 @@ const previewApi = (() => {
       return { ...calc.total({ ...o }), payInfo: await info(o) };
     },
     async review(d) {
-      const ph = phone(d.phone), id = 'AL-' + String(d.no).replace(/\D/g, ''), o = await one('orders/' + id);
-      if (!o || o.phone !== ph || o.status === 'cancelled' || (d.product !== 'shop' && !o.items.some(i => i.id === d.product))) throw Bad('We could not find that order. Please check the order number and mobile number.', 'no');
-      await put(`reviews/${id}-${d.product}`, { product: d.product, order: id, name: o.name.split(' ')[0], stars: d.stars, text: d.text.trim(), status: 'new', at: Date.now() });
+      const ph = phone(d.phone), no = String(d.no || '').replace(/\D/g, ''), o = no && await one('orders/AL-' + no);
+      if (no && (!o || o.phone !== ph || o.status === 'cancelled' || (d.product !== 'shop' && !o.items.some(i => i.id === d.product)))) throw Bad('We could not find that order. Please check the number, or leave it empty.', 'no');
+      await put(`reviews/${o ? o.id + '-' + d.product : 'r-' + Date.now().toString(36)}`, { product: d.product, order: o ? o.id : '', phone: ph, name: d.name.trim().split(/\s+/)[0], stars: d.stars, text: d.text.trim(), status: 'new', at: Date.now() });
     },
     state: async () => ({ signedIn: true }),
     async all() {
@@ -203,10 +203,11 @@ const sheetApi = (() => {
     if (d.error) { if (d.status === 401) key.set(''); throw Object.assign(Bad(d.error, d.field || undefined), { status: d.status }); }
     return d.ok;
   }
-  const own = {}; for (const fn of ['shop', 'details', 'coupon', 'order', 'track', 'review', 'suggest', 'all', 'save', 'del', 'ownerOrder', 'amounts', 'pay', 'unpay', 'status', 'sale', 'message', 'state', 'billLogin']) own[fn] = (...a) => call(fn, ...a);
+  const own = {}; for (const fn of ['shop', 'details', 'coupon', 'order', 'track', 'review', 'suggest', 'all', 'save', 'del', 'ownerOrder', 'amounts', 'pay', 'unpay', 'status', 'sale', 'message', 'contacts', 'state', 'billLogin']) own[fn] = (...a) => call(fn, ...a);
   return {
     ...deviceMember, ...own, sheet: true,
     async join(d) { await call('join', d); return deviceMember.join.call(this, d); },
+    async google(d) { const m = await call('google', d); return this.write({ login: m.email, phone: m.phone, email: m.email, city: '', address: '', saved: [], offers: !!d.offers, name: m.name }); },
     setup: async d => key.set((await call('setup', d)).token),
     login: async d => key.set((await call('login', d)).token),
     password: async d => { const r = await call('password', d); if (r.token) key.set(r.token); return r; },

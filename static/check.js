@@ -23,7 +23,8 @@ const RULES = {
   reset: { login: is.login, code: v => v.replace(/\D/g, '').length === 8 ? '' : 'Please enter the 8 digit code we sent you.', password: v => v.length < 8 ? 'Please use at least 8 characters.' : '' },
   me: { phone: v => v.trim() ? is.phone(v) : '', name: v => letters(v) < 3 ? 'Please enter your full name.' : '', email: v => !v.trim() || MAIL.test(v.trim()) ? '' : 'Please enter an email like name@gmail.com.' },
   suggest: { text: is.need('Please write your suggestion.'), phone: v => v.trim() ? is.phone(v) : '' },
-  review: { no: is.order, phone: is.phone, text: is.need('Please write a few words about the light.') },
+  gmail: { phone: v => v.trim() ? is.phone(v) : '' },
+  review: { name: v => letters(v) < 2 ? 'Please enter your name.' : '', no: v => v.trim() ? is.order(v) : '', phone: is.phone, text: is.need('Please write a few words about the light.') },
   'a-setup': { code: v => /^\d{8}$/.test(v.trim()) ? '' : 'The setup code is 8 digits.', password: v => v.length < 8 ? 'Please use at least 8 characters.' : '' },
   'a-login': { user: is.need('Please enter your username.'), password: is.need('Please enter your password.') },
   'a-pw': { old: is.need('Please enter the admin password.'), user: v => /^[a-z0-9._-]{3,40}$/i.test(v.trim()) ? '' : 'Please use 3 to 40 letters or numbers, without spaces.', password: v => !v || v.length >= 8 ? '' : 'Please use at least 8 characters.', again: (v, fm) => v === val(fm, 'password') ? '' : 'The two new passwords are not the same.' },
@@ -43,11 +44,14 @@ const RULES = {
   'a-amt': { fee: is.whole('delivery charge', false), extra: is.whole('discount', false) },
   'a-own': { name: is.need("Please enter the customer's name."), phone: is.phone, email: v => !v.trim() || MAIL.test(v.trim()) ? '' : 'Please enter an email like name@gmail.com.', fee: is.whole('delivery charge', false), extra: is.whole('discount', false), paid: is.whole('amount', false) },
   'a-rsave': { title: is.need('Please enter a name for this video.'), url: v => !v.trim() || /^https:\/\/(www\.)?instagram\.com\/([\w.]+\/)?(reel|reels|p|tv)\/[\w-]+\/?(\?\S*)?$/.test(v.trim()) ? '' : 'Please paste the link of one reel or post, such as https://www.instagram.com/reel/ABC123/' },
+  'a-sec': { title: is.need('Please enter the heading.'), label: (v, fm) => val(fm, 'link') && !v.trim() ? 'Please enter the words on the button.' : '' },
+  'a-lots': { text: is.need('Please paste at least one name and number.') },
   'a-set': {
     deliveryFee: is.whole('delivery charge', false), freeOver: is.whole('amount', false),
-    heroTitle: is.need('Please enter the big heading.'), phone: v => /^\+?[\d\s-]{10,17}$/.test(v.trim()) ? '' : 'Please enter a phone number like +92 312 4828573.',
+    phone: v => /^\+?[\d\s-]{10,17}$/.test(v.trim()) ? '' : 'Please enter a phone number like +92 312 4828573.',
     email: v => !v.trim() || /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v.trim()) ? '' : 'Please enter an email like name@gmail.com.',
     ig: is.site('Instagram', 'instagram\\.com'), fb: is.site('Facebook', 'facebook\\.com|fb\\.com'), wa: is.site('WhatsApp', 'whatsapp\\.com|wa\\.me'), yt: is.site('YouTube', 'youtube\\.com|youtu\\.be'), tt: is.site('TikTok', 'tiktok\\.com'),
+    googleId: v => !v || /^\d{6,}-\w+\.apps\.googleusercontent\.com$/.test(v.trim()) ? '' : 'The Google sign in ID ends in .apps.googleusercontent.com.',
     gaId: v => !v || /^G-[A-Z0-9]{6,14}$/.test(v.trim()) ? '' : 'The Google Analytics ID looks like G-ABC1234567.', pixelId: v => !v || /^\d{10,18}$/.test(v.trim()) ? '' : 'The Meta Pixel ID is 15 or 16 digits.'
   }
 };

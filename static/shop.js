@@ -71,13 +71,22 @@ function gate(why, mode = 'join', phone = '') {
   const dev = api.device, W = { save: ['Sign in to save this light', 'Your saved lights will be waiting for you when you come back.'], more: ['Sign in to see all the details', 'You will see the full details of this light right away.'], '': [dev ? 'Welcome to Aylin Lights' : mode === 'signin' ? 'Welcome back' : 'Create your account', 'Save the lights you like and see full details.'] }[why || ''];
   const pw = (id, n, ac) => `<label for="${id}">${n}<span class="pwbox"><input id="${id}" name="password" type="password" autocomplete="${ac}" maxlength="200"><button type="button" data-a="eye" aria-label="Show password">Show</button></span></label>`, ph = `<label for="j-login">Mobile number or email<input id="j-login" name="login" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="0300 1234567 or name@gmail.com" value="${h(phone)}"></label>`;
   const F = {
-    join: `<form data-f="join" class="form" novalidate><label for="j-name">Full name<input id="j-name" name="name" autocomplete="name" maxlength="80"></label>${ph}${dev ? '<p class="mut">No password is needed. Your name and saved lights stay on this device.</p>' : pw('j-pw', 'Choose a password<small class="tip">At least 8 characters</small>', 'new-password')}${api.still ? '' : '<label class="tick"><input type="checkbox" name="offers">Send me offers and new lights</label>'}<button class="btn">${dev ? 'Continue' : 'Create account'}</button></form>`,
+    join: `<form data-f="join" class="form" novalidate><label for="j-name">Full name<input id="j-name" name="name" autocomplete="name" maxlength="80"></label>${ph}${dev ? '<p class="mut">No password is needed. Your saved lights stay on this device.' + (api.sheet ? ' The shop keeps your name and contact in its customer list.' : '') + '</p>' : pw('j-pw', 'Choose a password<small class="tip">At least 8 characters</small>', 'new-password')}${api.still ? '' : '<label class="tick"><input type="checkbox" name="offers">Send me offers and new lights</label>'}<button class="btn">${dev ? 'Continue' : 'Create account'}</button></form>`,
     signin: `<form data-f="signin" class="form" novalidate>${ph}${pw('j-pw', 'Password', 'current-password')}<button class="btn">Sign in</button><button type="button" class="lk" data-a="gate" data-m="reset">Forgot your password?</button></form>`,
     reset: `<form data-f="reset" class="form" novalidate><p>Please message us on WhatsApp and tell us your mobile number or email. We will send you a code that works for 24 hours.</p><a class="btn line" target="_blank" rel="noopener" href="${h(wa('Hello Aylin Lights, I forgot my website password. Please send me a reset code.'))}">${ic('chat')}Ask for a code</a>${ph}<label for="j-code">Code<input id="j-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="12"></label>${pw('j-pw', 'New password<small class="tip">At least 8 characters</small>', 'new-password')}<button class="btn">Change password</button></form>`
   };
-  gate.why = why;
-  openLayer(`<button class="ib popx" data-a="shut" aria-label="Close">${ic('x')}</button><img src="static/logo-192.webp" width="84" height="84" alt=""><h2>${mode === 'reset' ? 'Reset your password' : W[0]}</h2>${mode === 'reset' ? '' : `<p class="mut">${W[1]}</p>`}${dev ? '' : `<div class="tabs" role="group" aria-label="Account"><button data-a="gate" data-m="join" aria-pressed="${mode === 'join'}">New here</button><button data-a="gate" data-m="signin" aria-pressed="${mode === 'signin'}">I have an account</button></div>`}${F[mode]}<p class="mut foot">You can look around and order without an account.</p>`, 'gatebox');
-  $(mode === 'join' ? '#j-name' : '#j-login').focus();
+  gate.why = why; const G = api.google && S.settings.googleId && mode === 'join';
+  openLayer(`<button class="ib popx" data-a="shut" aria-label="Close">${ic('x')}</button><img src="static/logo-192.webp" width="84" height="84" alt=""><h2>${mode === 'reset' ? 'Reset your password' : W[0]}</h2>${mode === 'reset' ? '' : `<p class="mut">${W[1]}</p>`}${dev ? '' : `<div class="tabs" role="group" aria-label="Account"><button data-a="gate" data-m="join" aria-pressed="${mode === 'join'}">New here</button><button data-a="gate" data-m="signin" aria-pressed="${mode === 'signin'}">I have an account</button></div>`}${G ? '<div id="gsi"></div><p class="or"><span>or</span></p>' : ''}${F[mode]}<p class="mut foot">You can look around and order without an account.</p>`, 'gatebox');
+  $(mode === 'join' ? '#j-name' : '#j-login').focus(); if (G) googleBtn();
+}
+// The button is Google's own. What it gives back is checked by our script at Google before anyone is signed in.
+let gsi;
+function googleBtn() {
+  gsi ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = ok; s.onerror = no; document.head.append(s); });
+  gsi.then(() => { const box = $('#gsi'); if (!box) return; google.accounts.id.initialize({ client_id: S.settings.googleId, callback: r => gmail(r.credential) }); google.accounts.id.renderButton(box, { theme: 'filled_black', size: 'large', text: 'continue_with', width: Math.min(380, box.clientWidth) }); }).catch(() => { gsi = null; $('#gsi')?.remove(); $('.or')?.remove(); });
+}
+function gmail(pass) {
+  gmail.pass = pass; const act = then; openLayer(`<button class="ib popx" data-a="shut" aria-label="Close">${ic('x')}</button><img src="static/logo-192.webp" width="84" height="84" alt=""><h2>One last thing</h2><p class="mut">Your WhatsApp number helps us answer you. You can leave it empty.</p><form data-f="gmail" class="form" novalidate><label for="g-tel">Mobile number, if you like<input id="g-tel" name="phone" type="tel" autocomplete="tel" placeholder="0300 1234567"></label><label class="tick"><input type="checkbox" name="offers">Send me offers and new lights</label><button class="btn">Continue</button></form>`, 'gatebox'); then = act; $('#g-tel').focus();
 }
 function entered(m, words) {
   const old = saved; me = m; store.set('in', 1); saved = [...new Set([...(m.saved || []), ...old])]; store.set('saved', saved);
@@ -113,7 +122,7 @@ const card = (p, i = 9, list) => { const H = Array.isArray(list) ? 'h2' : 'h3'; 
   const [n] = from(p), off = n != null && offText(p), quick = n != null && !sold(p) && !p.variants?.length && !p.glasses?.length && (p.tones?.length || 0) < 2, st = starsOf(p.id);
   return `<article class="card${sold(p) ? ' out' : ''}"><a href="#p-${h(p.id)}"><div class="pic">${photo(p) ? `<img src="${src(small(photo(p)))}" alt="${h(p.name)}" width="440" height="520" ${i < 4 ? '' : 'loading="lazy" '}decoding="async">` : ic('photo')}${sold(p) ? '<b class="flag">Sold out</b>' : off ? `<b class="flag sale">${off}</b>` : ''}</div><${H} class="cn">${h(p.name)}</${H}><p>${price(p)}</p>${st ? `<p class="rate">${stars(st[0])} ${st[1]}</p>` : ''}</a>${heart(p)}${clipOf(p) ? `<div class="onpic"><button class="playb" data-a="watch" data-p="${h(p.id)}" aria-label="Watch the video of ${h(p.name)}">${ic('play')}</button></div>` : ''}${quick ? `<button class="quick" data-a="quick" data-id="${h(p.id)}" aria-label="Add ${h(p.name)} to cart">${ic('plus')}</button>` : ''}</article>`;
 };
-const rail = (title, body, more = '', cls = '') => `<section class="wrap railbox ${cls}"><div class="hd"><h2>${title}</h2><div class="arrows">${more}<button class="ib" data-a="slide" data-by="-1" aria-label="Scroll back">${ic('left')}</button><button class="ib" data-a="slide" data-by="1" aria-label="Scroll forward">${ic('right')}</button></div></div><div class="rail" tabindex="0" role="region" aria-label="${title}">${body}</div></section>`;
+const rail = (title, body, more = '', cls = '', sub = '') => `<section class="wrap railbox ${cls}"><div class="hd"><h2>${title}</h2><div class="arrows">${more}<button class="ib" data-a="slide" data-by="-1" aria-label="Scroll back">${ic('left')}</button><button class="ib" data-a="slide" data-by="1" aria-label="Scroll forward">${ic('right')}</button></div></div>${sub}<div class="rail" tabindex="0" role="region" aria-label="${title}">${body}</div></section>`;
 const cpic = c => c.img || photo(S.products.find(p => p.cat === c.id && photo(p)) || {});
 const cats = () => [...S.categories].sort((a, b) => a.sort - b.sort);
 
@@ -129,20 +138,21 @@ function header() {
   <form class="find" data-f="find" role="search">${ic('search')}<input id="q" type="search" placeholder="Search lights" aria-label="Search lights" value="${h(f.q)}"></form>
   <a class="ib hh" href="#saved" aria-label="Saved lights">${ic('heart')}</a><button class="ib${me ? ' in' : ''}" data-a="account" aria-label="${me ? `Your account, ${h(first())}` : 'Sign in'}">${ic('person')}</button><button class="ib" data-a="cart" aria-label="Cart, ${n} items">${ic('cart')}<b id="cn"${n ? '' : ' hidden'}>${n}</b></button></header>`;
 }
-const flow = l => l.length < 5 ? '' : `<section class="stage" aria-label="Lights in the spotlight"><h2>In the spotlight</h2><div class="flow" id="flow" tabindex="0" role="region" aria-label="Spotlight, scroll sideways">${l.map(p => `<a href="#p-${h(p.id)}"><div class="pic">${photo(p) ? `<img src="${src(small(photo(p)))}" alt="" width="440" height="520" loading="lazy" decoding="async">` : ic('photo')}</div><b>${h(p.name)}</b><span>${price(p)}</span></a>`).join('')}</div><div class="arrows"><button class="ib" data-a="flow" data-by="-1" aria-label="Previous light">${ic('left')}</button><button class="ib" data-a="flow" data-by="1" aria-label="Next light">${ic('right')}</button><button class="ib" data-a="flowauto" aria-label="${flowAuto ? 'Pause' : 'Play'} spotlight">${ic(flowAuto ? 'pause' : 'play')}</button></div></section>`;
-const voice = () => `<section class="wrap"><div class="voice"><div><h2>Bought a light from us?</h2><p>Tell others how it looks in your home. We show reviews from real orders only.</p>${api.still ? `<a class="btn" target="_blank" rel="noopener" href="${h(wa('Hello Aylin Lights, here is my review: '))}">Write a review</a>` : '<button class="btn" data-a="revopen" data-shop="1">Write a review</button>'}</div><div><h2>Have a suggestion?</h2><p>A light we should stock, or something we can do better. The owner reads every one.</p>${api.still ? `<a class="btn line" target="_blank" rel="noopener" href="${h(wa('Hello Aylin Lights, I have a suggestion: '))}">Send a suggestion</a>` : '<button class="btn line" data-a="sugopen">Send a suggestion</button>'}</div></div></section>`;
-const compare = () => `<section class="cmp"><div class="hd2"><h2>See what the right light does</h2><p>Drag the handle across the room.</p></div><div class="cmpbox" id="cmp" data-tone="warm" style="--x:50%">${room()}<div class="off">${room()}</div><input type="range" id="cmpr" min="4" max="96" value="50" aria-label="Lights off to lights on"><i></i></div></section>`;
+const flow = (l, x) => l.length < 5 ? '' : `<section class="stage" aria-label="Lights in the spotlight"><h2>${h(x.title)}</h2>${words(x)}<div class="flow" id="flow" tabindex="0" role="region" aria-label="Spotlight, scroll sideways">${l.map(p => `<a href="#p-${h(p.id)}"><div class="pic">${photo(p) ? `<img src="${src(small(photo(p)))}" alt="" width="440" height="520" loading="lazy" decoding="async">` : ic('photo')}</div><b>${h(p.name)}</b><span>${price(p)}</span></a>`).join('')}</div><div class="arrows"><button class="ib" data-a="flow" data-by="-1" aria-label="Previous light">${ic('left')}</button><button class="ib" data-a="flow" data-by="1" aria-label="Next light">${ic('right')}</button><button class="ib" data-a="flowauto" aria-label="${flowAuto ? 'Pause' : 'Play'} spotlight">${ic(flowAuto ? 'pause' : 'play')}</button></div></section>`;
+const voice = () => `<section class="wrap"><div class="voice"><div><h2>Bought a light from us?</h2><p>Tell others how it looks in your home.</p>${api.still ? `<a class="btn" target="_blank" rel="noopener" href="${h(wa('Hello Aylin Lights, here is my review: '))}">Write a review</a>` : '<button class="btn" data-a="revopen" data-shop="1">Write a review</button>'}</div><div><h2>Have a suggestion?</h2><p>A light we should stock, or something we can do better. The owner reads every one.</p>${api.still ? `<a class="btn line" target="_blank" rel="noopener" href="${h(wa('Hello Aylin Lights, I have a suggestion: '))}">Send a suggestion</a>` : '<button class="btn line" data-a="sugopen">Send a suggestion</button>'}</div></div></section>`;
+const compare = x => { const l = pairOf(x), pic = i => l ? `<img class="cph" src="${src(l[i].url)}" alt="" loading="lazy">` : room(); return `<section class="cmp"><div class="hd2"><h2>${h(x.title)}</h2>${x.text ? `<p>${h(x.text)}</p>` : ''}</div><div class="cmpbox" id="cmp" data-tone="warm" style="--x:50%">${pic(0)}<div class="off">${pic(1)}</div><input type="range" id="cmpr" min="4" max="96" value="50" aria-label="Lights off to lights on"><i></i></div></section>`; };
 const NET = [['ig', 'Instagram'], ['fb', 'Facebook'], ['tt', 'TikTok'], ['yt', 'YouTube'], ['wa', 'WhatsApp channel']];
 const nets = () => NET.filter(([k]) => /^https:/.test(S.settings[k] || ''));
 const handle = u => /@[\w.-]+/.exec(u)?.[0] || (/instagram\.com\/([\w.]+)/.exec(u) ? '@' + /instagram\.com\/([\w.]+)/.exec(u)[1] : 'Open page');
-function insta() {
-  const l = reels(), s = S.settings; let n = 0; if (!l.length && !nets().length) return '';
-  return `<div class="social">${l.length ? rail('Watch our lights', l.map(x => { const pic = `<img src="${src(small(x.img))}" alt="" width="379" height="677" loading="lazy" decoding="async">`; return x.video ? `<button class="reelc" data-a="watch" data-i="${n++}"><i>${pic}<em class="playb">${ic('play')}</em></i><b>${h(x.title)}</b><span>Play video</span></button>` : `<a class="reelc" target="_blank" rel="noopener" href="${link(x.url)}"><i>${pic}</i><b>${h(x.title)}</b><span>Watch on Instagram</span></a>`; }).join(''), s.ig ? `<a target="_blank" rel="noopener" href="${link(s.ig)}">Follow ${h(handle(s.ig))}</a>` : '') : ''}
-  <div class="wrap nets"><h2>Find us everywhere</h2><p>Scan a code with your phone camera, or tap it.</p><ul>${nets().map(([k, n]) => `<li><a target="_blank" rel="noopener" href="${link(s[k])}"><i class="qr" data-qr="${h(s[k])}"></i><b>${n}</b><span>${h(handle(s[k]))}</span></a></li>`).join('')}</ul></div></div>`;
+function films(x) {
+  const l = reels(), s = S.settings; let n = 0; if (!l.length) return '';
+  return rail(h(x.title), l.map(x => { const pic = `<img src="${src(small(x.img))}" alt="" width="379" height="677" loading="lazy" decoding="async">`; return x.video ? `<button class="reelc" data-a="watch" data-i="${n++}"><i>${pic}<em class="playb">${ic('play')}</em></i><b>${h(x.title)}</b><span>Play video</span></button>` : `<a class="reelc" target="_blank" rel="noopener" href="${link(x.url)}"><i>${pic}</i><b>${h(x.title)}</b><span>Watch on Instagram</span></a>`; }).join(''), s.ig ? `<a target="_blank" rel="noopener" href="${link(s.ig)}">Follow ${h(handle(s.ig))}</a>` : '', '', words(x));
 }
-function footer() {
+const netBox = x => `<div class="wrap nets"><h2>${h(x.title)}</h2>${x.text ? `<p>${h(x.text)}</p>` : ''}<ul>${nets().map(([k, n]) => `<li><a target="_blank" rel="noopener" href="${link(S.settings[k])}"><i class="qr" data-qr="${h(S.settings[k])}"></i><b>${n}</b><span>${h(handle(S.settings[k]))}</span></a></li>`).join('')}</ul></div>`;
+function insta() { const v = films(sec('videos')), n = nets().length ? netBox(sec('social')) : ''; return v || n ? `<div class="social">${v}${n}</div>` : ''; }
+function footer(home) {
   const s = S.settings;
-  return `<section class="ask" aria-label="Get advice"><div><h2>Not sure which light fits your room?</h2><p>Send us a photo of the room on WhatsApp. We will tell you which lights suit it and what they cost.</p></div><a class="btn" target="_blank" rel="noopener" href="${h(wa('Hello Aylin Lights, I need help choosing a light. I am sending a photo of my room.'))}">${ic('chat')}Send a photo</a></section>
+  return `${home ? '' : askBox()}
   <footer><div class="fb"><img src="static/logo-512.webp" width="150" height="150" alt="Aylin Lights and Power Supply" loading="lazy"><p>Lighting your home, charging your life</p></div>
   <div><h3>Shop</h3><a href="#shop">All lights</a>${SRV ? `<a href="${BASE}designs/">Designs</a>` : ''}<a href="#catalog">Catalogs</a>${cats().slice(0, 6).map(c => `<a href="#c-${h(c.id)}">${h(c.name)}</a>`).join('')}</div>
   <div><h3>Help</h3>${api.still ? '' : '<a href="#track">Track your order</a>'}<a href="#help">Delivery and contact</a><a href="#guide">Lighting guides</a><a href="#tones">Choose a light colour</a><a href="#saved">Saved lights</a></div>
@@ -176,28 +186,62 @@ function room() {
 }
 const toneBtns = () => Object.entries(TONES).map(([k, [n, t]]) => `<button data-a="tone" data-t="${k}" aria-pressed="${tone === k}">${n}<small>${t}</small></button>`).join('');
 
+/* The home page is a list of sections. The owner renames, hides and moves them in admin (Front page), adds
+   photos and videos to any of them, and makes new ones. What he has not touched keeps the words below. */
+const HOME = [['hero', 'Top of the page', ''], ['cats', 'Shop by category', ''], ['spot', 'In the spotlight', ''], ['picks', 'Our best lights', ''], ['sale', 'On sale now', ''], ['insta', 'New on our Instagram', 'Our latest posts. Tap one to watch it.'], ['tones', 'Warm, natural or white light?', ''], ['new', 'New lights', ''], ['compare', 'See what the right light does', 'Drag the handle across the room.'], ['designs', 'Find a design', ''], ['catalogs', 'Our 2027 catalogs', ''], ['reviews', 'What customers say', 'Bought a light from us? Tell others how it looks in your home.'], ['idea', 'Have a suggestion?', 'A light we should stock, or something we can do better. The owner reads every one.'], ['videos', 'Watch our lights', ''], ['social', 'Find us everywhere', 'Scan a code with your phone camera, or tap it.'], ['ask', 'Not sure which light fits your room?', 'Send us a photo of the room on WhatsApp. We will tell you which lights suit it and what they cost.']];
+function sections(s = S.settings) {
+  const l = (s.home || []).filter(x => x.k.startsWith('x-') || HOME.some(d => d[0] === x.k)).map(x => ({ ...x }));
+  HOME.forEach(([k], i) => { if (!l.some(x => x.k === k)) { const at = i ? l.findIndex(x => x.k === HOME[i - 1][0]) + 1 : 0; l.splice(at, 0, { k, on: true }); } });
+  const first = l.findIndex(x => x.k === 'hero'); l.unshift(...l.splice(first, 1));
+  return l.map(x => { const d = HOME.find(d => d[0] === x.k) || ['', '', '']; return { media: [], ...x, title: x.k === 'hero' ? s.heroTitle : x.title || d[1], text: x.k === 'hero' ? s.heroText : x.text ?? d[2] }; });
+}
+const sec = k => sections().find(x => x.k === k);
+// The owner's photos and videos in a section: one is wide, more than one can be scrolled.
+const shots = (m, t) => m?.length ? `<div class="shots2${m.length > 1 ? ' many' : ''}"${m.length > 1 ? ` tabindex="0" role="region" aria-label="Pictures, ${h(t)}"` : ''}>${m.map(x => `<figure>${x.type === 'video' ? `<video src="${src(x.url)}"${x.img ? ` poster="${src(x.img)}"` : ''} data-idle controls playsinline preload="${x.img ? 'none' : 'metadata'}" aria-label="Video, ${h(t)}"></video><button class="playb" data-a="playhere" aria-label="Play the video">${ic('play')}</button>` : `<img src="${src(x.url)}" alt="${h(t)}" loading="lazy" decoding="async">`}</figure>`).join('')}</div>` : '';
+const words = x => x.text ? `<p class="sub">${h(x.text)}</p>` : '';
+const goTo = x => x.link ? `<a class="btn" href="#${h(x.link)}">${h(x.label || 'See more')}</a>` : '';
+const askBox = (x = sec('ask')) => `<section class="ask" aria-label="Get advice"><div><h2>${h(x.title)}</h2>${x.text ? `<p>${h(x.text)}</p>` : ''}</div><a class="btn" target="_blank" rel="noopener" href="${h(wa('Hello Aylin Lights, I need help choosing a light. I am sending a photo of my room.'))}">${ic('chat')}Send a photo</a></section>`;
+const igName = () => (/instagram\.com\/([\w.]+)/.exec(S.settings.ig || '') || [])[1];
+const part = {
+  cats: x => rail(h(x.title), cats().map(c => `<a class="cat" href="#c-${h(c.id)}"><div class="pic">${cpic(c) ? `<img src="${src(small(cpic(c)))}" alt="" width="180" height="180" loading="lazy" decoding="async">` : ic('photo')}</div><span>${h(c.name)}</span></a>`).join(''), '', 'catrail', words(x)),
+  spot: (x, c) => flow((c.pick.length > 4 ? c.pick : c.rest).slice(0, 9), x),
+  picks: (x, c) => !S.products.length ? `<section class="wrap empty"><h2>New lights are on their way</h2><p>Message us on WhatsApp to see what is in stock today.</p></section>` : c.pick.length ? rail(h(x.title), c.pick.slice(0, 12).map(p => card(p)).join(''), `<a href="#shop">See all ${S.products.length}</a>`, 'three', words(x)) : '',
+  sale: (x, c) => c.sale.length > 1 ? rail(h(x.title), c.sale.slice(0, 12).map(p => card(p)).join(''), '<a href="#sale">See all</a>', '', words(x)) : '',
+  // Instagram's own profile frame: it always holds the newest posts, so nothing has to be added here. We show its first row of three.
+  insta: x => !igName() ? '' : `<section class="wrap igs"><div class="hd"><h2>${h(x.title)}</h2><a target="_blank" rel="noopener" href="${link(S.settings.ig)}">Follow @${h(igName())}</a></div>${words(x)}<div class="igbox"><iframe src="https://www.instagram.com/${h(igName())}/embed/" title="Our three newest Instagram posts" loading="lazy" scrolling="no"></iframe></div></section>`,
+  tones: x => tones(x),
+  new: (x, c) => c.rest.length && (!c.pick.length || c.rest.length > 4) ? rail(h(x.title), c.rest.slice(0, 12).map(p => card(p)).join(''), '<a href="#shop">See all</a>', c.pick.length ? '' : 'three', words(x)) : '',
+  compare: x => compare(x),
+  designs: x => SRV ? `<section class="wrap"><div class="hd"><h2>${h(x.title)}</h2><a href="${BASE}designs/">See all designs</a></div>${words(x)}${looks()}</section>` : '',
+  catalogs: x => `<section class="wrap home3"><div class="hd"><h2>${h(x.title)}</h2><a href="#catalog">See all three</a></div>${words(x)}${books()}</section>`,
+  reviews: x => { const b = api.still ? `<a class="btn" target="_blank" rel="noopener" href="${h(wa('Hello Aylin Lights, here is my review: '))}">Write a review</a>` : '<button class="btn" data-a="revopen" data-shop="1">Write a review</button>', l = [...S.reviews].sort((a, b) => b.at - a.at).slice(0, 12);
+    return `${l.length ? rail(h(x.title), l.map(rev(true)).join(''), '', '', words(x)) : `<section class="wrap"><h2 class="lone">${h(x.title)}</h2>${words(x)}</section>`}<div class="wrap under">${b}</div>`; },
+  idea: x => `<section class="wrap"><div class="voice one"><div><h2>${h(x.title)}</h2>${x.text ? `<p>${h(x.text)}</p>` : ''}${api.still ? `<a class="btn line" target="_blank" rel="noopener" href="${h(wa('Hello Aylin Lights, I have a suggestion: '))}">Send a suggestion</a>` : '<button class="btn line" data-a="sugopen">Send a suggestion</button>'}</div></div></section>`,
+  videos: x => { const v = films(x); return v && `<div class="social">${v}</div>`; },
+  social: x => nets().length ? `<div class="social">${netBox(x)}</div>` : '',
+  ask: x => askBox(x)
+};
+const block = (x, c) => {
+  if (x.on === false || x.k === 'hero') return '';
+  if (x.k.startsWith('x-')) return x.media.length === 1 ? `<section class="wrap own"><div class="beside">${shots(x.media, x.title)}<div><h2>${h(x.title)}</h2>${words(x)}${goTo(x)}</div></div></section>` : `<section class="wrap own"><h2>${h(x.title)}</h2>${words(x)}${shots(x.media, x.title)}${goTo(x)}</section>`;
+  const body = part[x.k](x, c); // the compare section uses two photos in its own way
+  return body && x.media.length && !(x.k === 'compare' && pairOf(x)) ? `${body}<div class="wrap under">${shots(x.media, x.title)}</div>` : body;
+};
+const pairOf = x => { const l = (x.media || []).filter(m => m.type !== 'video'); return l.length > 1 ? l : null; };
+
 /* ---------- views ---------- */
 const V = {
   home() {
-    const s = S.settings, pick = S.products.filter(p => p.featured), rest = [...S.products].sort((a, b) => b.at - a.at);
-    const sl = [...S.slides].sort((a, b) => a.sort - b.sort), sale = S.products.filter(p => p.disc && from(p)[0] != null && !sold(p)), many = sl.length > 0;
+    const s = S.settings, top = sec('hero'), m = top.media[0], sl = [...S.slides].sort((a, b) => a.sort - b.sort), c = { pick: S.products.filter(p => p.featured), rest: [...S.products].sort((a, b) => b.at - a.at), sale: S.products.filter(p => p.disc && from(p)[0] != null && !sold(p)) };
+    const drawn = (top.on !== false || !sl.length) && !m; // the drawn room, until the owner puts his own picture or video there
+    if (top.on !== false && m) sl.unshift({ title: s.heroTitle, text: s.heroText, link: 'shop', label: 'Shop all lights', img: m.type === 'video' ? m.img : m.url, video: m.type === 'video' ? m.url : '' });
+    const n = sl.length + drawn;
     return `<section class="show" aria-roledescription="carousel" aria-label="Featured"><div class="track" id="track" tabindex="0">
-    <div class="hero${lit ? '' : ' off'}" data-tone="${tone}" role="group" aria-label="1 of ${sl.length + 1}">${room()}<div class="say"><h1>${h(s.heroTitle)}</h1><p>${h(s.heroText)}</p><a class="btn" href="#shop">Shop all lights</a></div>
-    <div class="plate" role="group" aria-label="Room lights"><button class="sw" data-a="sw" aria-pressed="${lit}">${ic('power')}<span>${lit ? 'Switch off' : 'Switch on'}</span></button>${toneBtns()}</div></div>
-    ${sl.map((x, i) => `<div class="hero slide" role="group" aria-label="${i + 2} of ${sl.length + 1}"><div class="say"><h2>${h(x.title)}</h2>${x.text ? `<p>${h(x.text)}</p>` : ''}${x.link ? `<a class="btn" href="#${h(x.link)}">${h(x.label || 'See more')}</a>` : ''}</div>${x.video ? `<video class="sv" src="${src(x.video)}" poster="${src(x.img)}" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>` : `<img src="${src(x.img)}" alt="" loading="lazy" decoding="async">`}<button class="lamp2" data-a="ssw" aria-pressed="true">${ic('power')}<span>Lights off</span></button></div>`).join('')}</div>
-    ${many ? `<div class="dots${auto ? ' run' : ''}"><button class="ib" data-a="turn" data-by="-1" aria-label="Previous slide">${ic('left')}</button>${[0, ...sl].map((_, i) => `<button class="dot" data-a="slideto" data-i="${i}" aria-label="Slide ${i + 1}"${i ? '' : ' aria-current="true"'}></button>`).join('')}<button class="ib" data-a="turn" data-by="1" aria-label="Next slide">${ic('right')}</button><button class="ib" data-a="auto" aria-label="${auto ? 'Pause' : 'Play'} slides">${ic(auto ? 'pause' : 'play')}</button></div>` : ''}</section>
-    ${rail('Shop by category', cats().map(c => `<a class="cat" href="#c-${h(c.id)}"><div class="pic">${cpic(c) ? `<img src="${src(small(cpic(c)))}" alt="" width="180" height="180" loading="lazy" decoding="async">` : ic('photo')}</div><span>${h(c.name)}</span></a>`).join(''), '', 'catrail')}
-    ${flow((pick.length > 4 ? pick : rest).slice(0, 9))}
-    ${S.products.length ? `${rail(pick.length ? 'Our picks' : 'New lights', (pick.length ? pick : rest).slice(0, 12).map(p => card(p)).join(''), `<a href="#shop">See all ${S.products.length}</a>`, 'three')}` : `<section class="wrap empty"><h2>New lights are on their way</h2><p>Message us on WhatsApp to see what is in stock today.</p></section>`}
-    ${sale.length > 1 ? rail('On sale now', sale.slice(0, 12).map(p => card(p)).join(''), '<a href="#sale">See all</a>') : ''}
-    ${tones()}
-    ${pick.length && rest.length > 4 ? rail('New lights', rest.slice(0, 12).map(p => card(p)).join(''), '<a href="#shop">See all</a>') : ''}
-    ${compare()}
-    <section class="wrap home3"><div class="hd"><h2>Our 2027 catalogs</h2><a href="#catalog">See all three</a></div>${books()}</section>
-    ${SRV ? `<section class="wrap"><div class="hd"><h2>Find a design</h2><a href="${BASE}designs/">See all designs</a></div>${looks()}</section>` : ''}
-    ${S.reviews.length ? rail('What customers say', [...S.reviews].sort((a, b) => b.at - a.at).slice(0, 12).map(rev(true)).join('')) : ''}
-    ${voice()}
-    ${insta()}`;
+    ${drawn ? `<div class="hero${lit ? '' : ' off'}" data-tone="${tone}" role="group" aria-label="1 of ${n}">${room()}<div class="say"><h1>${h(s.heroTitle)}</h1><p>${h(s.heroText)}</p><a class="btn" href="#shop">Shop all lights</a></div>
+    <div class="plate" role="group" aria-label="Room lights"><button class="sw" data-a="sw" aria-pressed="${lit}">${ic('power')}<span>${lit ? 'Switch off' : 'Switch on'}</span></button>${toneBtns()}</div></div>` : ''}
+    ${sl.map((x, i) => { const H = !drawn && !i ? 'h1' : 'h2'; return `<div class="hero slide" role="group" aria-label="${i + 1 + drawn} of ${n}"><div class="say"><${H}>${h(x.title)}</${H}>${x.text ? `<p>${h(x.text)}</p>` : ''}${goTo(x)}</div>${x.video ? `<video class="sv" src="${src(x.video)}" poster="${src(x.img)}" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>` : `<img src="${src(x.img)}" alt="" ${i || drawn ? 'loading="lazy" ' : ''}decoding="async">`}<button class="lamp2" data-a="ssw" aria-pressed="true">${ic('power')}<span>Lights off</span></button></div>`; }).join('')}</div>
+    ${n > 1 ? `<div class="dots${auto ? ' run' : ''}"><button class="ib" data-a="turn" data-by="-1" aria-label="Previous slide">${ic('left')}</button>${Array.from({ length: n }, (_, i) => `<button class="dot" data-a="slideto" data-i="${i}" aria-label="Slide ${i + 1}"${i ? '' : ' aria-current="true"'}></button>`).join('')}<button class="ib" data-a="turn" data-by="1" aria-label="Next slide">${ic('right')}</button><button class="ib" data-a="auto" aria-label="${auto ? 'Pause' : 'Play'} slides">${ic(auto ? 'pause' : 'play')}</button></div>` : ''}</section>
+    ${sections().map(x => block(x, c)).join('\n')}`;
   },
   shop(cat, sale) {
     const c = S.categories.find(c => c.id === cat), q = f.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -285,7 +329,7 @@ const V = {
 };
 const looks = cat => { const l = cat ? LOOKS.filter(x => x.cat === cat) : LOOKS; return l.length ? `<ul class="looks">${l.map(x => `<li><a href="${BASE}designs/${x.id}/"><img src="static/designs/${x.img}" alt="" width="200" height="200" loading="lazy"><b>${h(x.name)}</b><span>${x.n} designs</span></a></li>`).join('')}</ul>` : ''; };
 const books = full => `<div class="shelf">${CATALOGS.map(b => { const to = `${BASE}catalog/${b.id}/`; return `<article class="book"><a href="${to}" aria-label="Open the ${h(b.name)} catalog"><img src="static/catalog/${b.id}/cover.webp" width="480" height="679" alt="Cover of the ${h(b.name)} catalog" loading="lazy"></a><h${full ? 2 : 3}>${h(b.name)}</h${full ? 2 : 3}><p>${b.lights} designs, ${b.pages} pages</p><a class="btn${full ? '' : ' line'}" href="${to}">Open the catalog</a>${full ? `<a class="lk" download href="static/catalog/${b.id}/Aylin-Lights-${b.id.replace(/\b\w/g, x => x.toUpperCase())}-2027.pdf">Download the PDF</a>` : ''}${full ? `<ul>${b.parts.slice(2, -1).map(([i, n]) => `<li><a href="${to}#${i + 1}">${h(n)}<span>${i + 1}</span></a></li>`).join('')}</ul>` : ''}</article>`; }).join('')}</div>`;
-const rev = (withLight) => r => `<article class="rev">${stars(r.stars)}<p>${h(r.text)}</p><small>${h(r.name)}, ${new Date(r.at).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}${withLight && P(r.product) ? `<br><a href="#p-${h(r.product)}">${h(P(r.product).name)}</a>` : ''}</small></article>`;
+const rev = (withLight) => r => `<article class="rev">${stars(r.stars)}<p>${h(r.text)}</p><small>${h(r.name)}${r.buyer ? ', bought from us' : ''}, ${new Date(r.at).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}${withLight && P(r.product) ? `<br><a href="#p-${h(r.product)}">${h(P(r.product).name)}</a>` : ''}</small></article>`;
 const payBox = (o, ph) => { const p = o.payInfo; return !p || o.pay === 'cod' ? '' : `<div class="bank"><div><h2>Pay ${rs(o.due ?? o.total)} by ${h(p.name)}</h2>${o.fee == null ? '<p>Wait for our call first: we add the delivery charge and tell you the final amount.</p>' : ''}<dl>${p.title ? `<div><dt>Account name</dt><dd>${h(p.title)}</dd></div>` : ''}${p.no ? `<div><dt>Account number</dt><dd>${h(p.no)} <button class="lk" data-a="copy" data-t="${h(p.no)}">Copy</button></dd></div>` : ''}</dl>${p.note ? `<p>${h(p.note)}</p>` : ''}<p>Write ${h(o.id)} in the payment note.</p>
   ${api.sheet ? '' : `<label class="btn up">Send payment screenshot<input type="file" id="rc-file" accept="image/*" data-no="${h(o.id)}" data-ph="${h(ph)}"></label>`}</div>${p.qr ? `<img class="payqr" src="${src(p.qr)}" alt="QR code to pay by ${h(p.name)}">` : ''}</div>`; };
 const STEP = { new: 'Order received', confirmed: 'Confirmed', shipped: 'On the way', delivered: 'Delivered', cancelled: 'Cancelled' };
@@ -305,9 +349,9 @@ function summary() {
   <div class="code"><input id="o-code" placeholder="Discount code" aria-label="Discount code" value="${h(coupon?.code || '')}"><button type="button" class="btn line" data-a="code">Apply</button></div>${coupon?.code ? `<p class="ok">Code ${h(coupon.code)} applied</p>` : ''}${more > 0 ? `<p class="ok">Add ${rs(more)} more for free delivery</p>` : ''}
   ${totals(o)}${o.saved + o.disc ? `<p class="yay">You save ${rs(o.saved + o.disc)} on this order</p>` : ''}<button class="btn" id="place">${api.still ? 'Send order on WhatsApp' : 'Place order'}</button>`;
 }
-function tones() {
+function tones(x) {
   const T = [['warm', 'Soft and golden, like a bulb at home.', 'Bedrooms, drawing rooms, dining'], ['natural', 'Clean, with colours close to daylight.', 'Kitchens, lounges, shops'], ['white', 'Bright and cool, good for detail.', 'Offices, study tables, garages']];
-  return `<section class="tones" id="tones"><h2>Warm, natural or white light?</h2><div>${T.map(([k, a, b]) => `<button data-a="bytone" data-t="${k}" style="--c:${TONES[k][2]}"><b>${TONES[k][0]} <small>${TONES[k][1]}</small></b><span>${a}</span><span>${b}</span><u>Shop ${TONES[k][0].toLowerCase()} lights</u></button>`).join('')}</div></section>`;
+  return `<section class="tones" id="tones"><h2>${h(x.title)}</h2>${words(x)}<div>${T.map(([k, a, b]) => `<button data-a="bytone" data-t="${k}" style="--c:${TONES[k][2]}"><b>${TONES[k][0]} <small>${TONES[k][1]}</small></b><span>${a}</span><span>${b}</span><u>Shop ${TONES[k][0].toLowerCase()} lights</u></button>`).join('')}</div></section>`;
 }
 
 /* ---------- cart ---------- */
@@ -340,6 +384,7 @@ function slideVideo() {
 }
 function show() {
   since = Date.now(); clearInterval(timer); const t = $('#track'); if (!t || t.children.length < 2) return;
+  t.children[slideNow(t)]?.classList.add('live'); slideVideo();
   let w; t.addEventListener('scroll', () => { clearTimeout(w); w = setTimeout(() => { $$('.dot').forEach((d, i) => i === slideNow(t) ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')); [...t.children].forEach((c, i) => c.classList.toggle('live', i === slideNow(t))); since = Date.now(); slideVideo(); }, 80); }, { passive: true });
   // never move a slide away from someone who is reading or using it
   timer = setInterval(() => { slideVideo(); const v = $('.slide.live video', t); if (Date.now() - since < (v && v.duration && !v.paused ? v.duration * 1000 : 6500)) return; since = Date.now(); if (auto && !document.hidden && !$('.sheet') && scrollY < innerHeight * .6 && !t.closest('.show').matches(':hover,:focus-within')) turn(slideNow(t) + 1); }, 500);
@@ -375,19 +420,20 @@ function codes() {
 
 /* ---------- router ---------- */
 let last;
+const HOMES = /^(home|tones)?$/;
 function draw() {
   const r = route();
   if (r === 'admin' || r.startsWith('admin-') || (r === 'bill' && api.billLogin)) return openAdmin();
   document.body.className = '';
   const view = r.startsWith('p-') ? V.product(r.slice(2)) : r.startsWith('c-') ? V.shop(r.slice(2)) : r === 'shop' ? V.shop() : r === 'sale' ? V.shop(null, true) : r === 'catalog' ? V.catalog() : r.startsWith('guide') ? V.guide(r.slice(6)) : r === 'tones' ? V.home() : (['checkout', 'done', 'track', 'saved', 'account', 'help', 'lost'].includes(r) ? V[r]() : V.home());
-  $('#app').innerHTML = `${header()}<main id="main" tabindex="-1">${view}</main>${footer()}`;
+  $('#app').innerHTML = `${header()}<main id="main" tabindex="-1">${view}</main>${footer(HOMES.test(r))}`;
   wire($('#app')); frame(); show(); spotlight(); codes(); if (cur.open && r === 'p-' + cur.open) fullDetails();
   if (last !== r) { shut(); if (r === 'tones') $('#tones').scrollIntoView(); else if (last !== undefined) { scrollTo(0, stepped ? 0 : spots[r] || 0); if (stepped) $('#main').focus({ preventScroll: true }); } stepped = false; }
   const p = r.startsWith('p-') && P(r.slice(2)), c = r.startsWith('c-') && S.categories.find(c => c.id === r.slice(2)), gd = r.startsWith('guide') && (GUIDES.find(g => g.id === r.slice(6)) || { title: 'Lighting guides' });
   document.title = p ? `${p.name} price in Pakistan | Aylin Lights` : c ? `${CAT_TEXT[c.id]?.title || c.name + ' price in Pakistan'} | Aylin Lights` : r === 'shop' ? 'All lights with prices in Pakistan | Aylin Lights' : r === 'sale' ? 'Lights on sale in Pakistan | Aylin Lights' : r === 'help' ? 'Help, delivery and contact | Aylin Lights' : r === 'catalog' ? 'Light catalogs 2027: chandeliers, wall and vanity lights | Aylin Lights' : gd ? `${gd.title} | Aylin Lights` : S.settings.seoTitle || 'Aylin Lights & Power Supply';
   last = r;
 }
-const frame = () => { for (const s of $$('.room')) s.setAttribute('viewBox', innerWidth < 760 ? '690 0 720 900' : '0 0 1600 900'); };
+const frame = () => { for (const s of $$('.room')) s.setAttribute('viewBox', innerWidth < 760 ? '690 0 720 900' : '0 0 1600 900'); for (const b of $$('.igbox')) b.style.setProperty('--k', b.clientWidth / 1000); };
 addEventListener('resize', () => { frame(); const t = $('#track'); if (t) t.scrollTo({ left: slideNow(t) * t.clientWidth }); });
 function openAdmin() { clearInterval(timer); clearInterval(flowTimer); if (window.Admin) return Admin.open(); const s = document.createElement('script'); s.src = 'static/admin.js' + (window.ADMINV ? '?v=' + ADMINV : ''); s.onload = () => Admin.open(); s.onerror = () => toast('The admin did not load. Please refresh the page.', true); document.body.append(s); }
 // Redraw without losing anyone's place, down the page or along a slider.
@@ -418,7 +464,7 @@ const A = {
   gate(b) { gate(gate.why, b.dataset.m, $('#j-login')?.value || ''); }, account: () => me ? (go('account'), fresh()) : (then = () => go('account'), gate('')),
   eye(b) { const i = b.previousElementSibling, on = i.type === 'password'; i.type = on ? 'text' : 'password'; b.textContent = on ? 'Hide' : 'Show'; b.setAttribute('aria-label', on ? 'Hide password' : 'Show password'); },
   async leave() { if (!await ask('Sign out?', api.device ? 'Your name and saved lights will be removed from this device.' : 'Your saved lights stay in your account.', 'Sign out', 'Stay signed in')) return; await api.signout(); gone(); go('home'); toast('You are signed out. See you soon.'); },
-  revopen(b) { revFor = b.dataset.shop ? 'shop' : cur.id; openLayer(`<div class="sh"><h2>Write a review</h2><button class="ib" data-a="shut" aria-label="Close">${ic('x')}</button></div><form data-f="review" class="form" style="padding:20px" novalidate><fieldset><legend>Your stars</legend><div class="pick">${[1, 2, 3, 4, 5].map(i => `<label><input type="radio" name="stars" value="${i}" aria-label="${i} ${i === 1 ? 'star' : 'stars'}">${ic('star')}</label>`).join('')}</div></fieldset><label for="v-text">Your review<textarea id="v-text" name="text" rows="4" maxlength="800"></textarea></label><label for="v-no">Order number<input id="v-no" name="no" placeholder="AL-1001"></label><label for="v-phone">Mobile number used for the order<input id="v-phone" name="phone" type="tel" placeholder="0300 1234567"></label><p class="mut">Reviews need a real order. We show your first name only.</p><button class="btn">Send review</button></form>`); },
+  revopen(b) { revFor = b.dataset.shop ? 'shop' : cur.id; openLayer(`<div class="sh"><h2>Write a review</h2><button class="ib" data-a="shut" aria-label="Close">${ic('x')}</button></div><form data-f="review" class="form" style="padding:20px" novalidate><fieldset><legend>Your stars</legend><div class="pick">${[1, 2, 3, 4, 5].map(i => `<label><input type="radio" name="stars" value="${i}" aria-label="${i} ${i === 1 ? 'star' : 'stars'}">${ic('star')}</label>`).join('')}</div></fieldset><label for="v-text">Your review<textarea id="v-text" name="text" rows="4" maxlength="800"></textarea></label><label for="v-name">Your name<input id="v-name" name="name" maxlength="80" autocomplete="name" value="${h(me?.name)}"></label><label for="v-phone">Mobile number<small class="tip">Only the shop sees it</small><input id="v-phone" name="phone" type="tel" autocomplete="tel" placeholder="0300 1234567" value="${h(me?.phone)}"></label><label for="v-no">Order number, if you have one<input id="v-no" name="no" placeholder="AL-1001"></label><p class="mut">The shop reads every review before it shows here, with your first name only.</p><button class="btn">Send review</button></form>`); },
   reset() { f = { q: '', tone: '', sort: 'new' }; go('shop'); },
   clearq() { f.q = ''; draw(); },
   quick(e) { if (add({ id: e.dataset.id, variant: '', tone: P(e.dataset.id).tones?.[0] || '', qty: 1 })) drawCart(); },
@@ -453,7 +499,7 @@ function player(l, i, stay) {
   startVideo($('.player video'));
 }
 document.addEventListener('play', e => { if (e.target.classList.contains('sv')) return; delete e.target.dataset.idle; $$('video').forEach(v => v !== e.target && v.pause()); }, true);
-document.addEventListener('error', e => { const v = e.target; if (v.tagName !== 'VIDEO' || !v.closest('.player,#reel')) return; const p = v.parentNode; v.remove(); $('.playb', p)?.remove(); p.insertAdjacentHTML('afterbegin', `<p class="novid">${/media\/[\w-]{20,60}\.mp4/.test(v.getAttribute('src')) ? 'This video is new and is still getting ready. Please come back in a few minutes.' : 'This video could not be played on your device.' + (player.l?.[player.i]?.ig && p.closest('.player') ? ' You can watch it on Instagram instead.' : ' Please message us and we will send it to you.')}</p>`); }, true);
+document.addEventListener('error', e => { const v = e.target; if (v.tagName !== 'VIDEO' || !v.closest('.player,#reel,.shots2')) return; const p = v.parentNode; v.remove(); $('.playb', p)?.remove(); p.insertAdjacentHTML('afterbegin', `<p class="novid">${/media\/[\w-]{20,60}\.mp4/.test(v.getAttribute('src')) ? 'This video is new and is still getting ready. Please come back in a few minutes.' : 'This video could not be played on your device.' + (player.l?.[player.i]?.ig && p.closest('.player') ? ' You can watch it on Instagram instead.' : ' Please message us and we will send it to you.')}</p>`); }, true);
 document.addEventListener('visibilitychange', () => { if (document.hidden) $$('video').forEach(v => v.pause()); });
 document.addEventListener('scroll', e => { if (e.target.id === 'reel') { const r = e.target; $$('video', r).forEach(v => { if (!v.paused && Math.abs(v.parentNode.offsetLeft - r.children[0].offsetLeft - r.scrollLeft) > r.clientWidth * .6 && !(v.hold > Date.now())) v.pause(); }); } }, true);
 async function fullDetails() {
@@ -475,11 +521,12 @@ const F = {
     try { cur.order = await api.order({ ...d, coupon: coupon?.code, items: plain(), key }); cart = []; saveCart(); store.set('key', null); store.set('draft', { ...d, note: '' }); tell('Purchase', { value: cur.order.total, currency: 'PKR', order: cur.order.id, content_ids: cur.order.items.map(i => i.id), content_type: 'product' }); go('done'); fresh(); api.shop().then(x => S = x).catch(() => {}); }
     catch (e) { b.disabled = false; b.textContent = 'Place order'; oops(e); }
   },
+  gmail: (d, fm) => entry(fm, () => api.google({ pass: gmail.pass, phone: d.phone, offers: !!d.offers }), m => `Welcome, ${m.name.split(' ')[0]}. You are all set.`),
   join: (d, fm) => entry(fm, () => api.join(d), m => `Welcome, ${m.name.split(' ')[0]}. ${api.device ? 'You are all set.' : 'Your account is ready.'}`),
   signin: (d, fm) => entry(fm, () => api.signin(d), m => `Welcome back, ${m.name.split(' ')[0]}.`),
   reset: (d, fm) => entry(fm, () => api.reset(d), () => 'Your password is changed and you are signed in.'),
   async me(d, fm) { const b = $('.btn', fm); b.disabled = true; try { Object.assign(me, await api.editMe({ ...d, offers: !!d.offers })); toast('Your details are saved.'); } catch (e) { oops(e); } b.disabled = false; },
-  async review(d, fm) { if (!d.stars) { $('.pick').focus?.(); throw Bad('Please choose 1 to 5 stars.'); } const b = $('.btn', fm); b.disabled = true; try { await api.review({ ...d, stars: +d.stars, product: revFor }); shut(); toast('Thank you for your review. It will appear here once we have checked it.'); } catch (e) { b.disabled = false; oops(e); } },
+  async review(d, fm) { if (!d.stars) { $('.pick').focus?.(); throw Bad('Please choose 1 to 5 stars.'); } const b = $('.btn', fm); b.disabled = true; try { await api.review({ ...d, stars: +d.stars, product: revFor }); shut(); toast('Thank you for your review. It will show here once the shop has approved it.'); } catch (e) { b.disabled = false; oops(e); } },
   async suggest(d, fm) { const b = $('.btn', fm); b.disabled = true; try { await api.suggest(d); shut(); toast('Thank you. We have received your suggestion.'); } catch (e) { b.disabled = false; oops(e); } },
   async track(d, fm) { const b = $('button', fm); b.disabled = true; try { const o = await api.track(d); const steps = o.status === 'cancelled' ? ['new', 'cancelled'] : ['new', 'confirmed', 'shipped', 'delivered'], at = steps.indexOf(o.status); $('#found').innerHTML = `<h2>${h(o.id)}: ${STEP[o.status]}</h2><ol class="steps">${steps.map((s, i) => { const t = o.log.filter(l => l[0] === s).pop(); return `<li class="${i <= at ? 'on' : ''}">${STEP[s]}<small>${i <= at && t ? new Date(t[1]).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''}</small></li>`; }).join('')}</ol>${o.due > 0 && o.status !== 'cancelled' ? payBox(o, d.phone) : ''}${orderBox(o)}`; } catch (e) { $('#found').innerHTML = ''; oops(e); } b.disabled = false; }
 };
