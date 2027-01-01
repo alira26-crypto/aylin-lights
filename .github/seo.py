@@ -86,14 +86,14 @@ class Site:
                "areaServed": "PK", "currenciesAccepted": "PKR", "sameAs": [s[k] for k in HOSTS if s.get(k)]},
               {"@context": "https://schema.org", "@type": "WebSite", "name": "Aylin Lights", "url": base}]
         cats = "".join(f'<li><a href="/{self.at("c/" + c["id"])}">{escape(c["name"])}</a></li>' for c in d["categories"])
-        return dict(path="", body=f"<h1>{escape(s['heroTitle'])}</h1><p>{escape(s['heroText'])}</p><ul>{cats}</ul>" + self.lights(d["products"][:12]) + self.look_links() + self.guide_links(), ld=ld)
+        return dict(path="", img="static/slides/royal.webp", body=f"<h1>{escape(s['heroTitle'])}</h1><p>{escape(s['heroText'])}</p><ul>{cats}</ul>" + self.lights(d["products"][:12]) + self.look_links() + self.guide_links(), ld=ld)
 
     def shop(self):
         return dict(path="shop", title="All lights with prices in Pakistan | Aylin Lights", desc="See every chandelier, wall light, hanging light and outdoor light from Aylin Lights, Lahore, with videos and prices. Delivery all over Pakistan.",
                     body="<h1>All lights</h1>" + self.lights(self.d["products"]))
 
     def sale(self):
-        return dict(path="sale", title="Lights on sale in Pakistan | Aylin Lights", body="<h1>On sale</h1>" + self.lights([p for p in self.d["products"] if p["disc"]]))
+        return dict(path="sale", title="Lights on sale in Pakistan | Aylin Lights", desc="Lights on sale at Aylin Lights, Lahore: chandeliers, wall lights and more at a lower price while the sale lasts. Delivery all over Pakistan.", body="<h1>On sale</h1>" + self.lights([p for p in self.d["products"] if p["disc"]]))
 
     def category(self, c):
         x = self.cats.get(c["id"], {})
@@ -127,6 +127,11 @@ class Site:
         return dict(path="help", title="Help, delivery and contact | Aylin Lights", desc="How to order lights from Aylin Lights, Lahore: payment, delivery all over Pakistan, phone, WhatsApp and email.",
                     body=f"<h1>Help and contact</h1><p>{escape(s['about'])}</p><p>{escape(s['policy'])}</p><p>{escape(s['phone'])} {escape(s['email'])} {escape(s['address'])}</p>" + self.guide_links())
 
+    def room(self):
+        return dict(path="room", title="Try lights in your room: how many lights fit? | Aylin Lights", desc="Type your room size or use a photo, put chandeliers and wall lights in it, and see how many lights, COB spots and strip lights your room needs.", img="static/room-cover.webp",
+                    body="<h1>Try lights in your room</h1><p>Type the width, length and ceiling height of your room in feet. See which chandelier size suits it, how many COB spots fit on the ceiling, how many wall lights fit on each wall, and how long a strip light you need. You can also use a photo of your room and place our lights in it.</p>" + self.guide_links(),
+                    ld=[self.crumbs(("Home", ""), ("Try lights in your room", "room"))])
+
     def privacy(self):
         s = self.d["settings"]
         return dict(path="privacy", title="Privacy policy | Aylin Lights", desc="What Aylin Lights keeps about you when you order or sign in, why, and how to have it deleted.",
@@ -145,7 +150,7 @@ class Site:
 
     def catalog_list(self):
         rows = "".join(f'<li><a href="/{self.at("catalog/" + b["id"])}"><img src="/static/catalog/{b["id"]}/cover.webp" alt="{escape(b["name"])} catalog" width="480" height="679" loading="lazy">{escape(b["name"])}, {b["lights"]} designs</a></li>' for b in self.books)
-        return dict(path="catalog", title="Light catalogs 2027: chandeliers, wall and vanity lights | Aylin Lights", desc="Open the three Aylin Lights catalogs like a notebook: 123 chandeliers, 52 wall lights and 21 vanity lights. Turn the pages or download the PDF.",
+        return dict(path="catalog", title="Light catalogs 2027: fanoos, wall and vanity | Aylin Lights", desc="Open the three Aylin Lights catalogs like a notebook: 123 chandeliers, 52 wall lights and 21 vanity lights. Turn the pages or download the PDF.",
                     img="static/catalog/chandeliers/cover.jpg", body=f"<h1>Catalogs</h1><ul>{rows}</ul>", ld=[self.crumbs(("Home", ""), ("Catalogs", "catalog"))])
 
     def book(self, b):
@@ -180,7 +185,7 @@ class Site:
     def pages(self):
         """Every page that search engines should know. A category without lights is left out until it has some."""
         used = {p["cat"] for p in self.d["products"]}
-        return [self.home(), self.shop(), self.help(), self.privacy(), self.catalog_list(), self.guide_list()] + [self.guide(g) for g in self.guides] \
+        return [self.home(), self.shop(), self.room(), self.help(), self.privacy(), self.catalog_list(), self.guide_list()] + [self.guide(g) for g in self.guides] \
             + [self.category(c) for c in self.d["categories"] if c["id"] in used] + [self.product(p) for p in self.d["products"]]
 
     def sitemap(self):

@@ -50,7 +50,7 @@ def fresh(html):
 
 home, made = fresh(home), set()
 used = {p["cat"] for p in d["products"]}
-for x, index in [(x, True) for x in [*site.pages(), site.sale()]] + [(site.category(c), False) for c in d["categories"] if c["id"] not in used]:
+for x, index in [(x, True) for x in site.pages()] + [(site.sale(), any(p["disc"] for p in d["products"]))] + [(site.category(c), False) for c in d["categories"] if c["id"] not in used]:
     f = f"{x['path']}/index.html".lstrip("/")
     made.add(f)
     put(f, part(part(home, r"<!--seo-->.*?<!--/seo-->", site.head(x, index)), r"<!--first-->.*?<!--/first-->", site.first(x)))

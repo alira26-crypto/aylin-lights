@@ -196,6 +196,8 @@ const staticApi = {
 const sheetApi = (() => {
   const key = { get: () => { try { return localStorage.getItem('aylin.admin') || ''; } catch { return ''; } }, set(t) { try { t ? localStorage.setItem('aylin.admin', t) : localStorage.removeItem('aylin.admin'); } catch {} } };
   async function call(fn, ...args) {
+    // The test site shows the real lights, but nothing done there may reach the real shop.
+    if (window.TEST && !['shop', 'details', 'coupon', 'state'].includes(fn)) throw Bad('This is the test site, so nothing is saved here. Please use aylinlights.pk.');
     let d;
     // Sent as plain text on purpose: Google's web apps do not answer the extra request a browser makes for JSON.
     try { const r = await fetch(window.SHEET, { method: 'POST', body: JSON.stringify({ fn, args, token: key.get() }) }); d = await r.json(); }
