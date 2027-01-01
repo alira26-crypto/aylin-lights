@@ -86,11 +86,10 @@ const previewApi = (() => {
     return items.map(i => {
       const p = all.find(p => p.id === i.id && !p.hidden);
       if (!p) throw Bad('One of the lights in your cart is no longer available. Please remove it to continue.');
-      const v = p.variants?.length ? p.variants.find(v => v.n === i.variant) : null;
-      if (p.variants?.length && !v) throw Bad(`Please choose an option for ${p.name}.`);
-      const { list: full, price } = calc.price(p, v);
+      const { list: full, price, label, bad } = calc.build(p, i);
+      if (bad) throw Bad(bad);
       if (price == null) throw Bad(`Please ask us for the price of ${p.name} on WhatsApp first.`);
-      return { p, id: p.id, name: p.name, sku: p.sku || '', variant: v?.n || '', tone: i.tone || '', qty: i.qty, price, list: full, cost: p.cost ?? null, img: p.media?.find(m => m.type === 'image')?.url || '' };
+      return { p, id: p.id, name: p.name, sku: p.sku || '', variant: label, tone: i.tone || '', qty: i.qty, price, list: full, cost: p.glasses?.length ? null : p.cost ?? null, img: p.media?.find(m => m.type === 'image')?.url || '' };
     });
   };
   const coupon = async (code, sub) => {

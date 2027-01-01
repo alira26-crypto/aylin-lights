@@ -23,13 +23,18 @@ const reelOf = p => S.reels.find(r => r.title === p.name);
 const clipOf = p => { const m = p.media?.find(m => m.type === 'video'), r = reelOf(p); return m ? { url: m.url, img: m.img || photo(p), title: p.name, p: p.id, ig: r?.url } : r?.video ? { url: r.video, img: r.img, title: p.name, p: p.id, ig: r.url } : null; };
 const reels = () => [...S.reels].sort((a, b) => a.sort - b.sort);
 const clips = () => reels().filter(r => r.video).map(r => ({ url: r.video, img: r.img, title: r.title, ig: r.url, p: S.products.find(p => p.name === r.title)?.id }));
-const from = p => { const l = (p.variants?.length ? p.variants : [null]).map(v => calc.price(p, v)).filter(x => x.price != null); if (!l.length) return [null, false, null]; const m = l.reduce((a, b) => b.price < a.price ? b : a); return [m.price, new Set(l.map(x => x.price)).size > 1, m.list]; };
+const from = p => { const l = calc.lowest(p).filter(x => x.price != null); if (!l.length) return [null, false, null]; const m = l.reduce((a, b) => b.price < a.price ? b : a); return [m.price, new Set(l.map(x => x.price)).size > 1 || !!p.glasses?.length, m.list]; };
 const offText = p => p.disc ? (p.discType === 'fixed' ? `${rs(p.disc)} off` : `${p.disc}% off`) : '';
 const sold = p => p.stock != null && p.stock < 1;
 const wa = t => `https://wa.me/${(S.settings.phone || '').replace(/\D/g, '').replace(/^0/, '92')}?text=${encodeURIComponent(t)}`;
-const lineOf = i => { const p = P(i.id); if (!p) return null; const v = p.variants?.find(v => v.n === i.variant); return { ...i, p, ...calc.price(p, v) }; };
+const lineOf = i => { const p = P(i.id); if (!p) return null; const b = calc.build(p, i); return { ...i, p, ...b, price: b.bad ? null : b.price }; };
 const lines = () => cart.map(lineOf).filter(i => i && i.price != null);
-const plain = () => lines().map(({ id, variant, tone, qty }) => ({ id, variant, tone, qty }));
+let fresher = false; // true while the newest lights are still on their way from the Sheet
+const waiting = () => fresher && (/^p-/.test(route()) ? !P(route().slice(2)) : route() === 'checkout' && cart.some(i => lineOf(i)?.price == null));
+const hold = '<section class="wrap empty"><p role="status">One moment please, we are getting the newest lights.</p></section>';
+const plain = () => lines().map(({ id, variant, tone, qty, parts }) => ({ id, variant, tone, qty, parts }));
+const same = (a, b) => a.id === b.id && a.variant === b.variant && a.tone === b.tone && calc.build(P(a.id), a).label === calc.build(P(b.id), b).label;
+const pick = () => { const { id, variant, tone, qty, parts } = cur; return { id, variant, tone, qty, ...(parts && { parts: { ...parts } }) }; };
 
 // Short messages. undo = [label, function] adds one button.
 function toast(m, bad, undo) {
@@ -105,7 +110,7 @@ const stars = n => `<span class="stars" role="img" aria-label="${Math.round(n * 
 const heart = p => { const on = saved.includes(p.id); return `<button class="heart" data-a="save" data-id="${h(p.id)}" aria-pressed="${on}" aria-label="${on ? 'Remove' : 'Save'} ${h(p.name)}">${ic('heart')}</button>`; };
 const card = (p, i = 9, list) => { const H = Array.isArray(list) ? 'h2' : 'h3'; // on list pages the light's name comes right under the page heading
 
-  const [n] = from(p), off = n != null && offText(p), quick = n != null && !sold(p) && !p.variants?.length && (p.tones?.length || 0) < 2, st = starsOf(p.id);
+  const [n] = from(p), off = n != null && offText(p), quick = n != null && !sold(p) && !p.variants?.length && !p.glasses?.length && (p.tones?.length || 0) < 2, st = starsOf(p.id);
   return `<article class="card${sold(p) ? ' out' : ''}"><a href="#p-${h(p.id)}"><div class="pic">${photo(p) ? `<img src="${src(small(photo(p)))}" alt="${h(p.name)}" width="440" height="520" ${i < 4 ? '' : 'loading="lazy" '}decoding="async">` : ic('photo')}${sold(p) ? '<b class="flag">Sold out</b>' : off ? `<b class="flag sale">${off}</b>` : ''}</div><${H} class="cn">${h(p.name)}</${H}><p>${price(p)}</p>${st ? `<p class="rate">${stars(st[0])} ${st[1]}</p>` : ''}</a>${heart(p)}${clipOf(p) ? `<div class="onpic"><button class="playb" data-a="watch" data-p="${h(p.id)}" aria-label="Watch the video of ${h(p.name)}">${ic('play')}</button></div>` : ''}${quick ? `<button class="quick" data-a="quick" data-id="${h(p.id)}" aria-label="Add ${h(p.name)} to cart">${ic('plus')}</button>` : ''}</article>`;
 };
 const rail = (title, body, more = '', cls = '') => `<section class="wrap railbox ${cls}"><div class="hd"><h2>${title}</h2><div class="arrows">${more}<button class="ib" data-a="slide" data-by="-1" aria-label="Scroll back">${ic('left')}</button><button class="ib" data-a="slide" data-by="1" aria-label="Scroll forward">${ic('right')}</button></div></div><div class="rail" tabindex="0" role="region" aria-label="${title}">${body}</div></section>`;
@@ -191,7 +196,7 @@ const V = {
   },
   shop(cat, sale) {
     const c = S.categories.find(c => c.id === cat), q = f.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    let l = S.products.filter(p => (!c || p.cat === cat) && (!sale || (p.disc && from(p)[0] != null)) && (!f.tone || p.tones?.includes(f.tone)) && q.every(w => [p.name, p.desc, S.categories.find(c => c.id === p.cat)?.name, ...(p.variants || []).map(v => v.n)].join(' ').toLowerCase().includes(w)));
+    let l = S.products.filter(p => (!c || p.cat === cat) && (!sale || (p.disc && from(p)[0] != null)) && (!f.tone || p.tones?.includes(f.tone)) && q.every(w => [p.name, p.desc, S.categories.find(c => c.id === p.cat)?.name, ...(p.variants || []).map(v => v.n), ...(p.glasses || []).map(g => g.n)].join(' ').toLowerCase().includes(w)));
     const n = p => from(p)[0] ?? Infinity;
     l.sort({ new: (a, b) => b.at - a.at, low: (a, b) => n(a) - n(b), high: (a, b) => (from(b)[0] ?? -1) - (from(a)[0] ?? -1) }[f.sort]);
     return `<section class="wrap list"><h1>${h(c?.name || (sale ? 'On sale' : '') || (f.q ? `Results for ${f.q}` : 'All lights'))}</h1>
@@ -201,17 +206,20 @@ const V = {
   },
   product(id) {
     const p = P(id);
+    if (!p && waiting()) return hold;
     if (!p) return `<section class="wrap empty"><h1>This light is no longer here</h1><p>It may be sold out or renamed.</p><a class="btn" href="#shop">Shop all lights</a></section>`;
     if (cur.id !== id) { tell('ViewContent', { content_ids: [id], content_type: 'product', value: from(p)[0], currency: 'PKR' }); seen = [id, ...seen.filter(x => x !== id)].slice(0, 13); store.set('seen', seen); }
-    if (cur.id !== id) Object.assign(cur, { id, variant: p.variants?.[0]?.n || '', tone: p.tones?.[0] || '', qty: 1 });
+    if (cur.id !== id) Object.assign(cur, { id, variant: p.variants?.[0]?.n || '', tone: p.tones?.[0] || '', qty: 1, parts: calc.firstParts(p) });
+    if (p.glasses?.length && !cur.parts) cur.parts = calc.firstParts(p); if (p.variants?.length && !p.variants.some(v => v.n === cur.variant)) cur.variant = p.variants[0].n; // the live list can arrive after the page
     const old = seen.filter(x => x !== id).map(P).filter(Boolean).slice(0, 12), st = starsOf(id), rv = S.reviews.filter(r => r.product === id), url = SRV ? location.origin + path('p-' + id) : '';
-    const c = S.categories.find(c => c.id === p.cat), v = p.variants?.find(v => v.n === cur.variant), now = calc.price(p, v), pr = now.price, more = S.products.filter(x => x.cat === p.cat && x.id !== id).concat(S.products.filter(x => x.cat !== p.cat && x.featured)).slice(0, 4);
-    const ask = wa(`Hello Aylin Lights, I want to ask about ${p.name}${p.sku ? ` (${p.sku})` : ''}${cur.variant ? `, ${cur.variant}` : ''}.`);
+    const c = S.categories.find(c => c.id === p.cat), now = calc.build(p, cur), pr = now.price, more = S.products.filter(x => x.cat === p.cat && x.id !== id).concat(S.products.filter(x => x.cat !== p.cat && x.featured)).slice(0, 4);
+    const ask = wa(`Hello Aylin Lights, I want to ask about ${p.name}${p.sku ? ` (${p.sku})` : ''}${now.label ? `, ${now.label}` : ''}.`);
     return `<section class="wrap pd"><nav class="crumb" aria-label="Where you are"><a href="#shop">All lights</a>${c ? `<a href="#c-${h(c.id)}">${h(c.name)}</a>` : ''}</nav><div class="two">
     <div class="gal"><div class="reel" id="reel" tabindex="0" aria-label="Photos and videos">${(p.media || []).map((m, i) => `<figure>${m.type === 'video' ? `<video src="${src(m.url)}"${m.img ? ` poster="${src(small(m.img))}"` : ''} data-idle controls playsinline preload="${m.img ? 'none' : 'metadata'}" aria-label="Video of ${h(p.name)}"></video><button class="playb" data-a="playhere" aria-label="Play the video">${ic('play')}</button>` : `<img src="${src(m.url)}" width="700" height="700" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} alt="${h(p.name)}${i ? `, view ${i + 1}` : ''}">`}</figure>`).join('') || `<figure>${ic('photo')}</figure>`}</div>
     ${p.media?.length > 1 ? `<div class="thumbs">${p.media.map((m, i) => `<button data-a="thumb" data-i="${i}" aria-label="${m.type === 'video' ? 'Video' : 'Photo'} ${i + 1}">${m.type === 'video' ? `${m.img ? `<img src="${src(small(m.img))}" alt="">` : ''}${ic('play')}` : `<img src="${src(small(m.url))}" alt="">`}</button>`).join('')}</div>` : ''}</div>
     <div class="buy"><div class="nm"><h1>${h(p.name)}</h1>${heart(p)}</div>${st ? `<p class="rate">${stars(st[0])} ${st[1]} ${st[1] === 1 ? 'review' : 'reviews'}</p>` : ''}<p class="big">${pr == null ? '<span class="price">Ask for price</span>' : `<span class="price${now.list > pr ? ' cut' : ''}">${rs(pr)}</span>${now.list > pr ? ` <s>${rs(now.list)}</s> <b class="flag sale in">${offText(p)}</b>` : ''}`}</p>${now.list > pr ? `<p class="ok" id="save">You save ${rs((now.list - pr) * cur.qty)}</p>` : ''}
-    ${p.variants?.length ? `<fieldset><legend>Option</legend><div class="opts">${p.variants.map(x => `<button data-a="var" data-v="${h(x.n)}" aria-pressed="${x.n === cur.variant}">${h(x.n)}</button>`).join('')}</div></fieldset>` : ''}
+    ${p.variants?.length ? `<fieldset><legend>${h(p.optName || 'Size')}</legend><div class="opts">${p.variants.map(x => `<button data-a="var" data-v="${h(x.n)}" aria-pressed="${x.n === cur.variant}">${h(x.n)}</button>`).join('')}</div></fieldset>` : ''}
+    ${p.glasses?.length ? glassBox(p, now) : ''}
     ${p.tones?.length ? `<fieldset><legend>Light colour</legend><div class="opts">${p.tones.filter(t => TONES[t]).map(t => `<button data-a="ptone" data-t="${t}" aria-pressed="${t === cur.tone}"><i style="background:${TONES[t][2]}"></i>${TONES[t][0]} ${TONES[t][1]}</button>`).join('')}</div></fieldset>` : ''}
     ${sold(p) ? '<p class="stock no">Sold out right now. Ask us when it is back.</p>' : p.stock != null && p.stock <= 5 ? `<p class="stock">Only ${p.stock} left</p>` : ''}
     ${pr != null && !sold(p) ? `<div class="act"><div class="qty"><button data-a="q-" aria-label="One less">${ic('minus')}</button><output id="qty">${cur.qty}</output><button data-a="q+" aria-label="One more">${ic('plus')}</button></div><button class="btn" data-a="add">Add to cart</button></div><button class="btn ghost" data-a="now">Buy now</button>` : ''}
@@ -225,6 +233,7 @@ const V = {
   },
   checkout() {
     const l = lines(), s = S.settings, d = { ...(me && { name: me.name, phone: me.phone, email: me.email, city: me.city, address: me.address }), ...Object.fromEntries(Object.entries(store.get('draft', {})).filter(([, v]) => v)) };
+    if (waiting()) return hold;
     if (!l.length) return `<section class="wrap empty"><h1>Your cart is empty</h1><p>Add a light and come back here to order it.</p><a class="btn" href="#shop">Shop all lights</a></section>`;
     const towns = 'Lahore,Karachi,Islamabad,Rawalpindi,Faisalabad,Multan,Gujranwala,Sialkot,Peshawar,Quetta,Hyderabad,Bahawalpur,Sargodha,Gujrat,Sahiwal,Sheikhupura,Jhelum,Abbottabad,Rahim Yar Khan,Sukkur'.split(',');
     const fld = (k, n, a = '') => `<label for="o-${k}">${n}<input id="o-${k}" name="${k}" value="${h(d[k])}" ${a}></label>`;
@@ -268,7 +277,9 @@ const payBox = (o, ph) => { const p = o.payInfo; return !p || o.pay === 'cod' ? 
 const STEP = { new: 'Order received', confirmed: 'Confirmed', shipped: 'On the way', delivered: 'Delivered', cancelled: 'Cancelled' };
 const feeText = n => n == null ? 'We confirm it by phone' : n ? rs(n) : 'Free';
 const totals = o => `<dl class="tot">${o.saved ? `<div><dt>Lights at full price</dt><dd>${rs(o.sub + o.saved)}</dd></div><div class="minus"><dt>Discount on lights</dt><dd>-${rs(o.saved)}</dd></div>` : `<div><dt>Lights</dt><dd>${rs(o.sub)}</dd></div>`}${o.disc ? `<div class="minus"><dt>Code ${h(o.coupon || '')}</dt><dd>-${rs(o.disc)}</dd></div>` : ''}${o.extra ? `<div class="minus"><dt>Special discount</dt><dd>-${rs(o.extra)}</dd></div>` : ''}<div><dt>Delivery</dt><dd>${feeText(o.fee)}</dd></div><div class="t"><dt>Total</dt><dd>${rs(o.total)}</dd></div>${o.paid ? `<div><dt>Paid</dt><dd>${rs(o.paid)}</dd></div><div class="t"><dt>Left to pay</dt><dd>${rs(o.due)}</dd></div>` : ''}</dl>`;
-const row = (i, x = '') => `<li><div class="pic">${i.img ? `<img src="${src(small(i.img))}" alt="">` : ic('photo')}</div><div><b>${h(i.name)}</b><small>${h([i.variant, TONES[i.tone]?.[0], x ? '' : `Qty ${i.qty}`].filter(Boolean).join(', '))}</small>${x}</div><span>${rs(i.price * i.qty)}${i.list > i.price ? `<br><s>${rs(i.list * i.qty)}</s>` : ''}</span></li>`;
+const glassBox = (p, now) => { const [a, b] = calc.limits(p), lim = p.glassMin > 1 && p.glassMax ? a === b ? `${a} glasses` : `${a} to ${b} glasses` : p.glassMin > 1 ? `${a} glasses or more` : p.glassMax ? `Up to ${b} glasses` : 'Take one shape or mix them';
+  return `<fieldset class="gls"><legend>Choose your glasses <small>${lim}</small></legend>${p.glasses.map((g, i) => `<div class="gl${g.img ? '' : ' np'}">${g.img ? `<img src="${src(small(g.img))}" alt="${h(g.n)} glass" width="64" height="64">` : ''}<span><b>${h(g.n)}</b>${g.price ? `<small>${rs(g.price)} each</small>` : ''}</span><div class="qty"><button data-a="g-" data-i="${i}" aria-label="One less ${h(g.n)}"${cur.parts?.[g.n] ? '' : ' disabled'}>${ic('minus')}</button><output>${cur.parts?.[g.n] || 0}</output><button data-a="g+" data-i="${i}" aria-label="One more ${h(g.n)}"${now.n < b ? '' : ' disabled'}>${ic('plus')}</button></div></div>`).join('')}<p class="${now.bad ? 'stock no' : 'mut'}" role="status">${now.bad ? h(now.bad) : `${now.n} ${now.n === 1 ? 'glass' : 'glasses'} in your light`}</p></fieldset>`; };
+const row = (i, x = '') => `<li><div class="pic">${i.img ? `<img src="${src(small(i.img))}" alt="">` : ic('photo')}</div><div><b>${h(i.name)}</b><small>${h([i.label ?? i.variant, TONES[i.tone]?.[0], x ? '' : `Qty ${i.qty}`].filter(Boolean).join(', '))}</small>${x}</div><span>${rs(i.price * i.qty)}${i.list > i.price ? `<br><s>${rs(i.list * i.qty)}</s>` : ''}</span></li>`;
 const orderBox = o => `<div class="obox"><ul class="lines">${o.items.map(i => row(i)).join('')}</ul>${totals(calc.total({ payments: [], ...o }))}</div>`;
 function cartSum() {
   const items = lines(), s = S.settings, sub = items.reduce((a, i) => a + i.price * i.qty, 0), disc = Math.min(coupon?.disc || 0, sub);
@@ -290,7 +301,7 @@ const saveCart = () => { store.set('cart', cart); coupon = null; const n = cart.
 function add(i) {
   const p = P(i.id), had = cart.filter(x => x.id === i.id).reduce((a, x) => a + x.qty, 0);
   if (p.stock != null && had + i.qty > p.stock) return toast(had ? `You already have ${had} in your cart, and we have ${p.stock} in stock.` : `We have only ${p.stock} of these in stock.`, true), false;
-  const e = cart.find(x => x.id === i.id && x.variant === i.variant && x.tone === i.tone);
+  const e = cart.find(x => P(x.id) && same(x, i));
   e ? e.qty += i.qty : cart.push(i); saveCart(); tell('AddToCart', { content_ids: [i.id], content_type: 'product', value: lineOf(i).price * i.qty, currency: 'PKR' }); return true;
 }
 let back, revFor;
@@ -392,8 +403,9 @@ const A = {
   quick(e) { if (add({ id: e.dataset.id, variant: '', tone: P(e.dataset.id).tones?.[0] || '', qty: 1 })) drawCart(); },
   var(e) { cur.variant = e.dataset.v; keep(draw); }, ptone(e) { cur.tone = e.dataset.t; keep(draw); },
   'q-'() { cur.qty = Math.max(1, cur.qty - 1); $('#qty').textContent = cur.qty; saveLine(); }, 'q+'() { const p = P(cur.id); if (p.stock != null && cur.qty >= p.stock) return toast(`We have only ${p.stock} of these in stock.`, true); cur.qty++; $('#qty').textContent = cur.qty; saveLine(); },
-  add() { const { id, variant, tone, qty } = cur; if (add({ id, variant, tone, qty })) drawCart(); },
-  now() { const { id, variant, tone, qty } = cur; if (cart.some(x => x.id === id && x.variant === variant && x.tone === tone) || add({ id, variant, tone, qty })) go('checkout'); },
+  'g-'(e) { glass(e, -1); }, 'g+'(e) { glass(e, 1); },
+  add() { if (built() && add(pick())) drawCart(); },
+  now() { if (built() && (cart.some(x => P(x.id) && same(x, pick())) || add(pick()))) go('checkout'); },
   thumb(e) { const r = $('#reel'); r.scrollTo({ left: r.clientWidth * e.dataset.i, behavior: 'smooth' }); const v = $('video', r.children[e.dataset.i]); if (v) { v.hold = Date.now() + 1500; startVideo(v); } },
   playhere(b) { startVideo($('video', b.parentNode)); },
   watch(b) { const p = b.dataset.p && P(b.dataset.p); p ? player([clipOf(p)], 0) : player(clips(), +b.dataset.i); },
@@ -428,13 +440,15 @@ async function fullDetails() {
   try { const d = await api.details(id); if (box()) $('#more').innerHTML = `<h2>Full details</h2><dl>${[...d.specs, ...(d.sku ? [['Code', d.sku]] : [])].map(([a, b]) => `<div><dt>${h(a)}</dt><dd>${h(b)}</dd></div>`).join('')}</dl>`; }
   catch (e) { cur.open = ''; if (e.status === 401) { gone(); keep(draw); then = () => A.more(); gate('more', 'signin'); } else { keep(draw); oops(e); } }
 }
-const saveLine = () => { const p = P(cur.id), x = calc.price(p, p.variants?.find(v => v.n === cur.variant)); if ($('#save')) $('#save').textContent = `You save ${rs((x.list - x.price) * cur.qty)}`; };
+const saveLine = () => { const p = P(cur.id), x = calc.build(p, cur); if ($('#save')) $('#save').textContent = `You save ${rs((x.list - x.price) * cur.qty)}`; };
+const glass = (e, by) => { const n = P(cur.id).glasses[e.dataset.i].n; cur.parts = { ...cur.parts, [n]: Math.max(0, (cur.parts?.[n] || 0) + by) }; keep(draw); };
+const built = () => { const b = calc.build(P(cur.id), cur); if (b.bad) toast(b.bad, true); return !b.bad; };
 const recheck = () => { if (route() === 'checkout') $('.co') && keep(draw); };
 async function entry(fm, call, words) { const b = $('.btn:not(.line)', fm); b.disabled = true; try { const m = await call(); entered(m, words(m)); fresh(); } catch (e) { b.disabled = false; oops(e); } }
 const F = {
   find(d, fm) { f.q = $('input', fm).value; f.tone = ''; if (!f.q.trim()) return $('input', fm).focus(); go('shop'); },
   async order(d, fm) {
-    if (api.still) { const o = cartSum(); const t = `Hello Aylin Lights, I want to order:\n${o.items.map(i => `${i.qty} x ${i.p.name}${i.variant ? `, ${i.variant}` : ''}${i.tone ? `, ${TONES[i.tone][0]}` : ''}: ${rs(i.price * i.qty)}`).join('\n')}\nTotal ${rs(o.total)}${o.fee == null ? ' plus delivery' : ''}\nPayment: ${PAYS[d.pay]}\n\n${d.name}\n${d.phone}\n${d.address}, ${d.city}${d.note ? `\nNote: ${d.note}` : ''}`; const a = document.createElement('a'); a.href = wa(t); a.target = '_blank'; a.rel = 'noopener'; a.click(); return toast('WhatsApp is open with your order. Please press send to finish.'); }
+    if (api.still) { const o = cartSum(); const t = `Hello Aylin Lights, I want to order:\n${o.items.map(i => `${i.qty} x ${i.p.name}${i.label ? `, ${i.label}` : ''}${i.tone ? `, ${TONES[i.tone][0]}` : ''}: ${rs(i.price * i.qty)}`).join('\n')}\nTotal ${rs(o.total)}${o.fee == null ? ' plus delivery' : ''}\nPayment: ${PAYS[d.pay]}\n\n${d.name}\n${d.phone}\n${d.address}, ${d.city}${d.note ? `\nNote: ${d.note}` : ''}`; const a = document.createElement('a'); a.href = wa(t); a.target = '_blank'; a.rel = 'noopener'; a.click(); return toast('WhatsApp is open with your order. Please press send to finish.'); }
     const b = $('#place'); b.disabled = true; b.textContent = 'Placing your order';
     let key = store.get('key'); if (!key) store.set('key', key = Math.random().toString(36).slice(2) + Date.now().toString(36));
     try { cur.order = await api.order({ ...d, coupon: coupon?.code, items: plain(), key }); cart = []; saveCart(); store.set('key', null); store.set('draft', { ...d, note: '' }); tell('Purchase', { value: cur.order.total, currency: 'PKR', order: cur.order.id, content_ids: cur.order.items.map(i => i.id), content_type: 'product' }); go('done'); fresh(); api.shop().then(x => S = x).catch(() => {}); }
@@ -477,14 +491,15 @@ function pixels() {
 }
 // The page arrives with the shop built in, so it opens at once. The newest lights and prices follow from the Sheet.
 async function latest() {
+  const had = waiting(); fresher = false;
   try {
-    const n = await api.shop(); if (/^(admin|bill)/.test(route()) || JSON.stringify(n) === JSON.stringify(S)) return;
+    const n = await api.shop(); if (/^(admin|bill)/.test(route()) || (!had && JSON.stringify(n) === JSON.stringify(S))) return;
     const put = () => { S = n; cart = cart.filter(i => P(i.id)); if (!/^(admin|bill)/.test(route())) keep(draw); };
     if ($('.sheet') || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || $$('video').some(v => !v.paused)) { const t = setInterval(() => { if ($('.sheet') || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || $$('video').some(v => !v.paused)) return; clearInterval(t); put(); }, 1500); } else put();
-  } catch (e) { if (!e.user) console.error(e); }
+  } catch (e) { if (!e.user) console.error(e); if (had && !/^(admin|bill)/.test(route())) keep(draw); }
 }
 async function boot() {
-  try { S = window.DATA || await api.shop(); window.DATA = null; pixels(); cart = cart.filter(i => P(i.id)); draw(); await loadMe(); if (me && !/^(admin|bill)/.test(route()) && !$('.sheet')) keep(draw); if (api.sheet) latest(); }
+  try { S = window.DATA || await api.shop(); window.DATA = null; fresher = !!api.sheet; pixels(); if (!fresher) cart = cart.filter(i => P(i.id)); draw(); await loadMe(); if (me && !/^(admin|bill)/.test(route()) && !$('.sheet')) keep(draw); if (api.sheet) latest(); }
   catch (e) { $('#app').innerHTML = `<div class="boot"><img src="static/logo-192.png" width="96" height="96" alt="Aylin Lights"><p>${h(e.user ? e.message : 'We could not load the shop. Please check your internet and try again.')}</p><button class="btn" data-a="again">Try again</button></div>`; }
 }
 A.again = boot; boot();
