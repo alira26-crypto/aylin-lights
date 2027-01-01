@@ -203,13 +203,13 @@ const sheetApi = (() => {
     if (d.error) { if (d.status === 401) key.set(''); throw Object.assign(Bad(d.error, d.field || undefined), { status: d.status }); }
     return d.ok;
   }
-  const own = {}; for (const fn of ['shop', 'details', 'coupon', 'order', 'track', 'review', 'suggest', 'all', 'save', 'del', 'ownerOrder', 'amounts', 'pay', 'unpay', 'status', 'sale', 'message', 'state', 'bill']) own[fn] = (...a) => call(fn, ...a);
+  const own = {}; for (const fn of ['shop', 'details', 'coupon', 'order', 'track', 'review', 'suggest', 'all', 'save', 'del', 'ownerOrder', 'amounts', 'pay', 'unpay', 'status', 'sale', 'message', 'state', 'billLogin']) own[fn] = (...a) => call(fn, ...a);
   return {
     ...deviceMember, ...own, sheet: true,
     async join(d) { await call('join', d); return deviceMember.join.call(this, d); },
     setup: async d => key.set((await call('setup', d)).token),
     login: async d => key.set((await call('login', d)).token),
-    password: async d => key.set((await call('password', d)).token),
+    password: async d => { const r = await call('password', d); if (r.token) key.set(r.token); return r; },
     async logout() { await call('logout').catch(() => {}); key.set(''); },
     receiptUrl: u => u,
     async upload(file, p) {

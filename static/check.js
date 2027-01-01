@@ -25,8 +25,8 @@ const RULES = {
   suggest: { text: is.need('Please write your suggestion.'), phone: v => v.trim() ? is.phone(v) : '' },
   review: { no: is.order, phone: is.phone, text: is.need('Please write a few words about the light.') },
   'a-setup': { code: v => /^\d{8}$/.test(v.trim()) ? '' : 'The setup code is 8 digits.', password: v => v.length < 8 ? 'Please use at least 8 characters.' : '' },
-  'a-login': { password: is.need('Please enter your password.') },
-  'a-pw': { old: is.need('Please enter the current password.'), password: (v, fm) => v.length < 8 ? 'Please use at least 8 characters.' : v === val(fm, 'old') ? 'Please choose a password that is different from the current one.' : '' },
+  'a-login': { user: is.need('Please enter your username.'), password: is.need('Please enter your password.') },
+  'a-pw': { old: is.need('Please enter the admin password.'), user: v => /^[a-z0-9._-]{3,40}$/i.test(v.trim()) ? '' : 'Please use 3 to 40 letters or numbers, without spaces.', password: v => !v || v.length >= 8 ? '' : 'Please use at least 8 characters.', again: (v, fm) => v === val(fm, 'password') ? '' : 'The two new passwords are not the same.' },
   'a-save': {
     name: v => letters(v) < 2 ? "Please enter the light's name." : '', cat: v => v ? '' : 'Please choose a category.', newcat: (v, fm) => val(fm, 'cat') === '+' && letters(v) < 2 ? 'Please enter the new category name.' : '',
     price: is.whole('price', false, 1), stock: is.whole('stock', false),

@@ -56,9 +56,9 @@ function ask(title, text, yes, no = 'Cancel') {
   });
 }
 // A mistake in one box is explained under that box. Everything else gets a message at the top.
-const oops = e => {
+const oops = (e, fm) => {
   if (!e?.user) console.error(e);
-  const el = e?.field && document.querySelector(`form [name="${e.field}"]`);
+  const el = e?.field && (fm?.isConnected ? fm : document).querySelector(`${fm?.isConnected ? '' : 'form '}[name="${e.field}"]`);
   if (el?.id && el.offsetParent) { mark(el, e.message); el.closest('details')?.setAttribute('open', ''); el.focus(); return; }
   toast(e?.user ? e.message : 'Something went wrong on our side. Please try again.', true);
 };
@@ -357,7 +357,7 @@ function codes() {
 let last;
 function draw() {
   const r = route();
-  if (r === 'admin' || r.startsWith('admin-') || (r === 'bill' && api.bill)) return openAdmin();
+  if (r === 'admin' || r.startsWith('admin-') || (r === 'bill' && api.billLogin)) return openAdmin();
   document.body.className = '';
   const view = r.startsWith('p-') ? V.product(r.slice(2)) : r.startsWith('c-') ? V.shop(r.slice(2)) : r === 'shop' ? V.shop() : r === 'sale' ? V.shop(null, true) : r === 'tones' ? V.home() : (['checkout', 'done', 'track', 'saved', 'account', 'help', 'lost'].includes(r) ? V[r]() : V.home());
   $('#app').innerHTML = `${header()}<main id="main" tabindex="-1">${view}</main>${footer()}`;
