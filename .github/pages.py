@@ -56,7 +56,7 @@ for x, index in [(x, True) for x in [*site.pages(), site.sale()]] + [(site.categ
     put(f, part(part(home, r"<!--seo-->.*?<!--/seo-->", site.head(x, index)), r"<!--first-->.*?<!--/first-->", site.first(x)))
 for f in root.rglob("*.html"):
     path = f.relative_to(root).as_posix()
-    if path in made or path.startswith("google") or re.match(r"catalog/.+/index", path):  # the notebooks hold no lights or prices
+    if path in made or path.startswith("google") or re.match(r"catalog/.+/index|designs/", path):  # the notebooks and design pages hold no lights or prices from the shop
         continue
     if re.match(r"[cp]/", path):  # a light or category that is gone
         shutil.rmtree(f.parent)

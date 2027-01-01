@@ -8,6 +8,7 @@ import re
 from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
+from urllib.parse import quote
 
 from money import final, lowest
 
@@ -16,7 +17,8 @@ HOSTS = ("ig", "fb", "tt", "yt", "wa")
 
 def load(static):
     t = (Path(static) / "guides.js").read_text(encoding="utf-8")
-    return tuple(json.loads(re.search(rf"^const {n} = (.*?);$", t, re.S | re.M)[1]) for n in ("CAT_TEXT", "GUIDES", "CATALOGS"))
+    return tuple(json.loads(re.search(rf"^const {n} = (.*?);$", t, re.S | re.M)[1]) for n in ("CAT_TEXT", "GUIDES", "CATALOGS")) \
+        + (json.loads((Path(static) / "designs/designs.json").read_text(encoding="utf-8")),)
 
 
 def js(v):
@@ -38,7 +40,7 @@ class Site:
 
     def __init__(self, d, base, texts, slash=False):
         self.d, self.base, self.slash = d, base, slash
-        self.cats, self.guides, self.books = texts
+        self.cats, self.guides, self.books, self.looks = texts
 
     def at(self, path):
         return path + ("/" if self.slash and path else "")
@@ -62,6 +64,10 @@ class Site:
     def guide_links(self):
         return "<h2>Guides</h2><ul>" + "".join(f'<li><a href="/{self.at("guide/" + g["id"])}">{escape(g["name"])}</a></li>' for g in self.guides) + "</ul>"
 
+    def look_links(self, cat=None):
+        l = [x for x in self.looks if cat in (None, x["cat"])]
+        return "<h2>Designs</h2><ul>" + "".join(f'<li><a href="/{self.at("designs/" + x["id"])}">{escape(x["name"])}, {len(x["lights"])} designs</a></li>' for x in l) + "</ul>" if l else ""
+
     def home(self):
         d, base, s = self.d, self.base, self.d["settings"]
         ld = [{"@context": "https://schema.org", "@type": "Store", "@id": base + "#store", "name": "Aylin Lights and Power Supply", "alternateName": "Aylin Lights", "url": base, "image": base + "static/logo-512.png",
@@ -69,7 +75,7 @@ class Site:
                "areaServed": "PK", "currenciesAccepted": "PKR", "sameAs": [s[k] for k in HOSTS if s.get(k)]},
               {"@context": "https://schema.org", "@type": "WebSite", "name": "Aylin Lights", "url": base}]
         cats = "".join(f'<li><a href="/{self.at("c/" + c["id"])}">{escape(c["name"])}</a></li>' for c in d["categories"])
-        return dict(path="", body=f"<h1>{escape(s['heroTitle'])}</h1><p>{escape(s['heroText'])}</p><ul>{cats}</ul>" + self.lights(d["products"][:12]) + self.guide_links(), ld=ld)
+        return dict(path="", body=f"<h1>{escape(s['heroTitle'])}</h1><p>{escape(s['heroText'])}</p><ul>{cats}</ul>" + self.lights(d["products"][:12]) + self.look_links() + self.guide_links(), ld=ld)
 
     def shop(self):
         return dict(path="shop", title="All lights with prices in Pakistan | Aylin Lights", desc="See every chandelier, wall light, hanging light and outdoor light from Aylin Lights, Lahore, with videos and prices. Delivery all over Pakistan.",
@@ -84,7 +90,7 @@ class Site:
         text = x.get("text", "")
         return dict(path="c/" + c["id"], title=f"{x.get('title') or c['name'] + ' price in Pakistan'} | Aylin Lights",
                     desc=f"{c['name']} from Aylin Lights, Lahore. See designs, sizes and prices, and order online with delivery all over Pakistan.", img=c.get("img"),
-                    body=f"<h1>{escape(c['name'])}</h1>" + self.lights(items) + (f"<p>{escape(text)}</p>" if text else ""),
+                    body=f"<h1>{escape(c['name'])}</h1>" + self.lights(items) + (f"<p>{escape(text)}</p>" if text else "") + self.look_links(c["id"]),
                     ld=[self.crumbs(("All lights", "shop"), (c["name"], "c/" + c["id"]))])
 
     def product(self, p):
@@ -130,6 +136,31 @@ class Site:
         """One catalog that opens like a notebook: a page of its own (catalog.html), without the shop around it."""
         return dict(path="catalog/" + b["id"], title=b["title"] + " | Aylin Lights", desc=b["desc"], img=f"static/catalog/{b['id']}/cover.jpg", ld=[self.crumbs(("Catalogs", "catalog"), (b["name"], "catalog/" + b["id"]))])
 
+    def look_list(self):
+        """Every kind of light in the 2027 catalogs, as pages with pictures and names (designs.html)."""
+        n = sum(len(x["lights"]) for x in self.looks)
+        cards = "".join(f'<li><a href="/{self.at("designs/" + x["id"])}"><img src="/static/designs/{x["lights"][0]["img"]}" alt="{escape(x["name"])}: {escape(x["lights"][0]["name"])}" width="{x["lights"][0]["w"]}" height="{x["lights"][0]["h"]}"{"" if i < 4 else ' loading="lazy"'}><h2>{escape(x["name"])}</h2><p>{len(x["lights"])} designs</p></a></li>' for i, x in enumerate(self.looks))
+        return dict(path="designs", title="Fanoos, chandelier and wall light designs in Pakistan", desc=f"{n} light designs with pictures: crystal and modern fanoos, ring chandeliers, hanging lights, wall lights and mirror lights. Delivery all over Pakistan.",
+                    img="static/designs/" + self.looks[0]["lights"][0]["img"], body=f'<h1>Light designs 2027</h1><p class="lead">{n} designs from our catalogs, sorted by where you will use them.</p><p class="mut">Every light has a number. Send it to us on WhatsApp and we tell you the size, the light colours and the price.</p><ul class="g c">{cards}</ul><p></p>',
+                    ld=[self.crumbs(("Home", ""), ("Designs", "designs"))])
+
+    def look(self, x):
+        phone = re.sub(r"^0", "92", re.sub(r"\D", "", self.d["settings"]["phone"]))
+        wa = lambda t: f"https://wa.me/{phone}?text={quote(t)}"
+        path, link = "designs/" + x["id"], lambda p, n: f'<a href="/{self.at(p)}">{escape(n)}</a>'
+        cards = "".join(f'<li id="{l["img"][:-5]}"><img{"" if .55 < l["w"] / l["h"] < 1.5 else ' class="f"'} src="/static/designs/{l["img"]}" alt="{escape(l["name"])}, {escape(l["text"].split(". ")[0].rstrip(".").lower())}" width="{l["w"]}" height="{l["h"]}"{"" if i < 4 else ' loading="lazy"'}><h2>{escape(l["name"])}</h2><p class="no">{escape(l["code"])}</p><p>{escape(l["text"])}</p>'
+                        f'<a class="ask" target="_blank" rel="noopener" href="{escape(wa(f"Assalam o Alaikum, please tell me the price of {l['name']}, {l['code']}."))}" aria-label="Ask the price of {escape(l["name"])}">Ask the price</a></li>' for i, l in enumerate(x["lights"]))
+        tips = "".join(f"<section><h2>{escape(a)}</h2><p>{escape(b)}</p></section>" for a, b in x["body"])
+        more = "".join(f"<li>{link('designs/' + y['id'], y['name'])}</li>" for y in self.looks if y is not x)
+        body = (f'<nav class="crumb" aria-label="Where you are">{link("", "Home")}<span>/</span>{link("designs", "Designs")}<span>/</span><span>{escape(x["name"])}</span></nav>'
+                f'<h1>{escape(x["name"])}</h1><p class="lead">{escape(x["intro"])}</p><p class="mut">{len(x["lights"])} designs. Delivery all over Pakistan. Tap "Ask the price" and we answer on WhatsApp.</p><ul class="g">{cards}</ul>'
+                f'<div class="tips">{tips}<section><h2>Read more</h2><p>{link("guide/fanoos-price", "What decides the price of a fanoos?")}</p><p>{link("guide/chandelier-size", "Which size for my room?")}</p></section></div>'
+                f'<div class="more"><h2>More designs</h2><ul>{more}</ul></div>'
+                f'<div class="end"><p>Saw a design somewhere else? Send us the picture and your room size.</p><a class="btn" target="_blank" rel="noopener" href="{escape(wa("Assalam o Alaikum, I want to ask about " + x["name"].lower() + "."))}">Ask on WhatsApp</a></div>')
+        ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": x["name"], "description": x["desc"], "url": self.base + self.at(path), "mainEntity": {"@type": "ItemList", "numberOfItems": len(x["lights"]), "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": l["name"], "url": self.base + self.at(path) + "#" + l["img"][:-5], "image": self.base + "static/designs/" + l["img"]} for i, l in enumerate(x["lights"])]}}
+        return dict(path=path, title=x["title"], desc=x["desc"], img="static/designs/" + x["lights"][0]["img"], body=body, ld=[ld, self.crumbs(("Home", ""), ("Designs", "designs"), (x["name"], path))])
+
     def pages(self):
         """Every page that search engines should know. A category without lights is left out until it has some."""
         used = {p["cat"] for p in self.d["products"]}
@@ -138,7 +169,7 @@ class Site:
 
     def sitemap(self):
         return ('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-                + "".join(f"<url><loc>{escape(self.base + self.at(x['path']))}</loc></url>" for x in self.pages() + [self.book(b) for b in self.books]) + "</urlset>")
+                + "".join(f"<url><loc>{escape(self.base + self.at(x['path']))}</loc></url>" for x in self.pages() + [self.book(b) for b in self.books] + [self.look_list()] + [self.look(x) for x in self.looks]) + "</urlset>")
 
     def head(self, x, index=True, nonce=""):
         s, e, base = self.d["settings"], escape, self.base

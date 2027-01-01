@@ -1,0 +1,1794 @@
+[
+ {
+  "id": "crystal-chandeliers",
+  "name": "Crystal chandeliers",
+  "cat": "chandeliers",
+  "title": "Crystal chandelier price in Pakistan: 18 fanoos designs",
+  "desc": "18 crystal chandelier (fanoos) designs for the drawing room, hall and lounge, with pictures. Ask the price on WhatsApp. Delivery all over Pakistan.",
+  "intro": "Crystal catches the light of every bulb, so one crystal chandelier, or fanoos, can light and decorate a whole drawing room.",
+  "body": [
+   [
+    "Which room suits a crystal fanoos?",
+    "A drawing room, a wedding hall, a hotel lobby or a lounge with a high roof. For a bedroom or a small lounge, choose a single ring or a one tier design."
+   ],
+   [
+    "Gold or black frame?",
+    "Gold looks classic with wooden doors and cream walls. Black with clear crystal looks modern and suits grey or white rooms."
+   ],
+   [
+    "Cleaning",
+    "Switch the light off and let it cool. Wipe each crystal with a soft dry cloth. A light in a dusty street needs this more often."
+   ]
+  ],
+  "lights": [
+   {
+    "name": "Royal Pyramid Crystal Chandelier",
+    "code": "Chandelier NA-01",
+    "text": "Gold frame, clear crystal, 112 lights. For halls, hotels and double-height lounges.",
+    "img": "royal-pyramid-crystal-chandelier-na-01.webp",
+    "w": 736,
+    "h": 950
+   },
+   {
+    "name": "Bubble Crystal Oval Chandelier",
+    "code": "Chandelier NA-17",
+    "text": "Black oval ring, bubble crystal, 28 lights",
+    "img": "bubble-crystal-oval-chandelier-na-17.webp",
+    "w": 760,
+    "h": 325
+   },
+   {
+    "name": "Bubble Crystal Ring Chandelier",
+    "code": "Chandelier NA-18",
+    "text": "Black and gold ring. Sizes: 600 mm, 800 mm",
+    "img": "bubble-crystal-ring-chandelier-na-18.webp",
+    "w": 760,
+    "h": 880
+   },
+   {
+    "name": "Two-Tier Bubble Crystal Chandelier",
+    "code": "Chandelier NA-19",
+    "text": "Black rings, bubble crystal tubes",
+    "img": "two-tier-bubble-crystal-chandelier-na-19.webp",
+    "w": 760,
+    "h": 883
+   },
+   {
+    "name": "Bubble Crystal Single Ring",
+    "code": "Chandelier NA-20",
+    "text": "Black ring, bubble crystal tubes",
+    "img": "bubble-crystal-single-ring-na-20.webp",
+    "w": 760,
+    "h": 881
+   },
+   {
+    "name": "Crossed Crystal Tube Chandelier",
+    "code": "Chandelier NA-21",
+    "text": "Black ring, gold joints. Also in 18L and 30L",
+    "img": "crossed-crystal-tube-chandelier-na-21.webp",
+    "w": 760,
+    "h": 881
+   },
+   {
+    "name": "Crystal Lotus Chandelier",
+    "code": "Chandelier NA-16",
+    "text": "Beaded crystal petals, crystal drops",
+    "img": "crystal-lotus-chandelier-na-16.webp",
+    "w": 760,
+    "h": 881
+   },
+   {
+    "name": "Crystal Block Chandelier",
+    "code": "Chandelier NA-05",
+    "text": "Two tiers, ribbed glass, gold trim",
+    "img": "crystal-block-chandelier-na-05.webp",
+    "w": 760,
+    "h": 883
+   },
+   {
+    "name": "Crystal Square Chandelier",
+    "code": "Chandelier NA-12",
+    "text": "Square crystal shades, black and gold frame",
+    "img": "crystal-square-chandelier-na-12.webp",
+    "w": 760,
+    "h": 537
+   },
+   {
+    "name": "Crystal Crown Chandelier",
+    "code": "Chandelier NA-08",
+    "text": "Glowing curved arms, crystal cups",
+    "img": "crystal-crown-chandelier-na-08.webp",
+    "w": 760,
+    "h": 533
+   },
+   {
+    "name": "Ice Shade Chandelier",
+    "code": "Chandelier NA-07",
+    "text": "Textured clear shades, glowing arms",
+    "img": "ice-shade-chandelier-na-07.webp",
+    "w": 760,
+    "h": 536
+   },
+   {
+    "name": "Smoke Crystal Chandelier",
+    "code": "Chandelier NA-06",
+    "text": "Smoke crystal drops, candle lights, 6 lights",
+    "img": "smoke-crystal-chandelier-na-06.webp",
+    "w": 760,
+    "h": 596
+   },
+   {
+    "name": "Classic Crystal Chandelier",
+    "code": "Chandelier AL-01",
+    "text": "Gold, curved arms, crystal-style drops. For living room, drawing room.",
+    "img": "classic-crystal-chandelier-al-01.webp",
+    "w": 760,
+    "h": 458
+   },
+   {
+    "name": "Grand Crystal Chandelier",
+    "code": "Chandelier AL-02",
+    "text": "Gold, glass tulip shades, amber drops. For large lounge, hall.",
+    "img": "grand-crystal-chandelier-al-02.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Curved Arm Chandelier, Crystal Cups",
+    "code": "Chandelier AL-04",
+    "text": "Gold, lit arms, faceted cup shades. For living room, lounge.",
+    "img": "curved-arm-chandelier-crystal-cups-al-04.webp",
+    "w": 760,
+    "h": 458
+   },
+   {
+    "name": "Black and Gold Crystal Chandelier",
+    "code": "Chandelier AL-07",
+    "text": "Black and gold, oval, rows of prisms. For dining table, lounge.",
+    "img": "black-and-gold-crystal-chandelier-al-07.webp",
+    "w": 760,
+    "h": 458
+   },
+   {
+    "name": "Dandelion Crystal Chandelier",
+    "code": "Chandelier AL-11",
+    "text": "Gold, radial rods, crystal-style tips. For living room, dining room.",
+    "img": "dandelion-crystal-chandelier-al-11.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Crystal Blossom Ring Chandelier",
+    "code": "Chandelier AL-13",
+    "text": "Gold, clusters of crystal-style pieces. For living room, lounge.",
+    "img": "crystal-blossom-ring-chandelier-al-13.webp",
+    "w": 760,
+    "h": 950
+   }
+  ]
+ },
+ {
+  "id": "candle-chandeliers",
+  "name": "Classic candle chandeliers",
+  "cat": "chandeliers",
+  "title": "Classic fanoos and candle chandelier designs in Pakistan",
+  "desc": "12 classic fanoos and candle style chandeliers in gold, black and antique brass tones, with pictures. Ask the price on WhatsApp.",
+  "intro": "Candle style arms are the oldest look of a fanoos, and they still suit a formal drawing room better than anything else.",
+  "body": [
+   [
+    "Where it looks best",
+    "Over the centre of the seating in a drawing room, or over a dining table. A two tier design needs a roof of about 10 feet or more."
+   ],
+   [
+    "Choose the bulb colour",
+    "Warm bulbs, 3000K, look closest to real candles and make gold and antique metal look rich."
+   ]
+  ],
+  "lights": [
+   {
+    "name": "Classic Candle Chandelier",
+    "code": "Chandelier NA-04",
+    "text": "Black arms, crystal and gold cups, 12 lights",
+    "img": "classic-candle-chandelier-na-04.webp",
+    "w": 760,
+    "h": 884
+   },
+   {
+    "name": "Black Pearl Chandelier, 16 Lights",
+    "code": "Chandelier NA-02",
+    "text": "Matt black spheres, gold arms",
+    "img": "black-pearl-chandelier-16-lights-na-02.webp",
+    "w": 760,
+    "h": 884
+   },
+   {
+    "name": "Black Pearl Chandelier, 8 Lights",
+    "code": "Chandelier NA-03",
+    "text": "Matt black spheres, gold arms",
+    "img": "black-pearl-chandelier-8-lights-na-03.webp",
+    "w": 760,
+    "h": 869
+   },
+   {
+    "name": "Grand Glass Arm Chandelier",
+    "code": "Chandelier NA-11",
+    "text": "Clear glass arms, candle lights, two tiers",
+    "img": "grand-glass-arm-chandelier-na-11.webp",
+    "w": 760,
+    "h": 881
+   },
+   {
+    "name": "Moroccan Lantern Chandelier",
+    "code": "Chandelier NA-09",
+    "text": "Antique gold cut-work, hanging lanterns",
+    "img": "moroccan-lantern-chandelier-na-09.webp",
+    "w": 389,
+    "h": 950
+   },
+   {
+    "name": "Two-Tier Candle Chandelier",
+    "code": "Chandelier AL-05",
+    "text": "Gold, glass dishes, crystal-style drops. For living room, dining room.",
+    "img": "two-tier-candle-chandelier-al-05.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Curved-Arm Candle Chandelier",
+    "code": "Chandelier AL-06",
+    "text": "Antique gold, clear glass dishes. For living room, dining room.",
+    "img": "curved-arm-candle-chandelier-al-06.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Smoked Drop Candle Chandelier",
+    "code": "Chandelier AL-08",
+    "text": "Antique bronze tone, smoked drops. For living room, bedroom.",
+    "img": "smoked-drop-candle-chandelier-al-08.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Regency Candle Chandelier",
+    "code": "Chandelier AL-09",
+    "text": "Antique brass tone, clear drops. For living room, drawing room.",
+    "img": "regency-candle-chandelier-al-09.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Crystal Candle Chandelier",
+    "code": "Chandelier AL-10",
+    "text": "Gold, leaf-pattern arms, clear drops. For living room, dining room.",
+    "img": "crystal-candle-chandelier-al-10.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Branch Candle Chandelier",
+    "code": "Chandelier AL-25",
+    "text": "Gold, radial branch, candle lamps. For lounge, dining room.",
+    "img": "branch-candle-chandelier-al-25.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Ring Chandelier, Glass Shades",
+    "code": "Chandelier AL-16",
+    "text": "Antique gold and black, glass cylinders. For living room, dining room.",
+    "img": "ring-chandelier-glass-shades-al-16.webp",
+    "w": 760,
+    "h": 950
+   }
+  ]
+ },
+ {
+  "id": "modern-chandeliers",
+  "name": "Modern chandeliers",
+  "cat": "chandeliers",
+  "title": "Modern chandelier price in Pakistan: 12 designs for living room",
+  "desc": "12 modern chandelier designs for the living room, lounge and bedroom, with pictures. Ask the price on WhatsApp. Delivery all over Pakistan.",
+  "intro": "A modern chandelier uses clean shapes: petals, tubes, square frames and simple shades. It decorates the room without making it look heavy.",
+  "body": [
+   [
+    "Modern fanoos for a living room",
+    "Add the length and width of the room in feet. The answer in inches is a good width for the light. Our size guide explains it step by step."
+   ],
+   [
+    "For a lower roof",
+    "Choose a flat, wide design and keep at least 7 feet between the floor and the lowest point."
+   ]
+  ],
+  "lights": [
+   {
+    "name": "Glass Petal Chandelier",
+    "code": "Chandelier NA-32",
+    "text": "Three tiers. Sizes: 400, 600, 800",
+    "img": "glass-petal-chandelier-na-32.webp",
+    "w": 760,
+    "h": 784
+   },
+   {
+    "name": "Cup Shade Chandelier",
+    "code": "Chandelier NA-35",
+    "text": "Black and gold, white shades",
+    "img": "cup-shade-chandelier-na-35.webp",
+    "w": 608,
+    "h": 400
+   },
+   {
+    "name": "Smoke Glass Bowl Chandelier",
+    "code": "Chandelier NA-36",
+    "text": "Smoke panels, black chain",
+    "img": "smoke-glass-bowl-chandelier-na-36.webp",
+    "w": 608,
+    "h": 688
+   },
+   {
+    "name": "Black Square Frame Chandelier",
+    "code": "Chandelier NA-28",
+    "text": "Two square frames, spot and glow sections",
+    "img": "black-square-frame-chandelier-na-28.webp",
+    "w": 760,
+    "h": 877
+   },
+   {
+    "name": "Fountain Tube Chandelier",
+    "code": "Chandelier NA-15",
+    "text": "Antique gold arms, frosted tubes",
+    "img": "fountain-tube-chandelier-na-15.webp",
+    "w": 760,
+    "h": 892
+   },
+   {
+    "name": "Glass Bowl Chandelier",
+    "code": "Chandelier AL-14",
+    "text": "Gold, textured glass bowl shades. For living room, double height.",
+    "img": "glass-bowl-chandelier-al-14.webp",
+    "w": 760,
+    "h": 458
+   },
+   {
+    "name": "Black Shade Chandelier",
+    "code": "Chandelier AL-15",
+    "text": "Gold frame, black shades, gold lining. For living room, dining room.",
+    "img": "black-shade-chandelier-al-15.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Lantern Frame Chandelier",
+    "code": "Chandelier AL-18",
+    "text": "Black frame, gold lamp holders. For entrance, staircase.",
+    "img": "lantern-frame-chandelier-al-18.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Dome Shade Chandelier",
+    "code": "Chandelier AL-20",
+    "text": "Gold, straight arms, white domes. For living room, lounge.",
+    "img": "dome-shade-chandelier-al-20.webp",
+    "w": 760,
+    "h": 458
+   },
+   {
+    "name": "Curved Tube Chandelier",
+    "code": "Chandelier AL-22",
+    "text": "Gold fittings, looped glowing tubes. For living room, lounge.",
+    "img": "curved-tube-chandelier-al-22.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Flowing Tube Chandelier",
+    "code": "Chandelier AL-23",
+    "text": "Gold, curved glowing tubes. For living room, lounge.",
+    "img": "flowing-tube-chandelier-al-23.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Petal Arm Chandelier",
+    "code": "Chandelier AL-24",
+    "text": "Gold, frosted petal-shaped shades. For lounge, hall.",
+    "img": "petal-arm-chandelier-al-24.webp",
+    "w": 760,
+    "h": 950
+   }
+  ]
+ },
+ {
+  "id": "globe-chandeliers",
+  "name": "Globe chandeliers",
+  "cat": "chandeliers",
+  "title": "Globe chandelier designs with glass balls, price in Pakistan",
+  "desc": "11 globe chandeliers with white, clear, chrome and gold glass balls, with pictures. Ask the price on WhatsApp. Delivery all over Pakistan.",
+  "intro": "Glass globes spread a soft light to every side. They suit a lounge, a dining room, a cafe and a modern home.",
+  "body": [
+   [
+    "White, clear or metal globes?",
+    "White globes hide the bulb and give the softest light. Clear globes show the bulb, so choose a good looking one. Chrome and gold globes shine even when the light is off."
+   ],
+   [
+    "How many lights?",
+    "For a room of 12 by 14 feet, 6 to 10 lights are usually enough when you also have ceiling lights."
+   ]
+  ],
+  "lights": [
+   {
+    "name": "Clear Globe Ring Chandelier",
+    "code": "Chandelier NA-10",
+    "text": "Black ring, clear glass globes",
+    "img": "clear-globe-ring-chandelier-na-10.webp",
+    "w": 760,
+    "h": 878
+   },
+   {
+    "name": "Two-Tier Globe Ring Chandelier",
+    "code": "Chandelier NA-22",
+    "text": "Black rings, white and gold globes",
+    "img": "two-tier-globe-ring-chandelier-na-22.webp",
+    "w": 760,
+    "h": 877
+   },
+   {
+    "name": "Glass Globe Ring Chandelier",
+    "code": "Chandelier NA-23",
+    "text": "Black ring, clear globes, inner shades",
+    "img": "glass-globe-ring-chandelier-na-23.webp",
+    "w": 760,
+    "h": 866
+   },
+   {
+    "name": "Branch Globe Chandelier",
+    "code": "Chandelier NA-30",
+    "text": "Black branches, small chrome globes",
+    "img": "branch-globe-chandelier-na-30.webp",
+    "w": 760,
+    "h": 537
+   },
+   {
+    "name": "Golden Leaf Ring Chandelier",
+    "code": "Chandelier NA-31",
+    "text": "Gold ring, leaves and globes, 9 lights",
+    "img": "golden-leaf-ring-chandelier-na-31.webp",
+    "w": 760,
+    "h": 555
+   },
+   {
+    "name": "Molecule Chandelier",
+    "code": "Chandelier NA-25",
+    "text": "Chrome arms, half-gold globes, long shape",
+    "img": "molecule-chandelier-na-25.webp",
+    "w": 760,
+    "h": 883
+   },
+   {
+    "name": "Falling Globe Chandelier",
+    "code": "Chandelier NA-26",
+    "text": "Black arms, hanging half-gold globes",
+    "img": "falling-globe-chandelier-na-26.webp",
+    "w": 760,
+    "h": 902
+   },
+   {
+    "name": "Black and Gold Globe Chandelier",
+    "code": "Chandelier AL-17",
+    "text": "Black frame, gold caps, white globes. For dining room, living room.",
+    "img": "black-and-gold-globe-chandelier-al-17.webp",
+    "w": 760,
+    "h": 458
+   },
+   {
+    "name": "Globe Chandelier",
+    "code": "Chandelier AL-19",
+    "text": "Gold frame, white globe shades. For living room, dining room.",
+    "img": "globe-chandelier-al-19.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Branch Globe Chandelier",
+    "code": "Chandelier AL-26",
+    "text": "Gold, branch arms, white globes. For lounge, hall.",
+    "img": "branch-globe-chandelier-al-26.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Globe Ring Pendant",
+    "code": "Chandelier AL-41",
+    "text": "Gold, white and gold mesh globes. For dining room, living room.",
+    "img": "globe-ring-pendant-al-41.webp",
+    "w": 760,
+    "h": 458
+   }
+  ]
+ },
+ {
+  "id": "ring-chandeliers",
+  "name": "Ring chandeliers",
+  "cat": "chandeliers",
+  "title": "Ring chandelier and LED ring light price in Pakistan",
+  "desc": "17 ring chandeliers in one, two and three rings, with crystal, glass and slim LED designs. See pictures and ask the price on WhatsApp.",
+  "intro": "LED rings are slim, bright and easy to match. Hang one ring over a bed or table, or three rings at different heights in a lounge.",
+  "body": [
+   [
+    "One ring or three?",
+    "One ring suits a bedroom or a small table. Two or three rings fill a lounge with a high roof. The wires can be set at different heights."
+   ],
+   [
+    "Which light colour?",
+    "Warm for a lounge or bedroom, natural for a dining room or office. Ask us which colours your design comes in."
+   ]
+  ],
+  "lights": [
+   {
+    "name": "Three-Ring Crystal Chandelier",
+    "code": "Chandelier NA-29",
+    "text": "Three glowing rings, crystal edge",
+    "img": "three-ring-crystal-chandelier-na-29.webp",
+    "w": 760,
+    "h": 850
+   },
+   {
+    "name": "Crystal Three-Ring Chandelier",
+    "code": "Chandelier NA-33",
+    "text": "Glass rods, dark trim",
+    "img": "crystal-three-ring-chandelier-na-33.webp",
+    "w": 696,
+    "h": 904
+   },
+   {
+    "name": "Black Three-Ring Light",
+    "code": "Chandelier NA-34",
+    "text": "Black rings, inside glow",
+    "img": "black-three-ring-light-na-34.webp",
+    "w": 608,
+    "h": 672
+   },
+   {
+    "name": "Two-Ring Pendant",
+    "code": "Chandelier NA-37",
+    "text": "Soft white glow",
+    "img": "two-ring-pendant-na-37.webp",
+    "w": 608,
+    "h": 716
+   },
+   {
+    "name": "Marble Ring Pendant",
+    "code": "Chandelier NA-38",
+    "text": "Marble-look ring, leather straps",
+    "img": "marble-ring-pendant-na-38.webp",
+    "w": 696,
+    "h": 820
+   },
+   {
+    "name": "Wood-Look Ring Pendant",
+    "code": "Chandelier NA-60",
+    "text": "Dark ribbed ring, white inside",
+    "img": "wood-look-ring-pendant-na-60.webp",
+    "w": 760,
+    "h": 357
+   },
+   {
+    "name": "Soft Dome Pendant",
+    "code": "Chandelier NA-59",
+    "text": "Warm grey dome, gold line",
+    "img": "soft-dome-pendant-na-59.webp",
+    "w": 760,
+    "h": 881
+   },
+   {
+    "name": "Two-Tier Glass Block Ring",
+    "code": "Chandelier AL-27",
+    "text": "Gold, textured glass blocks. For living room, double height.",
+    "img": "two-tier-glass-block-ring-al-27.webp",
+    "w": 760,
+    "h": 458
+   },
+   {
+    "name": "Three-Ring Pendant, Key Pattern",
+    "code": "Chandelier AL-28",
+    "text": "Black, cut-out key pattern, LED. For lounge, staircase.",
+    "img": "three-ring-pendant-key-pattern-al-28.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Three-Tier Ring Pendant",
+    "code": "Chandelier AL-29",
+    "text": "Dark bronze tone, textured diffuser. For living room, staircase.",
+    "img": "three-tier-ring-pendant-al-29.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Glass Petal Ring Chandelier",
+    "code": "Chandelier AL-30",
+    "text": "Gold rings, textured glass petals. For living room, lounge.",
+    "img": "glass-petal-ring-chandelier-al-30.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Crystal Crown Ring Pendant",
+    "code": "Chandelier AL-31",
+    "text": "Two rings, faceted crystal edge, LED. For living room, dining room.",
+    "img": "crystal-crown-ring-pendant-al-31.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Glass Block Ring Chandelier",
+    "code": "Chandelier AL-32",
+    "text": "Gold, textured glass blocks. For living room, dining room.",
+    "img": "glass-block-ring-chandelier-al-32.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Orbit Ring Pendant",
+    "code": "Chandelier AL-34",
+    "text": "Black, crossing LED rings. For lounge, staircase.",
+    "img": "orbit-ring-pendant-al-34.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Twisted Ribbon Pendant",
+    "code": "Chandelier AL-35",
+    "text": "Gold, ribbon loop with lit edge. For dining room, lounge.",
+    "img": "twisted-ribbon-pendant-al-35.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Slim Ring Pendant",
+    "code": "Chandelier AL-36",
+    "text": "Gold ceiling plate, single or double ring. For bedroom, dining room.",
+    "img": "slim-ring-pendant-al-36.webp",
+    "w": 760,
+    "h": 949
+   },
+   {
+    "name": "Ring Pendant, Smoked Globes",
+    "code": "Chandelier AL-37",
+    "text": "Black ring, glowing tube, smoked glass. For living room, staircase.",
+    "img": "ring-pendant-smoked-globes-al-37.webp",
+    "w": 760,
+    "h": 950
+   }
+  ]
+ },
+ {
+  "id": "dining-table-lights",
+  "name": "Dining table chandeliers",
+  "cat": "pendant",
+  "title": "Dining table chandelier and hanging light price in Pakistan",
+  "desc": "9 long chandeliers and hanging lights for a dining table or kitchen counter, with pictures. Ask the price on WhatsApp.",
+  "intro": "A long table needs a long light. These designs spread light from one end of the table to the other.",
+  "body": [
+   [
+    "How long should the light be?",
+    "About half to two thirds of the table. For a table of 6 feet, look for a light of 3 to 4 feet."
+   ],
+   [
+    "How high to hang it",
+    "Keep the lowest point 30 to 36 inches above the table top, so people can see each other."
+   ],
+   [
+    "Fix the table first",
+    "Decide where the table will stand before the electrician marks the light point."
+   ]
+  ],
+  "lights": [
+   {
+    "name": "Bubble Bar Linear Chandelier",
+    "code": "Chandelier NA-13",
+    "text": "Black bar, textured globes, 24 lights",
+    "img": "bubble-bar-linear-chandelier-na-13.webp",
+    "w": 760,
+    "h": 357
+   },
+   {
+    "name": "Marble Panel Linear Chandelier",
+    "code": "Chandelier NA-14",
+    "text": "White marble-look panels, two rows",
+    "img": "marble-panel-linear-chandelier-na-14.webp",
+    "w": 760,
+    "h": 350
+   },
+   {
+    "name": "Molecule Linear Chandelier",
+    "code": "Chandelier NA-24",
+    "text": "Chrome arms, half-gold globes",
+    "img": "molecule-linear-chandelier-na-24.webp",
+    "w": 760,
+    "h": 373
+   },
+   {
+    "name": "Slim Linear Pendant",
+    "code": "Chandelier NA-64",
+    "text": "Slim bar for dining tables",
+    "img": "slim-linear-pendant-na-64.webp",
+    "w": 760,
+    "h": 375
+   },
+   {
+    "name": "Linear Stick Chandelier",
+    "code": "Chandelier AL-21",
+    "text": "Gold, crossed bars, integrated LED. For living room, dining room.",
+    "img": "linear-stick-chandelier-al-21.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Linear Frame Pendant",
+    "code": "Chandelier AL-38",
+    "text": "Black and gold, five amber glass shades. For dining table, kitchen island.",
+    "img": "linear-frame-pendant-al-38.webp",
+    "w": 760,
+    "h": 458
+   },
+   {
+    "name": "Curved Crystal Tube Pendant",
+    "code": "Chandelier AL-47",
+    "text": "Clear textured body, amber ends. For dining table.",
+    "img": "curved-crystal-tube-pendant-al-47.webp",
+    "w": 760,
+    "h": 458
+   },
+   {
+    "name": "Pleated Drum Pendant",
+    "code": "Chandelier AL-48",
+    "text": "Dark grey pleats, gold-tone inside. For dining table, living room.",
+    "img": "pleated-drum-pendant-al-48.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Copper Tone Dome Pendants",
+    "code": "Chandelier AL-44",
+    "text": "Copper / rose-gold tone, pair. For dining table.",
+    "img": "copper-tone-dome-pendants-al-44.webp",
+    "w": 760,
+    "h": 458
+   }
+  ]
+ },
+ {
+  "id": "staircase-chandeliers",
+  "name": "Staircase and double height lights",
+  "cat": "chandeliers",
+  "title": "Staircase chandelier and double height fanoos price in Pakistan",
+  "desc": "16 long chandeliers for stairs, double height halls and lobbies, with pictures. Send us your roof height and ask the price on WhatsApp.",
+  "intro": "An empty stairwell or a double height lounge needs length more than width. These lights drop down in glass, crystal, leaves and feathers.",
+  "body": [
+   [
+    "What to measure",
+    "Measure from the roof to the floor below, and the open width of the stairwell. Send us both numbers with a photo on WhatsApp."
+   ],
+   [
+    "Plan the fitting",
+    "Arrange the ladder or scaffold, and check that the roof hook can carry the weight, before the light arrives."
+   ]
+  ],
+  "lights": [
+   {
+    "name": "Golden Vine Staircase Light",
+    "code": "Chandelier NA-39",
+    "text": "Crystal rings above, golden vine below",
+    "img": "golden-vine-staircase-light-na-39.webp",
+    "w": 366,
+    "h": 950
+   },
+   {
+    "name": "Crystal Leaf Staircase Light",
+    "code": "Chandelier NA-41",
+    "text": "Glowing leaves on gold stems",
+    "img": "crystal-leaf-staircase-light-na-41.webp",
+    "w": 450,
+    "h": 950
+   },
+   {
+    "name": "Glass Candle Staircase Light",
+    "code": "Chandelier NA-40",
+    "text": "Clear glass arms, candle bulbs",
+    "img": "glass-candle-staircase-light-na-40.webp",
+    "w": 375,
+    "h": 950
+   },
+   {
+    "name": "Flower Drop Staircase Light",
+    "code": "Chandelier NA-45",
+    "text": "Many small crystal flowers, warm glow",
+    "img": "flower-drop-staircase-light-na-45.webp",
+    "w": 372,
+    "h": 950
+   },
+   {
+    "name": "Bubble Tube Spiral Light",
+    "code": "Chandelier NA-46",
+    "text": "Bubble crystal tubes, black caps",
+    "img": "bubble-tube-spiral-light-na-46.webp",
+    "w": 372,
+    "h": 950
+   },
+   {
+    "name": "Crystal Lotus Drop Light",
+    "code": "Chandelier NA-47",
+    "text": "Clear lotus crystals, long drop",
+    "img": "crystal-lotus-drop-light-na-47.webp",
+    "w": 372,
+    "h": 950
+   },
+   {
+    "name": "Feather Cluster Light",
+    "code": "Chandelier NA-42",
+    "text": "Glowing feathers, gold base",
+    "img": "feather-cluster-light-na-42.webp",
+    "w": 760,
+    "h": 643
+   },
+   {
+    "name": "Gold Ribbon Pendant",
+    "code": "Chandelier NA-43",
+    "text": "Curled ribbon, gold frame",
+    "img": "gold-ribbon-pendant-na-43.webp",
+    "w": 524,
+    "h": 932
+   },
+   {
+    "name": "Crystal Twist Pendant",
+    "code": "Chandelier NA-44",
+    "text": "Long glowing twist, gold base",
+    "img": "crystal-twist-pendant-na-44.webp",
+    "w": 612,
+    "h": 932
+   },
+   {
+    "name": "Bell Drop Cluster Light",
+    "code": "Chandelier NA-68",
+    "text": "Gold and smoke bells, long drop",
+    "img": "bell-drop-cluster-light-na-68.webp",
+    "w": 480,
+    "h": 950
+   },
+   {
+    "name": "Long Tiered Crystal Chandelier",
+    "code": "Chandelier AL-03",
+    "text": "Gold, stacked crystal-style tiers. For staircase, double height.",
+    "img": "long-tiered-crystal-chandelier-al-03.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Multi-Tier Glass Block Ring",
+    "code": "Chandelier AL-33",
+    "text": "Gold, stacked rings, glass blocks. For staircase, double height.",
+    "img": "multi-tier-glass-block-ring-al-33.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Glass Cluster Pendant",
+    "code": "Chandelier AL-39",
+    "text": "Gold, ribbed amber glass shades. For staircase, entrance.",
+    "img": "glass-cluster-pendant-al-39.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Glass Drop Cluster Pendant",
+    "code": "Chandelier AL-43",
+    "text": "Gold plate, amber and clear glass bells. For staircase, lobby.",
+    "img": "glass-drop-cluster-pendant-al-43.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Globe Cluster Pendant",
+    "code": "Chandelier AL-45",
+    "text": "Gold caps, white half-globes. For staircase, lounge.",
+    "img": "globe-cluster-pendant-al-45.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Wire Frame Chandelier",
+    "code": "Chandelier AL-12",
+    "text": "Fine wire frame, many small lamps. For dining room, double height.",
+    "img": "wire-frame-chandelier-al-12.webp",
+    "w": 760,
+    "h": 950
+   }
+  ]
+ },
+ {
+  "id": "hanging-lights",
+  "name": "Hanging and pendant lights",
+  "cat": "pendant",
+  "title": "Hanging lights and pendant light price in Pakistan: 27 designs",
+  "desc": "27 hanging and pendant light designs for the bedside, kitchen, corner and cafe, with pictures. Ask the price on WhatsApp.",
+  "intro": "A pendant is one small hanging light. It can replace a side lamp, brighten a corner or hang in a row over a counter.",
+  "body": [
+   [
+    "Beside the bed",
+    "Hang one on each side, with the lowest point about 20 to 24 inches above the side table. It keeps the table free."
+   ],
+   [
+    "Over a kitchen counter",
+    "Two or three in a row look better than one. Keep about 24 to 30 inches between them."
+   ]
+  ],
+  "lights": [
+   {
+    "name": "Firefly Globe Pendant, Smoke",
+    "code": "Chandelier NA-48",
+    "text": "Smoke glass, tiny warm lights",
+    "img": "firefly-globe-pendant-smoke-na-48.webp",
+    "w": 370,
+    "h": 950
+   },
+   {
+    "name": "Firefly Globe Pendant, Amber",
+    "code": "Chandelier NA-49",
+    "text": "Amber glass, tiny warm lights",
+    "img": "firefly-globe-pendant-amber-na-49.webp",
+    "w": 370,
+    "h": 950
+   },
+   {
+    "name": "Golden Sunray Pendant",
+    "code": "Chandelier NA-58",
+    "text": "Clear crystal rays, gold centre",
+    "img": "golden-sunray-pendant-na-58.webp",
+    "w": 760,
+    "h": 536
+   },
+   {
+    "name": "Alabaster Pebble Pendant",
+    "code": "Chandelier NA-50",
+    "text": "Marble-look shades, gold holders",
+    "img": "alabaster-pebble-pendant-na-50.webp",
+    "w": 374,
+    "h": 950
+   },
+   {
+    "name": "Opal Dome Pendant, 5 Lights",
+    "code": "Chandelier NA-61",
+    "text": "White glass domes, gold fittings",
+    "img": "opal-dome-pendant-5-lights-na-61.webp",
+    "w": 760,
+    "h": 894
+   },
+   {
+    "name": "Glass Ball Pendant",
+    "code": "Chandelier NA-51",
+    "text": "Gold body, clear ball",
+    "img": "glass-ball-pendant-na-51.webp",
+    "w": 760,
+    "h": 757
+   },
+   {
+    "name": "Champagne Barrel Pendant",
+    "code": "Chandelier NA-52",
+    "text": "Mirror glass, champagne tone",
+    "img": "champagne-barrel-pendant-na-52.webp",
+    "w": 524,
+    "h": 820
+   },
+   {
+    "name": "Champagne Egg Pendant",
+    "code": "Chandelier NA-53",
+    "text": "Mirror glass, champagne tone",
+    "img": "champagne-egg-pendant-na-53.webp",
+    "w": 524,
+    "h": 800
+   },
+   {
+    "name": "Smoke Ball Pendant, 3 Lights",
+    "code": "Chandelier NA-54",
+    "text": "Black holders, smoke glass",
+    "img": "smoke-ball-pendant-3-lights-na-54.webp",
+    "w": 712,
+    "h": 950
+   },
+   {
+    "name": "Golden Cage Pendant, 3 Lights",
+    "code": "Chandelier NA-55",
+    "text": "Gold wire shades, white glass",
+    "img": "golden-cage-pendant-3-lights-na-55.webp",
+    "w": 712,
+    "h": 950
+   },
+   {
+    "name": "Amber Glass Pendant, 3 Lights",
+    "code": "Chandelier NA-56",
+    "text": "Gold holders, amber glass",
+    "img": "amber-glass-pendant-3-lights-na-56.webp",
+    "w": 760,
+    "h": 831
+   },
+   {
+    "name": "Smoke Drop Pendant, 3 Lights",
+    "code": "Chandelier NA-57",
+    "text": "Gold holders, smoke glass",
+    "img": "smoke-drop-pendant-3-lights-na-57.webp",
+    "w": 712,
+    "h": 950
+   },
+   {
+    "name": "Leather Strap Pendant",
+    "code": "Chandelier NA-62",
+    "text": "Glass shade, brown straps",
+    "img": "leather-strap-pendant-na-62.webp",
+    "w": 524,
+    "h": 560
+   },
+   {
+    "name": "White Pebble Pendant",
+    "code": "Chandelier NA-63",
+    "text": "Smooth white shades. Three sizes",
+    "img": "white-pebble-pendant-na-63.webp",
+    "w": 760,
+    "h": 463
+   },
+   {
+    "name": "Smoke Lantern Pendant",
+    "code": "Chandelier NA-65",
+    "text": "Smoke mirror glass, two drops",
+    "img": "smoke-lantern-pendant-na-65.webp",
+    "w": 378,
+    "h": 950
+   },
+   {
+    "name": "Gold Tube Pendant",
+    "code": "Chandelier NA-66",
+    "text": "Gold tubes, smoke glass balls",
+    "img": "gold-tube-pendant-na-66.webp",
+    "w": 369,
+    "h": 950
+   },
+   {
+    "name": "Black Cone Pendant",
+    "code": "Chandelier NA-67",
+    "text": "Black cones on one line",
+    "img": "black-cone-pendant-na-67.webp",
+    "w": 326,
+    "h": 950
+   },
+   {
+    "name": "Golden Mesh Pendant",
+    "code": "Chandelier NA-69",
+    "text": "Gold wire mesh, gold base",
+    "img": "golden-mesh-pendant-na-69.webp",
+    "w": 760,
+    "h": 890
+   },
+   {
+    "name": "Black Mesh Pendant",
+    "code": "Chandelier NA-70",
+    "text": "Black wire mesh, gold base",
+    "img": "black-mesh-pendant-na-70.webp",
+    "w": 760,
+    "h": 881
+   },
+   {
+    "name": "Geometric Frame Pendant",
+    "code": "Chandelier AL-40",
+    "text": "Black and gold, crossed squares. For dining area, entrance.",
+    "img": "geometric-frame-pendant-al-40.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Textured Glass Bowl Pendant",
+    "code": "Chandelier AL-42",
+    "text": "Clear textured glass, wide bowl. For living room, lounge.",
+    "img": "textured-glass-bowl-pendant-al-42.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Vertical Tube Pendant",
+    "code": "Chandelier AL-46",
+    "text": "Gold, lit tube in a wire diamond. For bedside, staircase.",
+    "img": "vertical-tube-pendant-al-46.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Mosaic Cylinder Pendant",
+    "code": "Chandelier AL-49",
+    "text": "Multi-colour mosaic glass. For entrance, feature corner.",
+    "img": "mosaic-cylinder-pendant-al-49.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Pierced Metal Lantern",
+    "code": "Chandelier AL-50",
+    "text": "Antique silver tone, frosted panels. For entrance, corridor.",
+    "img": "pierced-metal-lantern-al-50.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Pierced Balloon Lantern",
+    "code": "Chandelier AL-51",
+    "text": "Antique bronze tone, frosted panels. For entrance, lounge.",
+    "img": "pierced-balloon-lantern-al-51.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Spiral Crystal Tube Pendant",
+    "code": "Chandelier AL-52",
+    "text": "Clear textured body, amber end. For bedroom, lounge.",
+    "img": "spiral-crystal-tube-pendant-al-52.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Loop Pendant",
+    "code": "Chandelier AL-53",
+    "text": "Slim lit loop, single hanging. For bedside, corner.",
+    "img": "loop-pendant-al-53.webp",
+    "w": 760,
+    "h": 949
+   }
+  ]
+ },
+ {
+  "id": "bedroom-wall-lights",
+  "name": "Bedroom wall lights",
+  "cat": "wall",
+  "title": "Wall lights for bedroom, price in Pakistan: 19 designs",
+  "desc": "19 wall light designs for the bedroom and bedside, in gold, black, crystal and glass, with pictures. Ask the price on WhatsApp.",
+  "intro": "A pair of wall lights beside the bed gives a calm light for reading and leaves the side tables free.",
+  "body": [
+   [
+    "How high to fix them",
+    "About 5 to 5.5 feet from the floor beside a door or sofa. Beside the bed a little lower is better, so you can reach the switch."
+   ],
+   [
+    "Buy a pair",
+    "Most bedrooms need two. Tell us the wall colour and we will suggest a finish."
+   ]
+  ],
+  "lights": [
+   {
+    "name": "Crystal Edge Wall Light",
+    "code": "Wall Light NA-01",
+    "text": "Slim black frame with a crystal glow.",
+    "img": "crystal-edge-wall-light-na-01w.webp",
+    "w": 760,
+    "h": 881
+   },
+   {
+    "name": "Ribbed Glass Wall Light",
+    "code": "Wall Light NA-04",
+    "text": "Clear glass rods, antique gold",
+    "img": "ribbed-glass-wall-light-na-04w.webp",
+    "w": 322,
+    "h": 950
+   },
+   {
+    "name": "Ring and Frame Wall Light",
+    "code": "Wall Light AL-01",
+    "text": "Gold, lit ring over a square frame, pair. For bedroom, bedside wall.",
+    "img": "ring-and-frame-wall-light-al-01w.webp",
+    "w": 760,
+    "h": 458
+   },
+   {
+    "name": "Glass Disc Wall Light",
+    "code": "Wall Light AL-03",
+    "text": "Gold, textured glass disc, tall rods. For bedroom, staircase.",
+    "img": "glass-disc-wall-light-al-03w.webp",
+    "w": 752,
+    "h": 940
+   },
+   {
+    "name": "Wave Wall Light",
+    "code": "Wall Light AL-05",
+    "text": "Gold, two wavy lit strips. For bedroom, corridor.",
+    "img": "wave-wall-light-al-05w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Twisted Bar Wall Light",
+    "code": "Wall Light AL-09",
+    "text": "Black, two twisted bars, back-lit. For living room, bedroom.",
+    "img": "twisted-bar-wall-light-al-09w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Shade Wall Lamp",
+    "code": "Wall Light AL-11",
+    "text": "Gold base, white shade, 40 x 18 cm. For living room, bedroom.",
+    "img": "shade-wall-lamp-al-11w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Linear Wall Light with Ring",
+    "code": "Wall Light AL-12",
+    "text": "Slim bar, crystal ring, 55 / 85 cm. For living room, bedroom.",
+    "img": "linear-wall-light-with-ring-al-12w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Arc Wall Light with Shelf",
+    "code": "Wall Light AL-13",
+    "text": "Gold, curved arc, globe, 55 / 85 cm. For bedside, hallway.",
+    "img": "arc-wall-light-with-shelf-al-13w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Ring and Disc Wall Light",
+    "code": "Wall Light AL-14",
+    "text": "Gold and black, crystal-style ring. For bedroom, corridor.",
+    "img": "ring-and-disc-wall-light-al-14w.webp",
+    "w": 760,
+    "h": 949
+   },
+   {
+    "name": "Teardrop Glass Wall Light",
+    "code": "Wall Light AL-17",
+    "text": "Black mount, amber glass teardrop. For bedside, cafe wall.",
+    "img": "teardrop-glass-wall-light-al-17w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Hand Globe Wall Light, Gold",
+    "code": "Wall Light AL-18",
+    "text": "Gold hand, white globe. For bedside, corridor.",
+    "img": "hand-globe-wall-light-gold-al-18w.webp",
+    "w": 760,
+    "h": 459
+   },
+   {
+    "name": "Hand Globe Wall Light, Black",
+    "code": "Wall Light AL-34",
+    "text": "Gloss black hand, white globe. For bedroom, corridor.",
+    "img": "hand-globe-wall-light-black-al-34w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Crystal Diamond Wall Sconce",
+    "code": "Wall Light AL-19",
+    "text": "Gold, diamond-cut crystal panel. For hallway, bedroom.",
+    "img": "crystal-diamond-wall-sconce-al-19w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Twin Tube Wall Light, Gold",
+    "code": "Wall Light AL-24",
+    "text": "Gold, two frosted tubes. For bedroom, corridor.",
+    "img": "twin-tube-wall-light-gold-al-24w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Cylinder Glass Wall Light",
+    "code": "Wall Light AL-27",
+    "text": "Black, ribbed smoked glass. For bedroom, corridor.",
+    "img": "cylinder-glass-wall-light-al-27w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Crystal Vase Wall Light",
+    "code": "Wall Light AL-30",
+    "text": "Gold, crystal arc, flower-edge glass. For hallway, bedroom.",
+    "img": "crystal-vase-wall-light-al-30w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Twin Arm Wall Light with Shade",
+    "code": "Wall Light AL-33",
+    "text": "Gold arms, black shade, gold lining. For bedroom, living room.",
+    "img": "twin-arm-wall-light-with-shade-al-33w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Hanging Drop Wall Light",
+    "code": "Wall Light AL-36",
+    "text": "Gold, cut-out shade, bubble rod. For bedside, mirror side.",
+    "img": "hanging-drop-wall-light-al-36w.webp",
+    "w": 760,
+    "h": 950
+   }
+  ]
+ },
+ {
+  "id": "decorative-wall-lights",
+  "name": "Living room wall lights",
+  "cat": "wall",
+  "title": "Decorative and modern wall lights price in Pakistan",
+  "desc": "22 decorative and modern wall lights for the living room, corridor and television wall, with pictures. Ask the price on WhatsApp.",
+  "intro": "A plain wall looks finished with the right light. These designs suit a lounge, a corridor, an entrance or the wall behind a television.",
+  "body": [
+   [
+    "For a television wall",
+    "Choose a light that shines on the wall, not at your eyes. One on each side of the screen works well."
+   ],
+   [
+    "For a corridor",
+    "Place one light every 6 to 8 feet, all at the same height."
+   ]
+  ],
+  "lights": [
+   {
+    "name": "Double Globe Wall Light",
+    "code": "Wall Light NA-02",
+    "text": "Smoke mirror plate, white globes",
+    "img": "double-globe-wall-light-na-02w.webp",
+    "w": 760,
+    "h": 882
+   },
+   {
+    "name": "Tall Opal Wall Light",
+    "code": "Wall Light NA-03",
+    "text": "Antique gold arm, frosted glass",
+    "img": "tall-opal-wall-light-na-03w.webp",
+    "w": 372,
+    "h": 950
+   },
+   {
+    "name": "Glass Tube Wall Light",
+    "code": "Wall Light NA-05",
+    "text": "Antique gold plate, clear tube",
+    "img": "glass-tube-wall-light-na-05w.webp",
+    "w": 332,
+    "h": 840
+   },
+   {
+    "name": "Mesh Tube Wall Light",
+    "code": "Wall Light AL-02",
+    "text": "Black, lit tube in fine mesh. For living room, corridor.",
+    "img": "mesh-tube-wall-light-al-02w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Constellation Wall Light",
+    "code": "Wall Light AL-04",
+    "text": "Black, points joined by thin rods. For living room, feature wall.",
+    "img": "constellation-wall-light-al-04w.webp",
+    "w": 760,
+    "h": 458
+   },
+   {
+    "name": "Linear Tube Wall Light",
+    "code": "Wall Light AL-06",
+    "text": "Black and gold centre, slim LED tube. For living room, corridor.",
+    "img": "linear-tube-wall-light-al-06w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Eclipse Disc Wall Light",
+    "code": "Wall Light AL-07",
+    "text": "Black and gold-leaf style discs. For living room, feature wall.",
+    "img": "eclipse-disc-wall-light-al-07w.webp",
+    "w": 760,
+    "h": 457
+   },
+   {
+    "name": "Six-Globe Wall Light",
+    "code": "Wall Light AL-08",
+    "text": "Gold, textured globes on a bar. For corridor, mirror side.",
+    "img": "six-globe-wall-light-al-08w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Round Fluted Wall Light",
+    "code": "Wall Light AL-10",
+    "text": "Gold, ribbed glass, ring detail. For living room, entrance.",
+    "img": "round-fluted-wall-light-al-10w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Rectangular Panel Wall Light",
+    "code": "Wall Light AL-15",
+    "text": "Black, clear lit border. For corridor, lounge.",
+    "img": "rectangular-panel-wall-light-al-15w.webp",
+    "w": 760,
+    "h": 949
+   },
+   {
+    "name": "Bent Bar Wall Light",
+    "code": "Wall Light AL-16",
+    "text": "Black, two bent bars, back light. For living room, corridor.",
+    "img": "bent-bar-wall-light-al-16w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Stacked Crystal Wall Light",
+    "code": "Wall Light AL-20",
+    "text": "Gold, three crystal blocks. For hallway, corridor.",
+    "img": "stacked-crystal-wall-light-al-20w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Globe Glass Wall Sconce",
+    "code": "Wall Light AL-21",
+    "text": "Gold, smoked glass globe. For corridor, entrance.",
+    "img": "globe-glass-wall-sconce-al-21w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Pleated Shade Wall Sconce",
+    "code": "Wall Light AL-22",
+    "text": "Gold, pleated fabric shade. For living room, dining room.",
+    "img": "pleated-shade-wall-sconce-al-22w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Twin Tube Wall Light, Black",
+    "code": "Wall Light AL-23",
+    "text": "Black, two frosted tubes. For corridor, lounge.",
+    "img": "twin-tube-wall-light-black-al-23w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Marble Bowl Wall Light",
+    "code": "Wall Light AL-25",
+    "text": "Black marble look, gold ring and disc. For feature wall, lounge.",
+    "img": "marble-bowl-wall-light-al-25w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Strap Glass Wall Light",
+    "code": "Wall Light AL-26",
+    "text": "Mirror glass, leather-look strap. For cafe wall, lounge.",
+    "img": "strap-glass-wall-light-al-26w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Crystal Floral Wall Sconce",
+    "code": "Wall Light AL-28",
+    "text": "Gold, crystal flower and shade. For drawing room, lounge.",
+    "img": "crystal-floral-wall-sconce-al-28w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Circular Crystal Wall Light",
+    "code": "Wall Light AL-29",
+    "text": "Gold, twin rings, crystal wheel. For living room, entrance.",
+    "img": "circular-crystal-wall-light-al-29w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Three-Shade Wall Light",
+    "code": "Wall Light AL-31",
+    "text": "Gold, three amber glass cylinders. For living room, staircase.",
+    "img": "three-shade-wall-light-al-31w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Feather Wall Light",
+    "code": "Wall Light AL-32",
+    "text": "Back-lit, champagne, dark or grey. For living room, feature wall.",
+    "img": "feather-wall-light-al-32w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Deer Head Wall Light",
+    "code": "Wall Light AL-35",
+    "text": "Antique gold tone, crackled globe. For lounge, entrance.",
+    "img": "deer-head-wall-light-al-35w.webp",
+    "w": 760,
+    "h": 950
+   }
+  ]
+ },
+ {
+  "id": "outdoor-wall-lights",
+  "name": "Outdoor and gate lights",
+  "cat": "outdoor",
+  "title": "Outdoor wall lights and gate light price in Pakistan",
+  "desc": "11 outdoor wall lights, up and down lights, gate pillar lights and porch lanterns, with pictures. Ask the price on WhatsApp.",
+  "intro": "The front of the house is what guests see first. Use up and down lights on the walls, lanterns at the porch and pillar lights at the gate.",
+  "body": [
+   [
+    "Will it get wet?",
+    "Tell us if the light will stand in open rain or under a roof, so we suggest the right one."
+   ],
+   [
+    "A simple plan",
+    "Two lights at the gate, one or two at the porch, and up and down lights on the front wall are enough for most houses."
+   ]
+  ],
+  "lights": [
+   {
+    "name": "Outdoor Bar Wall Light",
+    "code": "Wall Light NA-06",
+    "text": "Slim black bar. Sizes 60 and 80",
+    "img": "outdoor-bar-wall-light-na-06w.webp",
+    "w": 612,
+    "h": 404
+   },
+   {
+    "name": "Ball Up/Down Wall Light",
+    "code": "Wall Light AL-37",
+    "text": "Black, Ø110 x H110 mm, 12W. For corridor, exterior wall.",
+    "img": "ball-up-down-wall-light-al-37w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Cube Wall Light, Adjustable Beam",
+    "code": "Wall Light AL-38",
+    "text": "Black, beam angle you can adjust. For staircase, exterior wall.",
+    "img": "cube-wall-light-adjustable-beam-al-38w.webp",
+    "w": 760,
+    "h": 949
+   },
+   {
+    "name": "Rectangular Up/Down Wall Light",
+    "code": "Wall Light AL-39",
+    "text": "Black, light above and below. For corridor, exterior wall.",
+    "img": "rectangular-up-down-wall-light-al-39w.webp",
+    "w": 760,
+    "h": 949
+   },
+   {
+    "name": "Curved Up/Down Wall Light",
+    "code": "Wall Light AL-40",
+    "text": "Black, tall body, curved sides. For staircase, corridor.",
+    "img": "curved-up-down-wall-light-al-40w.webp",
+    "w": 760,
+    "h": 949
+   },
+   {
+    "name": "Pillar Lanterns",
+    "code": "Wall Light AL-41",
+    "text": "Dark frame, frosted panels, two designs. For gate pillar, garden, terrace.",
+    "img": "pillar-lanterns-al-41w.webp",
+    "w": 760,
+    "h": 458
+   },
+   {
+    "name": "Scroll Arm Wall Lantern",
+    "code": "Wall Light AL-42",
+    "text": "Dark bronze tone, textured glass. For gate, porch.",
+    "img": "scroll-arm-wall-lantern-al-42w.webp",
+    "w": 708,
+    "h": 886
+   },
+   {
+    "name": "Hanging Porch Lanterns",
+    "code": "Wall Light AL-43",
+    "text": "Black, framed glass panels, pair. For porch, patio.",
+    "img": "hanging-porch-lanterns-al-43w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Classic Wall Lantern",
+    "code": "Wall Light AL-44",
+    "text": "Black, patterned glass, scroll arm. For porch, exterior wall.",
+    "img": "classic-wall-lantern-al-44w.webp",
+    "w": 760,
+    "h": 457
+   },
+   {
+    "name": "Frame Lantern, Cylinder Shade",
+    "code": "Wall Light AL-45",
+    "text": "Black frame, white cylinder. For porch, veranda.",
+    "img": "frame-lantern-cylinder-shade-al-45w.webp",
+    "w": 760,
+    "h": 950
+   },
+   {
+    "name": "Box Lantern Pendant",
+    "code": "Wall Light AL-46",
+    "text": "Black frame, clear glass. For porch, entrance.",
+    "img": "box-lantern-pendant-al-46w.webp",
+    "w": 760,
+    "h": 950
+   }
+  ]
+ },
+ {
+  "id": "mirror-lights",
+  "name": "Vanity, mirror and picture lights",
+  "cat": "vanity",
+  "title": "Vanity light and mirror light price in Pakistan: 19 designs",
+  "desc": "19 vanity, bathroom mirror and picture lights in gold, black and crystal, with pictures. Ask the price on WhatsApp.",
+  "intro": "A good mirror light shines on your face evenly, without shadows. The same slim lights also suit a painting or a name plate.",
+  "body": [
+   [
+    "Bathroom or dressing mirror",
+    "Choose a light a little narrower than the mirror. Natural light, 4000K, shows skin and make-up colours best."
+   ],
+   [
+    "Picture lights",
+    "A slim light above a frame should be about half as wide as the picture."
+   ]
+  ],
+  "lights": [
+   {
+    "name": "Sunburst Vanity Light",
+    "code": "Vanity Light AL-01",
+    "text": "Black and gold, sunburst centre, three spots. For bathroom, dressing mirror.",
+    "img": "sunburst-vanity-light-al-01v.webp",
+    "w": 760,
+    "h": 458
+   },
+   {
+    "name": "Gold Halo Spot Vanity",
+    "code": "Vanity Light AL-02",
+    "text": "Gold, glowing oval base, frosted tips. For bathroom, dressing mirror.",
+    "img": "gold-halo-spot-vanity-al-02v.webp",
+    "w": 760,
+    "h": 459
+   },
+   {
+    "name": "Glow Base Crystal Vanity",
+    "code": "Vanity Light AL-03",
+    "text": "Gold, crystal cups, back-lit base. For bathroom, dressing mirror.",
+    "img": "glow-base-crystal-vanity-al-03v.webp",
+    "w": 760,
+    "h": 459
+   },
+   {
+    "name": "Crystal Fringe Vanity",
+    "code": "Vanity Light AL-04",
+    "text": "Gold rings, crystal fringe on each light. For bathroom, dressing mirror.",
+    "img": "crystal-fringe-vanity-al-04v.webp",
+    "w": 760,
+    "h": 459
+   },
+   {
+    "name": "Round Base Crystal Vanity",
+    "code": "Vanity Light AL-05",
+    "text": "Gold, three textured crystal cups. For bathroom, dressing mirror.",
+    "img": "round-base-crystal-vanity-al-05v.webp",
+    "w": 760,
+    "h": 459
+   },
+   {
+    "name": "Black Disc Trio Vanity",
+    "code": "Vanity Light AL-06",
+    "text": "Black disc, gold bar, frosted glass shades. For bathroom, dressing mirror.",
+    "img": "black-disc-trio-vanity-al-06v.webp",
+    "w": 760,
+    "h": 459
+   },
+   {
+    "name": "Black Cylinder Vanity",
+    "code": "Vanity Light AL-07",
+    "text": "Matte black, light band at top and middle. For bathroom, dressing mirror.",
+    "img": "black-cylinder-vanity-al-07v.webp",
+    "w": 760,
+    "h": 459
+   },
+   {
+    "name": "Crystal Ball Mirror Light",
+    "code": "Vanity Light AL-08",
+    "text": "Black oval base, sparkling round glass. For bathroom, dressing mirror.",
+    "img": "crystal-ball-mirror-light-al-08v.webp",
+    "w": 760,
+    "h": 459
+   },
+   {
+    "name": "Bubble Glass Vanity",
+    "code": "Vanity Light AL-09",
+    "text": "Wide gold base, bubble glass shades. For bathroom, dressing mirror.",
+    "img": "bubble-glass-vanity-al-09v.webp",
+    "w": 760,
+    "h": 459
+   },
+   {
+    "name": "Gold Cup Spot Vanity",
+    "code": "Vanity Light AL-10",
+    "text": "Brushed gold, three cups facing down. For bathroom, dressing mirror.",
+    "img": "gold-cup-spot-vanity-al-10v.webp",
+    "w": 760,
+    "h": 459
+   },
+   {
+    "name": "Rose Gold Tier Vanity",
+    "code": "Vanity Light AL-11",
+    "text": "Rose gold, layered light shades. For bathroom, dressing mirror.",
+    "img": "rose-gold-tier-vanity-al-11v.webp",
+    "w": 760,
+    "h": 459
+   },
+   {
+    "name": "Rose Gold Crystal Dome",
+    "code": "Vanity Light AL-12",
+    "text": "Rose gold, crystal domes, mirror base. For bathroom, dressing mirror.",
+    "img": "rose-gold-crystal-dome-al-12v.webp",
+    "w": 760,
+    "h": 459
+   },
+   {
+    "name": "Slim Mirror Bar Light",
+    "code": "Vanity Light AL-13",
+    "text": "Slim gold frame, one long, even light. For bathroom, makeup mirror.",
+    "img": "slim-mirror-bar-light-al-13v.webp",
+    "w": 760,
+    "h": 459
+   },
+   {
+    "name": "Four Globe Mirror Light",
+    "code": "Vanity Light AL-16",
+    "text": "Four soft globes, even light. For bathroom, makeup mirror.",
+    "img": "four-globe-mirror-light-al-16v.webp",
+    "w": 760,
+    "h": 459
+   },
+   {
+    "name": "Gold Block Picture Light",
+    "code": "Vanity Light AL-17",
+    "text": "Gold bar, solid block base. For mirror, painting, artwork.",
+    "img": "gold-block-picture-light-al-17v.webp",
+    "w": 760,
+    "h": 459
+   },
+   {
+    "name": "Gold Arch Picture Light",
+    "code": "Vanity Light AL-18",
+    "text": "Slim bar, gold arch arm. For mirror, painting, artwork.",
+    "img": "gold-arch-picture-light-al-18v.webp",
+    "w": 760,
+    "h": 459
+   },
+   {
+    "name": "Warm Gold Picture Light",
+    "code": "Vanity Light AL-19",
+    "text": "Gold bar, oval gold base. For mirror, painting, artwork.",
+    "img": "warm-gold-picture-light-al-19v.webp",
+    "w": 760,
+    "h": 459
+   },
+   {
+    "name": "Halo Base Picture Light",
+    "code": "Vanity Light AL-20",
+    "text": "Black bar, glowing halo base. For mirror, painting, artwork.",
+    "img": "halo-base-picture-light-al-20v.webp",
+    "w": 760,
+    "h": 459
+   },
+   {
+    "name": "Black Arm Picture Light",
+    "code": "Vanity Light AL-21",
+    "text": "All black, two support arms. For mirror, painting, artwork.",
+    "img": "black-arm-picture-light-al-21v.webp",
+    "w": 760,
+    "h": 459
+   }
+  ]
+ }
+]
