@@ -13,16 +13,14 @@ window.Admin = (() => {
   async function open() {
     document.body.className = 'adm'; shut(); document.title = 'Aylin Lights admin'; last = 'admin';
     const t = route().split('-')[1]; if (t === 'more' || T.some(x => x[0] === t)) tab = t; else tab = 'home';
-    st = ''; q = ''; if (D && route() !== 'bill') return draw();
-    if (route() === 'bill') { document.title = 'Aylin Lights bills'; return gate(); }
+    if (route() === 'bill') return location.replace('https://bill.aylinlights.pk/admin/'); // the bill app lives there and asks for its own username and password
+    st = ''; q = ''; if (D) return draw();
     $('#app').innerHTML = '<div class="gate"><img src="static/logo-192.png" width="96" height="96" alt=""><p>Opening admin</p></div>';
     try { const s = await api.state(); s.signedIn ? await load() : gate(s.setup); }
     catch (e) { $('#app').innerHTML = `<div class="gate"><p>${h(e.user ? e.message : 'Admin did not load.')}</p><button class="btn" data-a="a-open">Try again</button></div>`; if (!e.user) console.error(e); }
   }
-  // The address /bill has its own username and password and asks each time. The link of the bill app is kept in the Sheet, not in this code.
-  const toBill = async d => { const { url } = await api.billLogin(d); if (!/^https:\/\//.test(url)) throw Bad('The bill app is not linked yet.'); location.replace(url); };
   const load = async () => { D = await api.all(); sync(); draw(); };
-  const gate = setup => ($('#app').innerHTML = `<div class="gate"><img src="static/logo-192.png" width="130" height="130" alt="Aylin Lights"><h1>${setup ? 'Set up your shop' : route() === 'bill' ? 'Sign in to open bills' : 'Admin'}</h1><form novalidate data-f="${setup ? 'a-setup' : 'a-login'}">${setup ? `<label for="g-code">Setup code<small class="tip">${api.sheet ? 'It is in the Setup tab of your Google Sheet' : 'It is in the file data/setup-code.txt'}</small><input id="g-code" name="code" inputmode="numeric" required></label>` : ''}${setup ? '' : `<label for="g-user">Username<input id="g-user" name="user" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="60" required></label>`}<label for="g-pw">${setup ? 'Choose a password' : 'Password'}<input id="g-pw" name="password" type="password" autocomplete="${setup ? 'new' : 'current'}-password" required></label><button class="btn">${setup ? 'Create my admin' : route() === 'bill' ? 'Open bills' : 'Sign in'}</button></form><a class="lk" href="#home">Go to the shop</a></div>`, wire($('#app')));
+  const gate = setup => ($('#app').innerHTML = `<div class="gate"><img src="static/logo-192.png" width="130" height="130" alt="Aylin Lights"><h1>${setup ? 'Set up your shop' : 'Admin'}</h1><form novalidate data-f="${setup ? 'a-setup' : 'a-login'}">${setup ? `<label for="g-code">Setup code<small class="tip">${api.sheet ? 'It is in the Setup tab of your Google Sheet' : 'It is in the file data/setup-code.txt'}</small><input id="g-code" name="code" inputmode="numeric" required></label>` : ''}${setup ? '' : `<label for="g-user">Username<input id="g-user" name="user" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="60" required></label>`}<label for="g-pw">${setup ? 'Choose a password' : 'Password'}<input id="g-pw" name="password" type="password" autocomplete="${setup ? 'new' : 'current'}-password" required></label><button class="btn">${setup ? 'Create my admin' : 'Sign in'}</button></form><a class="lk" href="#home">Go to the shop</a></div>`, wire($('#app')));
 
   function draw() {
     const n = D.orders.filter(o => o.status === 'new').length, rn = D.reviews.filter(r => r.status === 'new').length + D.suggestions.filter(r => r.status === 'new').length, main = ['home', 'orders', 'products', 'categories'];
@@ -231,7 +229,7 @@ window.Admin = (() => {
       if (go.length === 1) $('[data-sent]').click();
     }),
     'a-ssave': cardSave, 'a-rsave': cardSave,
-    'a-setup': (d, fm) => lock(fm, async () => { await api.setup(d); await load(); }), 'a-login': (d, fm) => lock(fm, async () => { if (route() === 'bill') return toBill(d); await api.login(d); await load(); }),
+    'a-setup': (d, fm) => lock(fm, async () => { await api.setup(d); await load(); }), 'a-login': (d, fm) => lock(fm, async () => { await api.login(d); await load(); }),
     'a-pw': (d, fm) => lock(fm, async () => {
       const k = fm.dataset.door;
       if (!d.password && d.user.trim().toLowerCase() === D.access?.[k]) throw Bad('Please write a new username or a new password.', 'password');

@@ -509,3 +509,10 @@ async function boot() {
   catch (e) { $('#app').innerHTML = `<div class="boot"><img src="static/logo-192.png" width="96" height="96" alt="Aylin Lights"><p>${h(e.user ? e.message : 'We could not load the shop. Please check your internet and try again.')}</p><button class="btn" data-a="again">Try again</button></div>`; }
 }
 A.again = boot; boot();
+// A soft light follows the mouse. It rests when the mouse does, and stays off for people who asked for less motion.
+if (!calm && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+  const l = document.createElement('div'); l.id = 'lamp'; l.setAttribute('aria-hidden', 'true'); document.body.append(l); let x = 0, y = 0, a = null, b = 0, on = 0;
+  const step = () => { a += (x - a) * .18; b += (y - b) * .18; l.style.transform = `translate3d(${a}px,${b}px,0)`; on = Math.abs(x - a) + Math.abs(y - b) > .3 ? requestAnimationFrame(step) : 0; };
+  document.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; x = e.clientX; y = e.clientY; if (a === null) { a = x; b = y; } l.className = 'on'; on ||= requestAnimationFrame(step); }, { passive: true });
+  document.documentElement.addEventListener('mouseleave', () => { l.className = ''; });
+}
