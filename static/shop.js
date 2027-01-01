@@ -184,7 +184,7 @@ const V = {
     return `<section class="show" aria-roledescription="carousel" aria-label="Featured"><div class="track" id="track" tabindex="0">
     <div class="hero${lit ? '' : ' off'}" data-tone="${tone}" role="group" aria-label="1 of ${sl.length + 1}">${room()}<div class="say"><h1>${h(s.heroTitle)}</h1><p>${h(s.heroText)}</p><a class="btn" href="#shop">Shop all lights</a></div>
     <div class="plate" role="group" aria-label="Room lights"><button class="sw" data-a="sw" aria-pressed="${lit}">${ic('power')}<span>${lit ? 'Switch off' : 'Switch on'}</span></button>${toneBtns()}</div></div>
-    ${sl.map((x, i) => `<div class="hero slide" role="group" aria-label="${i + 2} of ${sl.length + 1}"><div class="say"><h2>${h(x.title)}</h2>${x.text ? `<p>${h(x.text)}</p>` : ''}${x.link ? `<a class="btn" href="#${h(x.link)}">${h(x.label || 'See more')}</a>` : ''}</div><img src="${src(x.img)}" alt="" loading="lazy" decoding="async"></div>`).join('')}</div>
+    ${sl.map((x, i) => `<div class="hero slide" role="group" aria-label="${i + 2} of ${sl.length + 1}"><div class="say"><h2>${h(x.title)}</h2>${x.text ? `<p>${h(x.text)}</p>` : ''}${x.link ? `<a class="btn" href="#${h(x.link)}">${h(x.label || 'See more')}</a>` : ''}</div>${x.video ? `<video class="sv" src="${src(x.video)}" poster="${src(x.img)}" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>` : `<img src="${src(x.img)}" alt="" loading="lazy" decoding="async">`}<button class="lamp2" data-a="ssw" aria-pressed="true">${ic('power')}<span>Lights off</span></button></div>`).join('')}</div>
     ${many ? `<div class="dots${auto ? ' run' : ''}"><button class="ib" data-a="turn" data-by="-1" aria-label="Previous slide">${ic('left')}</button>${[0, ...sl].map((_, i) => `<button class="dot" data-a="slideto" data-i="${i}" aria-label="Slide ${i + 1}"${i ? '' : ' aria-current="true"'}></button>`).join('')}<button class="ib" data-a="turn" data-by="1" aria-label="Next slide">${ic('right')}</button><button class="ib" data-a="auto" aria-label="${auto ? 'Pause' : 'Play'} slides">${ic(auto ? 'pause' : 'play')}</button></div>` : ''}</section>
     ${rail('Shop by category', cats().map(c => `<a class="cat" href="#c-${h(c.id)}"><div class="pic">${cpic(c) ? `<img src="${src(small(cpic(c)))}" alt="" width="180" height="180" loading="lazy" decoding="async">` : ic('photo')}</div><span>${h(c.name)}</span></a>`).join(''), '', 'catrail')}
     ${flow((pick.length > 4 ? pick : rest).slice(0, 9))}
@@ -330,11 +330,17 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let flowAuto = !calm, flowTimer, auto = !calm, ticking = !calm, timer;
 const slideNow = t => Math.round(t.scrollLeft / t.clientWidth);
 function turn(i) { const t = $('#track'); if (!t) return; const n = t.children.length; t.scrollTo({ left: ((i + n) % n) * t.clientWidth, behavior: calm ? 'auto' : 'smooth' }); }
+let since = Date.now();
+// Only the slide in view plays its video, without sound, and only while the top of the page is on screen.
+function slideVideo() {
+  const on = !calm && !document.hidden && scrollY < innerHeight * .7 && !$('.sheet') && !$$('video:not(.sv)').some(v => !v.paused);
+  $$('.sv').forEach(v => { const c = v.parentNode; if (on && c.classList.contains('live') && !c.classList.contains('dark')) { if (v.paused) { v.muted = true; v.play().catch(() => {}); } } else { if (!v.paused) v.pause(); if (!c.classList.contains('live') && v.currentTime) v.currentTime = 0; } });
+}
 function show() {
-  clearInterval(timer); const t = $('#track'); if (!t || t.children.length < 2) return;
-  let w; t.addEventListener('scroll', () => { clearTimeout(w); w = setTimeout(() => { $$('.dot').forEach((d, i) => i === slideNow(t) ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')); [...t.children].forEach((c, i) => c.classList.toggle('live', i === slideNow(t))); }, 80); }, { passive: true });
+  since = Date.now(); clearInterval(timer); const t = $('#track'); if (!t || t.children.length < 2) return;
+  let w; t.addEventListener('scroll', () => { clearTimeout(w); w = setTimeout(() => { $$('.dot').forEach((d, i) => i === slideNow(t) ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')); [...t.children].forEach((c, i) => c.classList.toggle('live', i === slideNow(t))); since = Date.now(); slideVideo(); }, 80); }, { passive: true });
   // never move a slide away from someone who is reading or using it
-  timer = setInterval(() => { if (auto && !document.hidden && !$('.sheet') && scrollY < innerHeight * .6 && !t.closest('.show').matches(':hover,:focus-within')) turn(slideNow(t) + 1); }, 6500);
+  timer = setInterval(() => { slideVideo(); const v = $('.slide.live video', t); if (Date.now() - since < (v && v.duration && !v.paused ? v.duration * 1000 : 6500)) return; since = Date.now(); if (auto && !document.hidden && !$('.sheet') && scrollY < innerHeight * .6 && !t.closest('.show').matches(':hover,:focus-within')) turn(slideNow(t) + 1); }, 500);
   for (const ev of ['touchstart', 'pointerdown']) t.addEventListener(ev, () => { if (auto) A.auto(); }, { passive: true, once: true });
 }
 
@@ -393,6 +399,7 @@ const A = {
   tone(e) { tone = e.dataset.t; $('.hero').dataset.tone = tone; if (!lit) A.sw(); $$('.plate [data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === tone)); },
   bytone(e) { go('shop'); f = { q: '', tone: e.dataset.t, sort: 'new' }; if (SRV) draw(); },
   skip() { $('#main').focus(); }, slide(b) { const r = $('.rail', b.closest('.railbox')); r.scrollBy({ left: b.dataset.by * (r.closest('.three') ? r.clientWidth - 24 : r.clientWidth * .8), behavior: calm ? 'auto' : 'smooth' }); },
+  ssw(b) { const c = b.closest('.slide'), off = c.classList.toggle('dark'); b.setAttribute('aria-pressed', !off); $('span', b).textContent = off ? 'Lights on' : 'Lights off'; if (auto) A.auto(); slideVideo(); },
   turn(b) { if (auto) A.auto(); turn(slideNow($('#track')) + +b.dataset.by); }, slideto(b) { if (auto) A.auto(); turn(+b.dataset.i); },
   auto() { auto = !auto; $('.dots')?.classList.toggle('run', auto); const b = $('[data-a=auto]'); if (b) { b.innerHTML = ic(auto ? 'pause' : 'play'); b.setAttribute('aria-label', `${auto ? 'Pause' : 'Play'} slides`); } },
   tick(b) { ticking = !ticking; $('.tick').classList.toggle('stop', !ticking); b.innerHTML = ic(ticking ? 'pause' : 'play'); b.setAttribute('aria-label', `${ticking ? 'Pause' : 'Play'} messages`); },
@@ -443,7 +450,7 @@ function player(l, i, stay) {
   if (stay && $('.player')) { const by = document.activeElement?.dataset?.by; $('.player').innerHTML = body; (by && $(`.player [data-by="${by}"]`) || $('.player')).focus(); } else openLayer(body, 'player');
   startVideo($('.player video'));
 }
-document.addEventListener('play', e => { delete e.target.dataset.idle; $$('video').forEach(v => v !== e.target && v.pause()); }, true);
+document.addEventListener('play', e => { if (e.target.classList.contains('sv')) return; delete e.target.dataset.idle; $$('video').forEach(v => v !== e.target && v.pause()); }, true);
 document.addEventListener('error', e => { const v = e.target; if (v.tagName !== 'VIDEO' || !v.closest('.player,#reel')) return; const p = v.parentNode; v.remove(); $('.playb', p)?.remove(); p.insertAdjacentHTML('afterbegin', `<p class="novid">${/media\/[\w-]{20,60}\.mp4/.test(v.getAttribute('src')) ? 'This video is new and is still getting ready. Please come back in a few minutes.' : 'This video could not be played on your device.' + (player.l?.[player.i]?.ig && p.closest('.player') ? ' You can watch it on Instagram instead.' : ' Please message us and we will send it to you.')}</p>`); }, true);
 document.addEventListener('visibilitychange', () => { if (document.hidden) $$('video').forEach(v => v.pause()); });
 document.addEventListener('scroll', e => { if (e.target.id === 'reel') { const r = e.target; $$('video', r).forEach(v => { if (!v.paused && Math.abs(v.parentNode.offsetLeft - r.children[0].offsetLeft - r.scrollLeft) > r.clientWidth * .6 && !(v.hold > Date.now())) v.pause(); }); } }, true);
@@ -507,7 +514,7 @@ async function latest() {
   try {
     const n = await api.shop(); if (/^(admin|bill)/.test(route()) || (!had && JSON.stringify(n) === JSON.stringify(S))) return;
     const put = () => { S = n; cart = cart.filter(i => P(i.id)); if (!/^(admin|bill)/.test(route())) keep(draw); };
-    if ($('.sheet') || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || $$('video').some(v => !v.paused)) { const t = setInterval(() => { if ($('.sheet') || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || $$('video').some(v => !v.paused)) return; clearInterval(t); put(); }, 1500); } else put();
+    if ($('.sheet') || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || $$('video:not(.sv)').some(v => !v.paused)) { const t = setInterval(() => { if ($('.sheet') || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || $$('video:not(.sv)').some(v => !v.paused)) return; clearInterval(t); put(); }, 1500); } else put();
   } catch (e) { if (!e.user) console.error(e); if (had && !/^(admin|bill)/.test(route())) keep(draw); }
 }
 async function boot() {
