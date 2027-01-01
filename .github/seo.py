@@ -35,6 +35,17 @@ def pic(p):
     return next((m["url"] for m in p["media"] if m["type"] == "image"), None) or next((m["img"] for m in p["media"] if m.get("img")), None)
 
 
+# The privacy page. The same words are in static/shop.js (PRIVACY), for people who open it inside the shop.
+PRIVACY = [
+    ("What we keep", "When you order: your name, mobile number, email if you give it, city, address and what you ordered. When you sign in: your name and your mobile number or email. When you write a review or a suggestion: your name, mobile number and your words."),
+    ("Continue with Google", "If you sign in with Google, we receive only your name and email address. We never see your Google password, your mails, your contacts or anything else in your account."),
+    ("What we use it for", "To confirm and deliver your order, to answer you, and to show your review with your first name only. We send offers only if you said yes to them. To stop them, reply STOP."),
+    ("Who can see it", "Only the shop. We keep it in the shop's own private Google Sheet. We do not sell it or give it to anyone, except your name, number and address to the courier who brings your order."),
+    ("On your device", "Your cart, your saved lights and your sign in stay in your own browser. Clearing your browser removes them. Our home page shows our Instagram posts, and Instagram may use its own cookies there."),
+    ("See or delete your details", "Message us on WhatsApp or write to our email, and we will show you what we have or delete it."),
+]
+
+
 class Site:
     """slash: static hosts serve folders, so there every address ends in a slash."""
 
@@ -116,6 +127,11 @@ class Site:
         return dict(path="help", title="Help, delivery and contact | Aylin Lights", desc="How to order lights from Aylin Lights, Lahore: payment, delivery all over Pakistan, phone, WhatsApp and email.",
                     body=f"<h1>Help and contact</h1><p>{escape(s['about'])}</p><p>{escape(s['policy'])}</p><p>{escape(s['phone'])} {escape(s['email'])} {escape(s['address'])}</p>" + self.guide_links())
 
+    def privacy(self):
+        s = self.d["settings"]
+        return dict(path="privacy", title="Privacy policy | Aylin Lights", desc="What Aylin Lights keeps about you when you order or sign in, why, and how to have it deleted.",
+                    body="<h1>Privacy policy</h1>" + "".join(f"<h2>{escape(a)}</h2><p>{escape(b)}</p>" for a, b in PRIVACY) + f"<p>{escape(s['phone'])} {escape(s['email'])}</p>")
+
     def guide_list(self):
         return dict(path="guide", title="Lighting guides for your home | Aylin Lights", desc="Easy guides for choosing lights: chandelier size, light colour and a room by room plan for a new house.", body="<h1>Lighting guides</h1>" + self.guide_links())
 
@@ -164,7 +180,7 @@ class Site:
     def pages(self):
         """Every page that search engines should know. A category without lights is left out until it has some."""
         used = {p["cat"] for p in self.d["products"]}
-        return [self.home(), self.shop(), self.help(), self.catalog_list(), self.guide_list()] + [self.guide(g) for g in self.guides] \
+        return [self.home(), self.shop(), self.help(), self.privacy(), self.catalog_list(), self.guide_list()] + [self.guide(g) for g in self.guides] \
             + [self.category(c) for c in self.d["categories"] if c["id"] in used] + [self.product(p) for p in self.d["products"]]
 
     def sitemap(self):
