@@ -16,7 +16,7 @@ HOSTS = ("ig", "fb", "tt", "yt", "wa")
 
 def load(static):
     t = (Path(static) / "guides.js").read_text(encoding="utf-8")
-    return tuple(json.loads(re.search(rf"^const {n} = (.*?);$", t, re.S | re.M)[1]) for n in ("CAT_TEXT", "GUIDES"))
+    return tuple(json.loads(re.search(rf"^const {n} = (.*?);$", t, re.S | re.M)[1]) for n in ("CAT_TEXT", "GUIDES", "CATALOGS"))
 
 
 def js(v):
@@ -38,7 +38,7 @@ class Site:
 
     def __init__(self, d, base, texts, slash=False):
         self.d, self.base, self.slash = d, base, slash
-        self.cats, self.guides = texts
+        self.cats, self.guides, self.books = texts
 
     def at(self, path):
         return path + ("/" if self.slash and path else "")
@@ -121,15 +121,24 @@ class Site:
             {"@context": "https://schema.org", "@type": "Article", "headline": g["name"], "description": g["desc"], "image": self.base + "static/logo-512.png", "author": who, "publisher": who, "mainEntityOfPage": self.base + self.at(path)},
             self.crumbs(("Guides", "guide"), (g["name"], path))])
 
+    def catalog_list(self):
+        rows = "".join(f'<li><a href="/{self.at("catalog/" + b["id"])}"><img src="/static/catalog/{b["id"]}/cover.webp" alt="{escape(b["name"])} catalog" width="480" height="679" loading="lazy">{escape(b["name"])}, {b["lights"]} designs</a></li>' for b in self.books)
+        return dict(path="catalog", title="Light catalogs 2027: chandeliers, wall and vanity lights | Aylin Lights", desc="Open the three Aylin Lights catalogs like a notebook: 123 chandeliers, 52 wall lights and 21 vanity lights. Turn the pages or download the PDF.",
+                    img="static/catalog/chandeliers/cover.jpg", body=f"<h1>Catalogs</h1><ul>{rows}</ul>", ld=[self.crumbs(("Home", ""), ("Catalogs", "catalog"))])
+
+    def book(self, b):
+        """One catalog that opens like a notebook: a page of its own (catalog.html), without the shop around it."""
+        return dict(path="catalog/" + b["id"], title=b["title"] + " | Aylin Lights", desc=b["desc"], img=f"static/catalog/{b['id']}/cover.jpg", ld=[self.crumbs(("Catalogs", "catalog"), (b["name"], "catalog/" + b["id"]))])
+
     def pages(self):
         """Every page that search engines should know. A category without lights is left out until it has some."""
         used = {p["cat"] for p in self.d["products"]}
-        return [self.home(), self.shop(), self.help(), self.guide_list()] + [self.guide(g) for g in self.guides] \
+        return [self.home(), self.shop(), self.help(), self.catalog_list(), self.guide_list()] + [self.guide(g) for g in self.guides] \
             + [self.category(c) for c in self.d["categories"] if c["id"] in used] + [self.product(p) for p in self.d["products"]]
 
     def sitemap(self):
         return ('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-                + "".join(f"<url><loc>{escape(self.base + self.at(x['path']))}</loc></url>" for x in self.pages()) + "</urlset>")
+                + "".join(f"<url><loc>{escape(self.base + self.at(x['path']))}</loc></url>" for x in self.pages() + [self.book(b) for b in self.books]) + "</urlset>")
 
     def head(self, x, index=True, nonce=""):
         s, e, base = self.d["settings"], escape, self.base

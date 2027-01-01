@@ -5,7 +5,7 @@ const small = u => String(u || '').replace(/^(media\/[a-f0-9]+)\.webp$/, '$1-600
 const DRIVE = /^https:\/\/drive\.google\.com\/file\/d\/([\w-]{20,60})\/view$/; // added in admin: a job copies it to media/ (see site/live_repo)
 const src = u => DRIVE.test(u || '') ? `media/${u.match(DRIVE)[1]}.mp4` : /^(media\/|static\/|\/_blob\/|blob:|https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+(=w\d+)?$)/.test(u || '') ? h(u) : '';
 const link = u => /^https:\/\//.test(u || '') ? h(u) : '#';
-const ICON = {
+const ICON = { insta: '<rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/>', cart: '<path d="M6 8h12l1 13H5zM9 8V6a3 3 0 0 1 6 0v2"/>', x: '<path d="M5 5l14 14M19 5 5 19"/>',
   menu: '<path d="M3 7h18M3 12h18M3 17h18"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', left: '<path d="m15 5-7 7 7 7"/>', right: '<path d="m9 5 7 7-7 7"/>',
   chat: '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.800z"/><path d="M9 9.500c0 3 2.500 5.500 5.500 5.500"/>', share: '<path d="M12 15V4M8 7l4-4 4 4M5 12v8h14v-8"/>', power: '<path d="M12 3v9M6.500 7a8 8 0 1 0 11 0"/>',
@@ -119,10 +119,13 @@ const cats = () => [...S.categories].sort((a, b) => a.sort - b.sort);
 
 function header() {
   const n = cart.reduce((a, i) => a + i.qty, 0), a = (S.settings.announce || '').split('\n').map(x => x.trim()).filter(Boolean), run = k => `<ul${k ? ' aria-hidden="true"' : ''}>${a.map(x => `<li>${h(x)}</li>`).join('')}</ul>`;
-  return `${api.preview ? '<div class="note" role="region" aria-label="Preview">Private preview. Sample lights, pictures and prices. <a href="#admin">Open admin</a></div>' : ''}${a.length > 1 ? `<div class="announce" role="region" aria-label="Shop news"><div class="tick${ticking ? '' : ' stop'}">${run(0) + run(1) + run(2) + run(3)}</div><button data-a="tick" aria-label="${ticking ? 'Pause' : 'Play'} messages">${ic(ticking ? 'pause' : 'play')}</button></div>` : a.length ? `<div class="announce one" role="region" aria-label="Shop news">${h(a[0])}</div>` : ''}
+  // While the owner keeps it on (admin, Settings), this runs along the top in place of the usual messages.
+  const s = S.settings, off = k => k ? ' tabindex="-1"' : '', site = k => `<ul${k ? ' aria-hidden="true"' : ''}><li>Our website is under construction</li><li>For more information, message us on ${s.ig ? `<a target="_blank" rel="noopener" href="${link(s.ig)}"${off(k)}>${ic('insta')}Instagram</a> or ` : ''}<a target="_blank" rel="noopener" href="${h(wa('Hello Aylin Lights, I am on your website and need some information.'))}"${off(k)}>${ic('chat')}WhatsApp</a></li></ul>`;
+  const build = `<div class="announce build" role="region" aria-label="Notice"><div class="tick${ticking ? '' : ' stop'}">${site(0) + site(1) + site(2) + site(3)}</div><button data-a="tick" aria-label="${ticking ? 'Pause' : 'Play'} messages">${ic(ticking ? 'pause' : 'play')}</button></div>`;
+  return `${api.preview ? '<div class="note" role="region" aria-label="Preview">Private preview. Sample lights, pictures and prices. <a href="#admin">Open admin</a></div>' : ''}${s.building !== false ? build : a.length > 1 ? `<div class="announce" role="region" aria-label="Shop news"><div class="tick${ticking ? '' : ' stop'}">${run(0) + run(1) + run(2) + run(3)}</div><button data-a="tick" aria-label="${ticking ? 'Pause' : 'Play'} messages">${ic(ticking ? 'pause' : 'play')}</button></div>` : a.length ? `<div class="announce one" role="region" aria-label="Shop news">${h(a[0])}</div>` : ''}
   <a class="skip" href="#main" data-a="skip">Skip to the lights</a><header class="top"><button class="ib only-s" data-a="menu" aria-label="Menu">${ic('menu')}</button>
   <a class="brand" href="#home"><img src="static/logo-192.webp" width="56" height="56" alt=""><span>Aylin Lights<small>and Power Supply</small></span></a>
-  <nav class="only-l" aria-label="Main"><a href="#shop">All lights</a>${cats().slice(0, 4).map(c => `<a href="#c-${h(c.id)}">${h(c.name)}</a>`).join('')}<a href="#help">Help</a></nav>
+  <nav class="only-l" aria-label="Main"><a href="#shop">All lights</a>${cats().slice(0, 4).map(c => `<a href="#c-${h(c.id)}">${h(c.name)}</a>`).join('')}<a href="#catalog">Catalogs</a><a href="#help">Help</a></nav>
   <form class="find" data-f="find" role="search">${ic('search')}<input id="q" type="search" placeholder="Search lights" aria-label="Search lights" value="${h(f.q)}"></form>
   <a class="ib hh" href="#saved" aria-label="Saved lights">${ic('heart')}</a><button class="ib${me ? ' in' : ''}" data-a="account" aria-label="${me ? `Your account, ${h(first())}` : 'Sign in'}">${ic('person')}</button><button class="ib" data-a="cart" aria-label="Cart, ${n} items">${ic('cart')}<b id="cn"${n ? '' : ' hidden'}>${n}</b></button></header>`;
 }
@@ -141,7 +144,7 @@ function footer() {
   const s = S.settings;
   return `<section class="ask" aria-label="Get advice"><div><h2>Not sure which light fits your room?</h2><p>Send us a photo of the room on WhatsApp. We will tell you which lights suit it and what they cost.</p></div><a class="btn" target="_blank" rel="noopener" href="${h(wa('Hello Aylin Lights, I need help choosing a light. I am sending a photo of my room.'))}">${ic('chat')}Send a photo</a></section>
   <footer><div class="fb"><img src="static/logo-512.webp" width="150" height="150" alt="Aylin Lights and Power Supply" loading="lazy"><p>Lighting your home, charging your life</p></div>
-  <div><h3>Shop</h3><a href="#shop">All lights</a>${cats().slice(0, 6).map(c => `<a href="#c-${h(c.id)}">${h(c.name)}</a>`).join('')}</div>
+  <div><h3>Shop</h3><a href="#shop">All lights</a><a href="#catalog">Catalogs</a>${cats().slice(0, 6).map(c => `<a href="#c-${h(c.id)}">${h(c.name)}</a>`).join('')}</div>
   <div><h3>Help</h3>${api.still ? '' : '<a href="#track">Track your order</a>'}<a href="#help">Delivery and contact</a><a href="#guide">Lighting guides</a><a href="#tones">Choose a light colour</a><a href="#saved">Saved lights</a></div>
   <div><h3>Contact</h3><a href="tel:${h((s.phone || '').replace(/\s/g, ''))}">${h(s.phone)}</a><a href="mailto:${h(s.email)}">${h(s.email)}</a><span>${h(s.address)}</span>
   <p class="soc">${nets().map(([k, n]) => `<a target="_blank" rel="noopener" href="${link(s[k])}">${n}</a>`).join('')}</p></div></footer>
@@ -190,6 +193,7 @@ const V = {
     ${tones()}
     ${pick.length && rest.length > 4 ? rail('New lights', rest.slice(0, 12).map(p => card(p)).join(''), '<a href="#shop">See all</a>') : ''}
     ${compare()}
+    <section class="wrap home3"><div class="hd"><h2>Our 2027 catalogs</h2><a href="#catalog">See all three</a></div>${books()}</section>
     ${S.reviews.length ? rail('What customers say', [...S.reviews].sort((a, b) => b.at - a.at).slice(0, 12).map(rev(true)).join('')) : ''}
     ${voice()}
     ${insta()}`;
@@ -204,6 +208,7 @@ const V = {
     <div class="bar"><span>${l.length} ${l.length === 1 ? 'light' : 'lights'}${f.q ? ` <button class="lk" data-a="clearq">Clear search</button>` : ''}</span><label>Light colour <select id="ftone"><option value="">Any</option>${Object.entries(TONES).map(([k, [n]]) => `<option value="${k}"${f.tone === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label><label>Sort <select id="fsort">${[['new', 'Newest'], ['low', 'Price, low to high'], ['high', 'Price, high to low']].map(([k, n]) => `<option value="${k}"${f.sort === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
     ${l.length ? `<div class="grid">${l.map(card).join('')}</div>` : c && !f.q && !f.tone ? `<div class="empty"><h2>Ask us for ${h(c.name.toLowerCase())}</h2><p>We are still adding these to the website. Message us and we will send you pictures and prices.</p><a class="btn" target="_blank" rel="noopener" href="${h(wa(`Hello Aylin Lights, please send me pictures and prices of ${c.name.toLowerCase()}.`))}">${ic('chat')}Ask on WhatsApp</a></div>` : `<div class="empty"><h2>No lights match</h2><p>Try another category or light colour, or ask us on WhatsApp. We may have it in the shop.</p><button class="btn" data-a="reset">Show all lights</button></div>`}${c && CAT_TEXT[cat] && !f.q ? `<div class="cattext"><h2>Choosing ${h(c.name.toLowerCase().replace(/^(cob|led)/, x => x.toUpperCase()).replace('smd', 'SMD'))}</h2><p>${h(CAT_TEXT[cat].text)}</p><p><a href="#guide">Read our lighting guides</a></p></div>` : ''}</section>`;
   },
+  catalog: () => `<section class="wrap books"><h1>Catalogs</h1><p class="mut">Open one like a notebook and turn the pages. Every light has a number: send it to us on WhatsApp and we tell you the price.</p>${books(true)}</section>`,
   guide(id) {
     const g = GUIDES.find(g => g.id === id), rest = GUIDES.filter(x => x !== g), list = l => `<ul class="gds">${l.map(x => `<li><a href="#guide-${x.id}"><b>${h(x.name)}</b><span>${h(x.desc)}</span></a></li>`).join('')}</ul>`;
     if (!g) return id ? V.lost() : `<section class="wrap guide"><h1>Lighting guides</h1>${list(GUIDES)}</section>`;
@@ -277,6 +282,7 @@ const V = {
   lost: () => `<section class="wrap empty"><h1>We could not find that page</h1><p>The link may be old. The lights are all still here.</p><a class="btn" href="#shop">Shop all lights</a></section>`,
   track: () => api.still ? V.help() : `<section class="wrap co"><h1>Track your order</h1><form data-f="track" class="form slim" novalidate><label for="t-no">Order number<input id="t-no" name="no" placeholder="AL-1001" required></label><label for="t-phone">Mobile number used for the order<input id="t-phone" name="phone" type="tel" placeholder="0300 1234567" required></label><button class="btn">Find my order</button></form><div id="found"></div></section>`
 };
+const books = full => `<div class="shelf">${CATALOGS.map(b => { const to = `${BASE}catalog/${b.id}/`; return `<article class="book"><a href="${to}" aria-label="Open the ${h(b.name)} catalog"><img src="static/catalog/${b.id}/cover.webp" width="480" height="679" alt="Cover of the ${h(b.name)} catalog" loading="lazy"></a><h${full ? 2 : 3}>${h(b.name)}</h${full ? 2 : 3}><p>${b.lights} designs, ${b.pages} pages</p><a class="btn${full ? '' : ' line'}" href="${to}">Open the catalog</a>${full ? `<a class="lk" download href="static/catalog/${b.id}/Aylin-Lights-${b.id.replace(/\b\w/g, x => x.toUpperCase())}-2027.pdf">Download the PDF</a>` : ''}${full ? `<ul>${b.parts.slice(2, -1).map(([i, n]) => `<li><a href="${to}#${i + 1}">${h(n)}<span>${i + 1}</span></a></li>`).join('')}</ul>` : ''}</article>`; }).join('')}</div>`;
 const rev = (withLight) => r => `<article class="rev">${stars(r.stars)}<p>${h(r.text)}</p><small>${h(r.name)}, ${new Date(r.at).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}${withLight && P(r.product) ? `<br><a href="#p-${h(r.product)}">${h(P(r.product).name)}</a>` : ''}</small></article>`;
 const payBox = (o, ph) => { const p = o.payInfo; return !p || o.pay === 'cod' ? '' : `<div class="bank"><div><h2>Pay ${rs(o.due ?? o.total)} by ${h(p.name)}</h2>${o.fee == null ? '<p>Wait for our call first: we add the delivery charge and tell you the final amount.</p>' : ''}<dl>${p.title ? `<div><dt>Account name</dt><dd>${h(p.title)}</dd></div>` : ''}${p.no ? `<div><dt>Account number</dt><dd>${h(p.no)} <button class="lk" data-a="copy" data-t="${h(p.no)}">Copy</button></dd></div>` : ''}</dl>${p.note ? `<p>${h(p.note)}</p>` : ''}<p>Write ${h(o.id)} in the payment note.</p>
   ${api.sheet ? '' : `<label class="btn up">Send payment screenshot<input type="file" id="rc-file" accept="image/*" data-no="${h(o.id)}" data-ph="${h(ph)}"></label>`}</div>${p.qr ? `<img class="payqr" src="${src(p.qr)}" alt="QR code to pay by ${h(p.name)}">` : ''}</div>`; };
@@ -365,12 +371,12 @@ function draw() {
   const r = route();
   if (r === 'admin' || r.startsWith('admin-') || (r === 'bill' && api.billLogin)) return openAdmin();
   document.body.className = '';
-  const view = r.startsWith('p-') ? V.product(r.slice(2)) : r.startsWith('c-') ? V.shop(r.slice(2)) : r === 'shop' ? V.shop() : r === 'sale' ? V.shop(null, true) : r.startsWith('guide') ? V.guide(r.slice(6)) : r === 'tones' ? V.home() : (['checkout', 'done', 'track', 'saved', 'account', 'help', 'lost'].includes(r) ? V[r]() : V.home());
+  const view = r.startsWith('p-') ? V.product(r.slice(2)) : r.startsWith('c-') ? V.shop(r.slice(2)) : r === 'shop' ? V.shop() : r === 'sale' ? V.shop(null, true) : r === 'catalog' ? V.catalog() : r.startsWith('guide') ? V.guide(r.slice(6)) : r === 'tones' ? V.home() : (['checkout', 'done', 'track', 'saved', 'account', 'help', 'lost'].includes(r) ? V[r]() : V.home());
   $('#app').innerHTML = `${header()}<main id="main" tabindex="-1">${view}</main>${footer()}`;
   wire($('#app')); frame(); show(); spotlight(); codes(); if (cur.open && r === 'p-' + cur.open) fullDetails();
   if (last !== r) { shut(); if (r === 'tones') $('#tones').scrollIntoView(); else if (last !== undefined) { scrollTo(0, stepped ? 0 : spots[r] || 0); if (stepped) $('#main').focus({ preventScroll: true }); } stepped = false; }
   const p = r.startsWith('p-') && P(r.slice(2)), c = r.startsWith('c-') && S.categories.find(c => c.id === r.slice(2)), gd = r.startsWith('guide') && (GUIDES.find(g => g.id === r.slice(6)) || { title: 'Lighting guides' });
-  document.title = p ? `${p.name} price in Pakistan | Aylin Lights` : c ? `${CAT_TEXT[c.id]?.title || c.name + ' price in Pakistan'} | Aylin Lights` : r === 'shop' ? 'All lights with prices in Pakistan | Aylin Lights' : r === 'sale' ? 'Lights on sale in Pakistan | Aylin Lights' : r === 'help' ? 'Help, delivery and contact | Aylin Lights' : gd ? `${gd.title} | Aylin Lights` : S.settings.seoTitle || 'Aylin Lights & Power Supply';
+  document.title = p ? `${p.name} price in Pakistan | Aylin Lights` : c ? `${CAT_TEXT[c.id]?.title || c.name + ' price in Pakistan'} | Aylin Lights` : r === 'shop' ? 'All lights with prices in Pakistan | Aylin Lights' : r === 'sale' ? 'Lights on sale in Pakistan | Aylin Lights' : r === 'help' ? 'Help, delivery and contact | Aylin Lights' : r === 'catalog' ? 'Light catalogs 2027: chandeliers, wall and vanity lights | Aylin Lights' : gd ? `${gd.title} | Aylin Lights` : S.settings.seoTitle || 'Aylin Lights & Power Supply';
   last = r;
 }
 const frame = () => { for (const s of $$('.room')) s.setAttribute('viewBox', innerWidth < 760 ? '690 0 720 900' : '0 0 1600 900'); };
@@ -381,7 +387,7 @@ const keep = fn => { const v = $$('#reel video').find(x => !x.paused), y = scrol
   const n = v && $$('#reel video').find(e => e.getAttribute('src') === v.getAttribute('src')); if (n) { n.replaceWith(v); v.play().catch(() => {}); } };
 
 const A = {
-  menu: () => openLayer(`<div class="sh"><h2>Menu</h2><button class="ib" data-a="shut" aria-label="Close menu">${ic('x')}</button></div><nav class="mn"><a href="#shop">All lights</a>${cats().map(c => `<a href="#c-${h(c.id)}">${h(c.name)}</a>`).join('')}<a href="#saved">Saved lights</a>${api.still ? '' : '<a href="#track">Track order</a>'}<a href="#help">Help</a></nav>`, 'left'),
+  menu: () => openLayer(`<div class="sh"><h2>Menu</h2><button class="ib" data-a="shut" aria-label="Close menu">${ic('x')}</button></div><nav class="mn"><a href="#shop">All lights</a>${cats().map(c => `<a href="#c-${h(c.id)}">${h(c.name)}</a>`).join('')}<a href="#catalog">Catalogs</a><a href="#saved">Saved lights</a>${api.still ? '' : '<a href="#track">Track order</a>'}<a href="#help">Help</a></nav>`, 'left'),
   cart: drawCart, shut,
   sw() { lit = !lit; $('.hero').classList.toggle('off', !lit); $('.sw').setAttribute('aria-pressed', lit); $('.sw span').textContent = lit ? 'Switch off' : 'Switch on'; },
   tone(e) { tone = e.dataset.t; $('.hero').dataset.tone = tone; if (!lit) A.sw(); $$('.plate [data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === tone)); },
