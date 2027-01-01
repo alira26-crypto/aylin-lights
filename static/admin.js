@@ -134,13 +134,13 @@ window.Admin = (() => {
   // iPhones can save in a format (HEVC) that many Android phones and computers cannot play.
   const heavy = async f => { const n = 2097152, t = async b => new TextDecoder('latin1').decode(await b.arrayBuffer()); return /hvc1|hev1/.test(await t(f.slice(0, n)) + await t(f.slice(Math.max(0, f.size - n)))); };
   async function files(list) {
-    const own = ed, max = api.preview ? 32 : 80;
+    const own = ed, max = api.sheet ? 30 : api.preview ? 32 : 80;
     for (const f of [...list]) {
       if (!/^(image|video)\//.test(f.type)) { toast(`${f.name} is not a photo or video. Please choose another file.`, true); continue; }
       if (f.size > max * 1048576) { toast(`${f.name} is too large. Please choose a file smaller than ${max} MB.`, true); continue; }
       const m = { p: 0 }; own.dirty = true; own.kind === 'products' ? own.d.media.push(m) : (own.d.up = m); busy++; const show = () => own === ed && $('#ms') && (own.kind === 'products' ? media() : cimg()); show();
       const film = f.type.startsWith('video/'); if (film && own.kind !== 'products' && own.kind !== 'reels') { delete own.d.up; busy--; show(); toast('Please choose a photo here.', true); continue; }
-      try { const r = await api.upload(await shrink(f), p => { m.p = p; const b = $$('#ms progress')[own.kind === 'products' ? own.d.media.filter(x => x.p != null).indexOf(m) : 0]; if (own === ed && b) b.value = p; }); if (film) { const c = await cover(f).catch(() => null); if (c) r.img = (await api.upload(c)).url; if (!c || await heavy(f)) toast('Your video is saved, but some phones may not be able to play it. For the best result, please save it as MP4 (H.264) and add it again.', true); }
+      try { const r = await api.upload(await shrink(f), p => { m.p = p; const b = $$('#ms progress')[own.kind === 'products' ? own.d.media.filter(x => x.p != null).indexOf(m) : 0]; if (own === ed && b) b.value = p; }); if (film) { const c = await cover(f).catch(() => null); if (c) r.img = (await api.upload(c)).url; if (api.sheet) { r.img ||= src(r.url).replace('.mp4', '.webp'); toast('Your video is saved. Please press Save. It will play on the website in about 30 minutes.'); } else if (!c || await heavy(f)) toast('Your video is saved, but some phones may not be able to play it. For the best result, please save it as MP4 (H.264) and add it again.', true); }
         delete m.p; own.kind === 'products' ? Object.assign(m, r) : film ? (own.d.video = r.url, own.d.img = r.img || own.d.img) : (own.d.img = r.url); }
       catch (e) { if (own.kind === 'products') own.d.media.splice(own.d.media.indexOf(m), 1); oops(e); }
       delete own.d.up; busy--; show();

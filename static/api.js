@@ -214,9 +214,8 @@ const sheetApi = (() => {
     async logout() { await call('logout').catch(() => {}); key.set(''); },
     receiptUrl: u => u,
     async upload(file, p) {
-      if (file.type.startsWith('video')) throw Bad('Videos cannot be added from here yet. Please ask your developer to add this one.');
       p?.(.3);
-      const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = () => no(Bad('This photo could not be read. Please choose it again.')); r.readAsDataURL(file); });
+      const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = () => no(Bad('This file could not be read. Please choose it again.')); r.readAsDataURL(file); });
       p?.(.6); const r = await call('upload', { type: file.type, data }); p?.(1); return r;
     }
   };

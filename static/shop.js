@@ -2,7 +2,8 @@ const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [..
 const h = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('aylin.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('aylin.' + k, JSON.stringify(v)); } catch {} } };
 const small = u => String(u || '').replace(/^(media\/[a-f0-9]+)\.webp$/, '$1-600.webp').replace(/^(https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+)=w1200$/, '$1=w600'); // cards use the 600 px copy the server keeps
-const src = u => /^(media\/|static\/|\/_blob\/|blob:|https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+(=w\d+)?$)/.test(u || '') ? h(u) : '';
+const DRIVE = /^https:\/\/drive\.google\.com\/file\/d\/([\w-]{20,60})\/view$/; // added in admin: a job copies it to media/ (see site/live_repo)
+const src = u => DRIVE.test(u || '') ? `media/${u.match(DRIVE)[1]}.mp4` : /^(media\/|static\/|\/_blob\/|blob:|https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+(=w\d+)?$)/.test(u || '') ? h(u) : '';
 const link = u => /^https:\/\//.test(u || '') ? h(u) : '#';
 const ICON = {
   search: '<circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/>', cart: '<path d="M6 8h12l1 13H5zM9 8V6a3 3 0 0 1 6 0v2"/>', x: '<path d="M5 5l14 14M19 5 5 19"/>',
@@ -419,7 +420,7 @@ function player(l, i, stay) {
   startVideo($('.player video'));
 }
 document.addEventListener('play', e => { delete e.target.dataset.idle; $$('video').forEach(v => v !== e.target && v.pause()); }, true);
-document.addEventListener('error', e => { const v = e.target; if (v.tagName !== 'VIDEO' || !v.closest('.player,#reel')) return; const p = v.parentNode; v.remove(); $('.playb', p)?.remove(); p.insertAdjacentHTML('afterbegin', `<p class="novid">This video could not be played on your device.${player.l?.[player.i]?.ig && p.closest('.player') ? ' You can watch it on Instagram instead.' : ' Please message us and we will send it to you.'}</p>`); }, true);
+document.addEventListener('error', e => { const v = e.target; if (v.tagName !== 'VIDEO' || !v.closest('.player,#reel')) return; const p = v.parentNode; v.remove(); $('.playb', p)?.remove(); p.insertAdjacentHTML('afterbegin', `<p class="novid">${/media\/[\w-]{20,60}\.mp4/.test(v.getAttribute('src')) ? 'This video is new and is still getting ready. Please come back in a few minutes.' : 'This video could not be played on your device.' + (player.l?.[player.i]?.ig && p.closest('.player') ? ' You can watch it on Instagram instead.' : ' Please message us and we will send it to you.')}</p>`); }, true);
 document.addEventListener('visibilitychange', () => { if (document.hidden) $$('video').forEach(v => v.pause()); });
 document.addEventListener('scroll', e => { if (e.target.id === 'reel') { const r = e.target; $$('video', r).forEach(v => { if (!v.paused && Math.abs(v.parentNode.offsetLeft - r.children[0].offsetLeft - r.scrollLeft) > r.clientWidth * .6 && !(v.hold > Date.now())) v.pause(); }); } }, true);
 async function fullDetails() {
