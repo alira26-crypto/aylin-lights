@@ -1,12 +1,13 @@
-# Videos the owner adds in /admin are kept in his Google Drive, which other sites cannot play.
-# This job copies each new one here as a small MP4 that every phone can play.
-name: Videos
+# 1. Puts the newest lights, prices and texts of the Sheet into the pages, so Google finds every light.
+# 2. Videos the owner adds in /admin are kept in his Google Drive, which other sites cannot play.
+#    This job copies each new one here as a small MP4 that every phone can play.
+name: Lights and videos
 on:
   schedule:
     - cron: "*/10 * * * *"
   workflow_dispatch:
   push:
-    paths: [".github/workflows/videos.yml", ".github/videos.py"]
+    branches: [main]
 permissions:
   contents: write
   pages: write
@@ -20,15 +21,16 @@ jobs:
       - id: find
         run: python3 .github/videos.py find
       - if: steps.find.outputs.new == '1'
+        continue-on-error: true
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && python3 .github/videos.py copy
-      - if: steps.find.outputs.new == '1'
-        env:
+      - run: python3 -B .github/pages.py
+      - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git config user.name "Aylin Lights videos"
+          git config user.name "Aylin Lights website"
           git config user.email "actions@users.noreply.github.com"
-          git add media
+          git add -A
           git diff --cached --quiet && exit 0
-          git commit -qm "Videos added in admin"
+          git commit -qm "Newest lights from admin"
           git pull -q --rebase && git push -q
           gh api -X POST "repos/${{ github.repository }}/pages/builds"

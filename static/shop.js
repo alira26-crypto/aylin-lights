@@ -91,8 +91,8 @@ async function loadMe() { if (!store.get('in') && !api.device) return; try { me 
 /* Addresses: real paths on the server so every page can be found on Google, #names in the preview. */
 const SRV = !!window.SERVER;
 const BASE = window.BASE || '/';
-const path = r => !SRV ? '#' + r : BASE + (r === 'home' || !r ? '' : /^[cp]-/.test(r) ? `${r[0]}/${r.slice(2)}` : r.startsWith('admin-') ? 'admin/' + r.slice(6) : r) + (window.STATIC && r !== 'home' && r ? '/' : '');
-const route = () => { if (!SRV) return location.hash.slice(1) || 'home'; if (window.START) return START; const [a, b] = decodeURIComponent(location.pathname).slice(BASE.length - 1).split('/').filter(Boolean); return !a ? 'home' : b ? (a.length === 1 ? `${a}-${b}` : `${a}-${b}`) : a; };
+const path = r => !SRV ? '#' + r : BASE + (r === 'home' || !r ? '' : /^(c|p|guide)-/.test(r) ? r.replace('-', '/') : r.startsWith('admin-') ? 'admin/' + r.slice(6) : r) + (window.STATIC && r !== 'home' && r ? '/' : '');
+const route = () => { if (!SRV) return location.hash.slice(1) || 'home'; if (window.START) return START; const [a, b] = decodeURIComponent(location.pathname).slice(BASE.length - 1).split('/').filter(Boolean); return !a ? 'home' : b ? `${a}-${b}` : a; };
 const spots = {}; let stepped = false;
 function go(r) { if (route() === r && !window.START) { last = null; return draw(); } spots[route()] = scrollY; stepped = true; if (SRV) { window.START = null; history.pushState(null, '', path(r)); draw(); } else location.hash = r; }
 const wire = el => $$('a[href^="#"]:not(.skip)', el).forEach(a => { a.dataset.r = a.getAttribute('href').slice(1); a.setAttribute('href', path(a.dataset.r)); });
@@ -142,7 +142,7 @@ function footer() {
   return `<section class="ask" aria-label="Get advice"><div><h2>Not sure which light fits your room?</h2><p>Send us a photo of the room on WhatsApp. We will tell you which lights suit it and what they cost.</p></div><a class="btn" target="_blank" rel="noopener" href="${h(wa('Hello Aylin Lights, I need help choosing a light. I am sending a photo of my room.'))}">${ic('chat')}Send a photo</a></section>
   <footer><div class="fb"><img src="static/logo-512.webp" width="150" height="150" alt="Aylin Lights and Power Supply" loading="lazy"><p>Lighting your home, charging your life</p></div>
   <div><h3>Shop</h3><a href="#shop">All lights</a>${cats().slice(0, 6).map(c => `<a href="#c-${h(c.id)}">${h(c.name)}</a>`).join('')}</div>
-  <div><h3>Help</h3>${api.still ? '' : '<a href="#track">Track your order</a>'}<a href="#help">Delivery and contact</a><a href="#tones">Choose a light colour</a><a href="#saved">Saved lights</a></div>
+  <div><h3>Help</h3>${api.still ? '' : '<a href="#track">Track your order</a>'}<a href="#help">Delivery and contact</a><a href="#guide">Lighting guides</a><a href="#tones">Choose a light colour</a><a href="#saved">Saved lights</a></div>
   <div><h3>Contact</h3><a href="tel:${h((s.phone || '').replace(/\s/g, ''))}">${h(s.phone)}</a><a href="mailto:${h(s.email)}">${h(s.email)}</a><span>${h(s.address)}</span>
   <p class="soc">${nets().map(([k, n]) => `<a target="_blank" rel="noopener" href="${link(s[k])}">${n}</a>`).join('')}</p></div></footer>
   <aside aria-label="Chat"><a class="float" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" href="${h(wa('Hello Aylin Lights'))}">${ic('chat')}<span>WhatsApp</span></a></aside>`;
@@ -202,7 +202,13 @@ const V = {
     return `<section class="wrap list"><h1>${h(c?.name || (sale ? 'On sale' : '') || (f.q ? `Results for ${f.q}` : 'All lights'))}</h1>
     <div class="chips"><a href="#shop"${c || sale ? '' : ' aria-current="page"'}>All</a><a href="#sale"${sale ? ' aria-current="page"' : ''}>On sale</a>${cats().map(x => `<a href="#c-${h(x.id)}"${x.id === cat ? ' aria-current="page"' : ''}>${h(x.name)}</a>`).join('')}</div>
     <div class="bar"><span>${l.length} ${l.length === 1 ? 'light' : 'lights'}${f.q ? ` <button class="lk" data-a="clearq">Clear search</button>` : ''}</span><label>Light colour <select id="ftone"><option value="">Any</option>${Object.entries(TONES).map(([k, [n]]) => `<option value="${k}"${f.tone === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label><label>Sort <select id="fsort">${[['new', 'Newest'], ['low', 'Price, low to high'], ['high', 'Price, high to low']].map(([k, n]) => `<option value="${k}"${f.sort === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
-    ${l.length ? `<div class="grid">${l.map(card).join('')}</div>` : c && !f.q && !f.tone ? `<div class="empty"><h2>Ask us for ${h(c.name.toLowerCase())}</h2><p>We are still adding these to the website. Message us and we will send you pictures and prices.</p><a class="btn" target="_blank" rel="noopener" href="${h(wa(`Hello Aylin Lights, please send me pictures and prices of ${c.name.toLowerCase()}.`))}">${ic('chat')}Ask on WhatsApp</a></div>` : `<div class="empty"><h2>No lights match</h2><p>Try another category or light colour, or ask us on WhatsApp. We may have it in the shop.</p><button class="btn" data-a="reset">Show all lights</button></div>`}</section>`;
+    ${l.length ? `<div class="grid">${l.map(card).join('')}</div>` : c && !f.q && !f.tone ? `<div class="empty"><h2>Ask us for ${h(c.name.toLowerCase())}</h2><p>We are still adding these to the website. Message us and we will send you pictures and prices.</p><a class="btn" target="_blank" rel="noopener" href="${h(wa(`Hello Aylin Lights, please send me pictures and prices of ${c.name.toLowerCase()}.`))}">${ic('chat')}Ask on WhatsApp</a></div>` : `<div class="empty"><h2>No lights match</h2><p>Try another category or light colour, or ask us on WhatsApp. We may have it in the shop.</p><button class="btn" data-a="reset">Show all lights</button></div>`}${c && CAT_TEXT[cat] && !f.q ? `<div class="cattext"><h2>Choosing ${h(c.name.toLowerCase().replace(/^(cob|led)/, x => x.toUpperCase()).replace('smd', 'SMD'))}</h2><p>${h(CAT_TEXT[cat].text)}</p><p><a href="#guide">Read our lighting guides</a></p></div>` : ''}</section>`;
+  },
+  guide(id) {
+    const g = GUIDES.find(g => g.id === id), rest = GUIDES.filter(x => x !== g), list = l => `<ul class="gds">${l.map(x => `<li><a href="#guide-${x.id}"><b>${h(x.name)}</b><span>${h(x.desc)}</span></a></li>`).join('')}</ul>`;
+    if (!g) return id ? V.lost() : `<section class="wrap guide"><h1>Lighting guides</h1>${list(GUIDES)}</section>`;
+    const l = S.products.filter(p => !g.cat || p.cat === g.cat).slice(0, 4);
+    return `<section class="wrap guide"><nav class="crumb" aria-label="Where you are"><a href="#guide">Lighting guides</a></nav><article><h1>${h(g.name)}</h1>${g.body.map(([a, b]) => `<h2>${h(a)}</h2><p>${h(b)}</p>`).join('')}<a class="btn" target="_blank" rel="noopener" href="${h(wa(`Hello Aylin Lights, I read your guide "${g.name}" and need help choosing.`))}">${ic('chat')}Ask us on WhatsApp</a></article>${l.length ? `<h2>Lights to look at</h2><div class="grid">${l.map(p => card(p)).join('')}</div>` : ''}<h2>More guides</h2>${list(rest)}</section>`;
   },
   product(id) {
     const p = P(id);
@@ -359,12 +365,12 @@ function draw() {
   const r = route();
   if (r === 'admin' || r.startsWith('admin-') || (r === 'bill' && api.billLogin)) return openAdmin();
   document.body.className = '';
-  const view = r.startsWith('p-') ? V.product(r.slice(2)) : r.startsWith('c-') ? V.shop(r.slice(2)) : r === 'shop' ? V.shop() : r === 'sale' ? V.shop(null, true) : r === 'tones' ? V.home() : (['checkout', 'done', 'track', 'saved', 'account', 'help', 'lost'].includes(r) ? V[r]() : V.home());
+  const view = r.startsWith('p-') ? V.product(r.slice(2)) : r.startsWith('c-') ? V.shop(r.slice(2)) : r === 'shop' ? V.shop() : r === 'sale' ? V.shop(null, true) : r.startsWith('guide') ? V.guide(r.slice(6)) : r === 'tones' ? V.home() : (['checkout', 'done', 'track', 'saved', 'account', 'help', 'lost'].includes(r) ? V[r]() : V.home());
   $('#app').innerHTML = `${header()}<main id="main" tabindex="-1">${view}</main>${footer()}`;
   wire($('#app')); frame(); show(); spotlight(); codes(); if (cur.open && r === 'p-' + cur.open) fullDetails();
   if (last !== r) { shut(); if (r === 'tones') $('#tones').scrollIntoView(); else if (last !== undefined) { scrollTo(0, stepped ? 0 : spots[r] || 0); if (stepped) $('#main').focus({ preventScroll: true }); } stepped = false; }
-  const p = r.startsWith('p-') && P(r.slice(2)), c = r.startsWith('c-') && S.categories.find(c => c.id === r.slice(2));
-  document.title = p ? `${p.name} | Aylin Lights` : c ? `${c.name} | Aylin Lights` : S.settings.seoTitle || 'Aylin Lights & Power Supply';
+  const p = r.startsWith('p-') && P(r.slice(2)), c = r.startsWith('c-') && S.categories.find(c => c.id === r.slice(2)), gd = r.startsWith('guide') && (GUIDES.find(g => g.id === r.slice(6)) || { title: 'Lighting guides' });
+  document.title = p ? `${p.name} price in Pakistan | Aylin Lights` : c ? `${CAT_TEXT[c.id]?.title || c.name + ' price in Pakistan'} | Aylin Lights` : r === 'shop' ? 'All lights with prices in Pakistan | Aylin Lights' : r === 'sale' ? 'Lights on sale in Pakistan | Aylin Lights' : r === 'help' ? 'Help, delivery and contact | Aylin Lights' : gd ? `${gd.title} | Aylin Lights` : S.settings.seoTitle || 'Aylin Lights & Power Supply';
   last = r;
 }
 const frame = () => { for (const s of $$('.room')) s.setAttribute('viewBox', innerWidth < 760 ? '690 0 720 900' : '0 0 1600 900'); };
