@@ -1,8 +1,8 @@
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
 const h = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('aylin.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('aylin.' + k, JSON.stringify(v)); } catch {} } };
-const small = u => String(u || '').replace(/^(media\/[a-f0-9]+)\.webp$/, '$1-600.webp'); // cards use the 600 px copy the server keeps
-const src = u => /^(media\/|static\/|\/_blob\/|blob:)/.test(u || '') ? h(u) : '';
+const small = u => String(u || '').replace(/^(media\/[a-f0-9]+)\.webp$/, '$1-600.webp').replace(/^(https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+)=w1200$/, '$1=w600'); // cards use the 600 px copy the server keeps
+const src = u => /^(media\/|static\/|\/_blob\/|blob:|https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+(=w\d+)?$)/.test(u || '') ? h(u) : '';
 const link = u => /^https:\/\//.test(u || '') ? h(u) : '#';
 const ICON = {
   search: '<circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/>', cart: '<path d="M6 8h12l1 13H5zM9 8V6a3 3 0 0 1 6 0v2"/>', x: '<path d="M5 5l14 14M19 5 5 19"/>',
@@ -263,7 +263,7 @@ const V = {
 };
 const rev = (withLight) => r => `<article class="rev">${stars(r.stars)}<p>${h(r.text)}</p><small>${h(r.name)}, ${new Date(r.at).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}${withLight && P(r.product) ? `<br><a href="#p-${h(r.product)}">${h(P(r.product).name)}</a>` : ''}</small></article>`;
 const payBox = (o, ph) => { const p = o.payInfo; return !p || o.pay === 'cod' ? '' : `<div class="bank"><div><h2>Pay ${rs(o.due ?? o.total)} by ${h(p.name)}</h2>${o.fee == null ? '<p>Wait for our call first: we add the delivery charge and tell you the final amount.</p>' : ''}<dl>${p.title ? `<div><dt>Account name</dt><dd>${h(p.title)}</dd></div>` : ''}${p.no ? `<div><dt>Account number</dt><dd>${h(p.no)} <button class="lk" data-a="copy" data-t="${h(p.no)}">Copy</button></dd></div>` : ''}</dl>${p.note ? `<p>${h(p.note)}</p>` : ''}<p>Write ${h(o.id)} in the payment note.</p>
-  <label class="btn up">Send payment screenshot<input type="file" id="rc-file" accept="image/*" data-no="${h(o.id)}" data-ph="${h(ph)}"></label></div>${p.qr ? `<img class="payqr" src="${src(p.qr)}" alt="QR code to pay by ${h(p.name)}">` : ''}</div>`; };
+  ${api.sheet ? '' : `<label class="btn up">Send payment screenshot<input type="file" id="rc-file" accept="image/*" data-no="${h(o.id)}" data-ph="${h(ph)}"></label>`}</div>${p.qr ? `<img class="payqr" src="${src(p.qr)}" alt="QR code to pay by ${h(p.name)}">` : ''}</div>`; };
 const STEP = { new: 'Order received', confirmed: 'Confirmed', shipped: 'On the way', delivered: 'Delivered', cancelled: 'Cancelled' };
 const feeText = n => n == null ? 'We confirm it by phone' : n ? rs(n) : 'Free';
 const totals = o => `<dl class="tot">${o.saved ? `<div><dt>Lights at full price</dt><dd>${rs(o.sub + o.saved)}</dd></div><div class="minus"><dt>Discount on lights</dt><dd>-${rs(o.saved)}</dd></div>` : `<div><dt>Lights</dt><dd>${rs(o.sub)}</dd></div>`}${o.disc ? `<div class="minus"><dt>Code ${h(o.coupon || '')}</dt><dd>-${rs(o.disc)}</dd></div>` : ''}${o.extra ? `<div class="minus"><dt>Special discount</dt><dd>-${rs(o.extra)}</dd></div>` : ''}<div><dt>Delivery</dt><dd>${feeText(o.fee)}</dd></div><div class="t"><dt>Total</dt><dd>${rs(o.total)}</dd></div>${o.paid ? `<div><dt>Paid</dt><dd>${rs(o.paid)}</dd></div><div class="t"><dt>Left to pay</dt><dd>${rs(o.due)}</dd></div>` : ''}</dl>`;
@@ -345,7 +345,7 @@ function codes() {
 let last;
 function draw() {
   const r = route();
-  if (r === 'admin' || r.startsWith('admin-')) return openAdmin();
+  if (r === 'admin' || r.startsWith('admin-') || (r === 'bill' && api.bill)) return openAdmin();
   document.body.className = '';
   const view = r.startsWith('p-') ? V.product(r.slice(2)) : r.startsWith('c-') ? V.shop(r.slice(2)) : r === 'shop' ? V.shop() : r === 'sale' ? V.shop(null, true) : r === 'tones' ? V.home() : (['checkout', 'done', 'track', 'saved', 'account', 'help', 'lost'].includes(r) ? V[r]() : V.home());
   $('#app').innerHTML = `${header()}<main id="main" tabindex="-1">${view}</main>${footer()}`;
@@ -469,13 +469,21 @@ document.addEventListener('keydown', e => {
 addEventListener(SRV ? 'popstate' : 'hashchange', () => { window.START = null; draw(); });
 try { history.scrollRestoration = 'manual'; } catch {}
 function pixels() {
-  const { gaId, pixelId } = S.settings; if (!SRV || route().startsWith('admin')) return;
+  const { gaId, pixelId } = S.settings; if (!SRV || /^(admin|bill)/.test(route())) return;
   const load = u => { const s = document.createElement('script'); s.async = true; s.src = u; document.head.append(s); };
   if (gaId) { window.dataLayer = []; window.gtag = function () { dataLayer.push(arguments); }; gtag('js', new Date()); gtag('config', gaId); load('https://www.googletagmanager.com/gtag/js?id=' + gaId); }
   if (pixelId) { const q = window.fbq = function () { q.callMethod ? q.callMethod.apply(q, arguments) : q.queue.push(arguments); }; q.push = q; q.loaded = true; q.version = '2.0'; q.queue = []; load('https://connect.facebook.net/en_US/fbevents.js'); fbq('init', pixelId); fbq('track', 'PageView'); }
 }
+// The page arrives with the shop built in, so it opens at once. The newest lights and prices follow from the Sheet.
+async function latest() {
+  try {
+    const n = await api.shop(); if (/^(admin|bill)/.test(route()) || JSON.stringify(n) === JSON.stringify(S)) return;
+    const put = () => { S = n; cart = cart.filter(i => P(i.id)); if (!/^(admin|bill)/.test(route())) keep(draw); };
+    if ($('.sheet') || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || $$('video').some(v => !v.paused)) { const t = setInterval(() => { if ($('.sheet') || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || $$('video').some(v => !v.paused)) return; clearInterval(t); put(); }, 1500); } else put();
+  } catch (e) { if (!e.user) console.error(e); }
+}
 async function boot() {
-  try { S = window.DATA || await api.shop(); window.DATA = null; pixels(); cart = cart.filter(i => P(i.id)); draw(); await loadMe(); if (me && !route().startsWith('admin') && !$('.sheet')) keep(draw); }
+  try { S = window.DATA || await api.shop(); window.DATA = null; pixels(); cart = cart.filter(i => P(i.id)); draw(); await loadMe(); if (me && !/^(admin|bill)/.test(route()) && !$('.sheet')) keep(draw); if (api.sheet) latest(); }
   catch (e) { $('#app').innerHTML = `<div class="boot"><img src="static/logo-192.png" width="96" height="96" alt="Aylin Lights"><p>${h(e.user ? e.message : 'We could not load the shop. Please check your internet and try again.')}</p><button class="btn" data-a="again">Try again</button></div>`; }
 }
 A.again = boot; boot();

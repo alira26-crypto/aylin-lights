@@ -193,5 +193,33 @@ const staticApi = {
   shop: async () => window.DATA,
   coupon: async () => { throw Bad('Please send your code with the order on WhatsApp.'); },
 };
-const api = window.STATIC ? staticApi : window.SERVER ? serverApi : previewApi;
+// Static copy with a Google Sheet behind it (google/Code.gs): orders, accounts and the admin all work, with no server to rent.
+const sheetApi = (() => {
+  const key = { get: () => { try { return localStorage.getItem('aylin.admin') || ''; } catch { return ''; } }, set(t) { try { t ? localStorage.setItem('aylin.admin', t) : localStorage.removeItem('aylin.admin'); } catch {} } };
+  async function call(fn, ...args) {
+    let d;
+    // Sent as plain text on purpose: Google's web apps do not answer the extra request a browser makes for JSON.
+    try { const r = await fetch(window.SHEET, { method: 'POST', body: JSON.stringify({ fn, args, token: key.get() }) }); d = await r.json(); }
+    catch { throw Bad(navigator.onLine === false ? 'You seem to be offline. Please check your internet and try again.' : 'The shop is not answering right now. Please try again in a moment.'); }
+    if (d.error) { if (d.status === 401) key.set(''); throw Object.assign(Bad(d.error, d.field || undefined), { status: d.status }); }
+    return d.ok;
+  }
+  const own = {}; for (const fn of ['shop', 'details', 'coupon', 'order', 'track', 'review', 'suggest', 'all', 'save', 'del', 'ownerOrder', 'amounts', 'pay', 'unpay', 'status', 'sale', 'message', 'state', 'bill']) own[fn] = (...a) => call(fn, ...a);
+  return {
+    ...deviceMember, ...own, sheet: true,
+    async join(d) { await call('join', d); return deviceMember.join.call(this, d); },
+    setup: async d => key.set((await call('setup', d)).token),
+    login: async d => key.set((await call('login', d)).token),
+    password: async d => key.set((await call('password', d)).token),
+    async logout() { await call('logout').catch(() => {}); key.set(''); },
+    receiptUrl: u => u,
+    async upload(file, p) {
+      if (file.type.startsWith('video')) throw Bad('Videos cannot be added from here yet. Please ask your developer to add this one.');
+      p?.(.3);
+      const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = () => no(Bad('This photo could not be read. Please choose it again.')); r.readAsDataURL(file); });
+      p?.(.6); const r = await call('upload', { type: file.type, data }); p?.(1); return r;
+    }
+  };
+})();
+const api = window.STATIC ? (window.SHEET ? sheetApi : staticApi) : window.SERVER ? serverApi : previewApi;
 const rs = n => 'Rs ' + Number(n || 0).toLocaleString('en-PK');
