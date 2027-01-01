@@ -228,8 +228,6 @@ const block = (x, c) => {
   const body = part[x.k](x, c); // the compare section uses two photos in its own way
   return body && x.media.length && !(x.k === 'compare' && pairOf(x)) ? `${body}<div class="wrap under">${shots(x.media, x.title)}</div>` : body;
 };
-// A rod light was uploaded to the crystal chandeliers slide by mistake. Any new picture from admin shows as usual; remove this once it is changed there.
-const STICKS = 'https://lh3.googleusercontent.com/d/1KWWB2JAXQDOvLAc5v79m7hQPDa4BLKqx=w1200';
 const pairOf = x => { const l = (x.media || []).filter(m => m.type !== 'video'); return l.length > 1 ? l : null; };
 
 /* ---------- search ---------- */
@@ -268,7 +266,7 @@ const PRIVACY = [["What we keep", "When you order: your name, mobile number, ema
 const V = {
   privacy: () => `<section class="wrap guide"><article><h1>Privacy policy</h1>${PRIVACY.map(([a, b]) => `<h2>${h(a)}</h2><p>${h(b)}</p>`).join('')}<p><a href="tel:${h((S.settings.phone || '').replace(/\s/g, ''))}">${h(S.settings.phone)}</a>, <a href="mailto:${h(S.settings.email)}">${h(S.settings.email)}</a></p></article></section>`,
   home() {
-    const s = S.settings, top = sec('hero'), m = top.media[0], sl = [...S.slides].sort((a, b) => a.sort - b.sort).map(x => x.img === STICKS ? { ...x, img: 'static/samples/ring.webp' } : x), c = { pick: S.products.filter(p => p.featured), rest: [...S.products].sort((a, b) => b.at - a.at), sale: S.products.filter(p => p.disc && from(p)[0] != null && !sold(p)) };
+    const s = S.settings, top = sec('hero'), m = top.media[0], sl = [...S.slides].sort((a, b) => a.sort - b.sort), c = { pick: S.products.filter(p => p.featured), rest: [...S.products].sort((a, b) => b.at - a.at), sale: S.products.filter(p => p.disc && from(p)[0] != null && !sold(p)) };
     const drawn = top.on !== false || !sl.length, pic = m || { url: 'static/slides/royal.webp' }, still = pic.type === 'video' ? pic.img : pic.url;
     const n = sl.length + drawn;
     return `<section class="show" aria-roledescription="carousel" aria-label="Featured"><div class="track" id="track" tabindex="0">
