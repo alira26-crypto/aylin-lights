@@ -162,3 +162,18 @@ body.adm{color-scheme:light;--bg:#fff;--pan:#f1f0ec;--ink:#1d1a14;--mut:#655f52;
 #gsi{display:grid;place-items:center;min-height:44px;color-scheme:light}.or{display:flex;align-items:center;gap:12px;color:var(--mut)}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .r-rev{grid-template-columns:minmax(0,1fr) auto}
 @media(max-width:760px){.beside{grid-template-columns:minmax(0,1fr);gap:20px}.igs .igbox{margin:0 -20px}.r-rev{grid-template-columns:minmax(0,1fr)!important}}
+/* the line that stays on top */
+.build{position:sticky;top:0;z-index:22;height:var(--bar);display:grid;place-items:center;padding:0 12px;background:#2a1d06;color:var(--hot);border-bottom:1px solid #8a713c;text-align:center}.build p{font-size:16px;font-weight:500;line-height:1.25;animation:soft 1.8s ease-in-out infinite}.build:is(:hover,:focus-within,.stop) p{animation:none}@keyframes soft{0%,55%,100%{opacity:1}78%{opacity:.25}}
+body{--bar:0px}body:has(.build){--bar:42px}.top{top:var(--bar)}@media(max-width:760px){body:has(.build){--bar:54px}.build p{font-size:15px}}
+/* first slide: a real photo that melts into the dark room */
+.hero.real{background:#150e06}.real .amb{position:absolute;inset:-50px;width:calc(100% + 100px);height:calc(100% + 100px);max-width:none;object-fit:cover;z-index:-2;filter:blur(46px) brightness(.3) saturate(.9);transition:filter .5s}
+.real .ph{position:absolute;z-index:-1;top:0;right:max(0px,calc(50vw - 690px));height:100%;width:auto;max-width:60%;object-fit:cover;object-position:50% 30%;mask-image:linear-gradient(90deg,#0000,#000 20%,#000 80%,#0000);-webkit-mask-image:linear-gradient(90deg,#0000,#000 20%,#000 80%,#0000);transition:filter .5s}
+.real[data-tone=natural] .ph{filter:saturate(.7) brightness(1.04)}.real[data-tone=white] .ph{filter:saturate(.35) brightness(1.06) contrast(1.02)}.real[data-tone=white] .amb{filter:blur(46px) brightness(.3) saturate(.3)}.real.off .ph{filter:brightness(.16) saturate(.5)}.real.off .amb{filter:blur(46px) brightness(.08)}
+.real .plate{z-index:2}
+/* search */
+.find{position:relative}#sug{position:absolute;top:calc(100% + 1px);right:0;width:max(100%,340px);background:#1a150c;border:1px solid #8a713c;z-index:30;color:var(--ink);max-height:70vh;overflow:auto;box-shadow:0 14px 40px #000a}#sug a{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;padding:8px 12px;line-height:1.25}#sug a:hover,#sug a:focus-visible{background:#2a2113}#sug img{width:44px;height:52px;object-fit:cover}#sug small{display:block;color:var(--mut);font-size:15px}#sug p{padding:12px;color:var(--mut)}#sug .lk{padding:0 12px;width:100%;min-height:48px;border-top:1px solid var(--line)}
+.fb2>a.lk{display:inline-flex}.sub.near{margin:0 0 20px}
+@media(max-width:760px){.real .ph{position:relative;right:auto;order:1;width:100%;max-width:none;height:min(104vw,58vh);mask-image:none;-webkit-mask-image:none;object-position:50% 20%}.real .amb{display:none}#sug{left:0;width:100%}}
+.build .sm{display:none}.real .plate{right:auto;left:max(24px,calc(50vw - 620px));bottom:92px}.real .say{translate:0 -66%}
+@media(max-width:760px){.build .lg{display:none}.build .sm{display:inline}.real .say{translate:none}}
+.build a{vertical-align:middle}
