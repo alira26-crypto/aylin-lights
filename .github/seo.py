@@ -12,7 +12,7 @@ from urllib.parse import quote
 
 from money import final, lowest
 
-HOSTS = ("ig", "fb", "tt", "yt", "wa")
+HOSTS = ("ig", "fb", "wa")  # tt and yt hidden for now, see NET in static/shop.js
 
 
 def load(static):
