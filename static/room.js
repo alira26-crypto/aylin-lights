@@ -32,6 +32,7 @@ window.Planner = (() => {
   ["opal-dome-pendant-5-lights-na-61","hang","Opal Dome Pendant, 5 Lights","Chandelier NA-61","d:hanging-lights",488,620],
   ["amber-glass-pendant-3-lights-na-56","hang","Amber Glass Pendant, 3 Lights","Chandelier NA-56","d:hanging-lights",344,620],
   ["smoke-drop-pendant-3-lights-na-57","hang","Smoke Drop Pendant, 3 Lights","Chandelier NA-57","d:hanging-lights",285,620],
+  ["scroll-arm-wall-lantern-al-42w","wall","Scroll Arm Wall Lantern","Wall Light AL-42","d:outdoor-wall-lights",366,619],
   ["wave-wall-light-al-05w","wall","Wave Wall Light","Wall Light AL-05","d:bedroom-wall-lights",88,620],
   ["hand-globe-wall-light-black-al-34w","wall","Hand Globe Wall Light, Black","Wall Light AL-34","d:bedroom-wall-lights",560,620],
   ["glass-disc-wall-light-al-03w","wall","Glass Disc Wall Light","Wall Light AL-03","d:bedroom-wall-lights",300,620],
@@ -47,7 +48,8 @@ window.Planner = (() => {
   ["crystal-ball-mirror-light-al-08v","mirror","Crystal Ball Mirror Light","Vanity Light AL-08","d:mirror-lights",560,158]
   ].map(([id, kind, name, code, to, w, hh]) => ({ id, kind, name, code, to, r: w / hh }));
   const L = id => LIGHTS.find(x => x.id === id);
-  const TYPES = { drawing: ['Drawing room or lounge', 150, 14, 16, 10], bedroom: ['Bedroom', 120, 12, 14, 10], dining: ['Dining room', 150, 12, 14, 10], kitchen: ['Kitchen', 300, 10, 12, 10], bath: ['Bathroom', 200, 6, 8, 9], hall: ['Entrance hall or stairs', 120, 12, 14, 20], shop: ['Shop or office', 400, 14, 20, 10] };
+  const TYPES = { drawing: ['Drawing room or lounge', 150, 14, 16, 10], bedroom: ['Bedroom', 120, 12, 14, 10], dining: ['Dining room', 150, 12, 14, 10], kitchen: ['Kitchen', 300, 10, 12, 10], bath: ['Bathroom', 200, 6, 8, 9], hall: ['Entrance hall', 120, 12, 14, 12], stairs: ['Stairs', 120, 10, 16, 20], shop: ['Shop or office', 400, 14, 20, 10], garage: ['Garage', 200, 18, 20, 10], garden: ['Garden', 20, 30, 30, 8], street: ['House front and street', 20, 30, 20, 14] };
+  const out = () => st.type === 'garden' || st.type === 'street'; // under the sky: no ceiling, only the front wall
   const WALLS = { front: 'Front wall', left: 'Left wall', right: 'Right wall' }, HUE = { warm: [255, 200, 128], natural: [255, 230, 196], white: [214, 232, 255] };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`, ft = n => Math.round(n * 2) / 2;
 
@@ -58,8 +60,8 @@ window.Planner = (() => {
     const low = type === 'dining' || type === 'kitchen' ? 5.5 : 7, drop = ft(Math.max(0, H - low)), flat = drop < 2;
     const gap = clamp(H / 2, 4, 6), a = Math.max(1, Math.round(W / gap)), b = Math.max(1, Math.round(D / gap)), n = a * b, watt = [5, 7, 9, 12, 15, 18, 24].find(w => w * 90 * n >= lumens) || 24;
     const strip = 2 * (Math.max(1, W - 3) + Math.max(1, D - 3)), metres = Math.ceil(strip * .3048), load = metres * 10, need = load * 1.2, supply = [60, 100, 150, 200, 250, 300, 400].find(x => x >= need), sup = supply ? [1, supply] : [Math.ceil(need / 400), 400];
-    const fits = x => Math.max(1, Math.floor(x / 6));
-    return { lumens, lamp: { n: two ? 2 : 1, size, drop, flat }, spots: { a, b, n, watt, gx: ft(W / a), gz: ft(D / b) }, strip: { feet: Math.round(strip), metres, load, sup }, wall: { side: fits(D), end: fits(W), high: ft(Math.min(6, H * .6)) } };
+    const fits = x => Math.max(1, Math.floor(x / 6)), side = Math.floor(D / 7) + 1;
+    return { front: Math.max(2, Math.floor(W / 8)), path: { side, n: side * 2, gap: ft(D / side) }, lumens, lamp: { n: two ? 2 : 1, size, drop, flat }, spots: { a, b, n, watt, gx: ft(W / a), gz: ft(D / b) }, strip: { feet: Math.round(strip), metres, load, sup }, wall: { side: fits(D), end: fits(W), high: ft(Math.min(6, H * .6)) } };
   }
 
   /* ---------- what is in the room ---------- */
@@ -74,11 +76,12 @@ window.Planner = (() => {
   const type2 = z => st.type === 'bedroom' ? st.D * .6 : z;
   function onWall(d, k) { const y = P0().wall.high, mirror = L(d).kind === 'mirror', spread = { bedroom: 4.1, drawing: 5.2, dining: 4.2 }[st.type] || st.W * .34, side = Math.min(spread, st.W / 2 - 1); return { id: ++id, d, wall: 'front', u: mirror ? st.W / 2 : st.W / 2 + (k % 2 ? side : -side), y: mirror ? Math.min(6.9, st.H - 1.2) : y, w: wide(d) }; }
   function start() {
-    const t = st.type; st.sel = null; st.spots = t !== 'hall'; st.strip = ['drawing', 'bedroom', 'dining'].includes(t); st.items = [];
-    const main = { drawing: 'palace-crystal', bedroom: 'globe-chandelier', dining: 'wave-glass', hall: LIGHTS[4].id }[t], n = P0().lamp.n;
+    const t = st.type; st.sel = null; st.spots = t !== 'hall' && t !== 'stairs'; st.tab = out() ? 'wall' : st.tab; st.strip = ['drawing', 'bedroom', 'dining'].includes(t); st.items = [];
+    const main = { drawing: 'palace-crystal', bedroom: 'globe-chandelier', dining: 'wave-glass', hall: LIGHTS[4].id, stairs: LIGHTS.find(l => l.id.startsWith('alabaster')).id }[t], n = P0().lamp.n;
     if (main) for (let k = 0; k < n; k++) st.items.push(hang(main, k, n));
     const wall = LIGHTS.find(l => l.id.startsWith('glass-disc')).id, mir = LIGHTS.find(l => l.kind === 'mirror').id;
     if (['drawing', 'bedroom'].includes(t)) st.items.push(onWall(wall, 0), onWall(wall, 1));
+    if (out()) { const l = 'scroll-arm-wall-lantern-al-42w'; st.items.push(onWall(l, 0), onWall(l, 1)); }
     if (t === 'bath') st.items.push(onWall(mir, 0));
   }
   const inside = i => { if (i.wall) { const len = i.wall === 'front' ? st.W : st.D; i.u = clamp(i.u, i.w / 2, len - i.w / 2); i.y = clamp(i.y, 1.5, st.H - .6); } else { i.x = clamp(i.x, i.w / 2, st.W - i.w / 2); i.z = clamp(i.z, Math.min(1, st.D / 2), st.D - Math.min(i.w / 2, st.D / 2)); i.drop = clamp(i.drop, i.w / L(i.d).r, Math.max(i.w / L(i.d).r, st.H - 2)); } };
@@ -95,7 +98,17 @@ window.Planner = (() => {
     if (x0 > st.W / 2) poly(x, [at(x0, y0, z0), at(x0, y1, z0), at(x0, y1, z1), at(x0, y0, z1)], shade(c, .72));
     poly(x, [at(x0, y0, z0), at(x1, y0, z0), at(x1, y1, z0), at(x0, y1, z0)], shade(c, 1));
   }
+  function yard() {
+    const { W, D, H } = st, n = -sc.c * .9, far = 400, road = st.type === 'street', m = W / 2, sky = x.createLinearGradient(0, 0, 0, sc.ch); sky.addColorStop(0, '#4b5f8c'); sky.addColorStop(.6, '#a9b4c9'); x.fillStyle = sky; x.fillRect(0, 0, sc.cw, sc.ch);
+    poly(x, [at(-far, 0, n), at(far, 0, n), at(far, 0, D), at(-far, 0, D)], road ? '#77746e' : '#5d7f45'); poly(x, [at(m - 2.4, 0, n), at(m + 2.4, 0, n), at(m + 2.4, 0, D), at(m - 2.4, 0, D)], road ? '#a29a8c' : '#b7a88f');
+    if (!road) for (const [a, r] of [[-3, 5], [W * .2, 4], [W * .84, 5], [W + 3, 4.5]]) { const c = at(a, H + 1.5, D + 1); x.fillStyle = '#3f6136'; x.beginPath(); x.ellipse(c[0], c[1], r * c[2], r * .9 * c[2], 0, 0, 7); x.fill(); }
+    poly(x, [at(0, 0, D), at(W, 0, D), at(W, H, D), at(0, H, D)], road ? '#d9cdb9' : '#b9a58c'); poly(x, [at(-.3, H, D), at(W + .3, H, D), at(W + .3, H + .5, D), at(-.3, H + .5, D)], '#efe6d6');
+    const g = road ? 4.2 : 2, gh = Math.min(road ? 8.5 : 7, H - .8); poly(x, [at(m - g, 0, D), at(m + g, 0, D), at(m + g, gh, D), at(m - g, gh, D)], road ? '#4a3a2c' : '#6b4d36'); x.strokeStyle = '#b08a45'; x.lineWidth = 3; x.stroke(); for (let k = -g + .6; k < g; k += .6) { const a = at(m + k, .3, D), b = at(m + k, gh - .3, D); x.lineWidth = 1.5; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); }
+    if (road && H > 11) for (const a of [W * .17, W * .83]) poly(x, [at(a - 1.6, H - 4.6, D), at(a + 1.6, H - 4.6, D), at(a + 1.6, H - 1.4, D), at(a - 1.6, H - 1.4, D)], '#5f7285');
+    if (!road) for (const a of [W * .12, W * .28, W * .72, W * .88]) { const c = at(a, .9, D - 2); x.fillStyle = '#4c7440'; x.beginPath(); x.ellipse(c[0], c[1], 1.7 * c[2], 1.1 * c[2], 0, 0, 7); x.fill(); }
+  }
   function walls() {
+    if (out()) return yard();
     const { W, D, H } = st, n = -sc.c * .9, wl = [214, 202, 184], fl = [134, 98, 66];
     poly(x, [at(0, 0, n), at(0, 0, D), at(0, H, D), at(0, H, n)], shade(wl, .86)); poly(x, [at(W, 0, n), at(W, 0, D), at(W, H, D), at(W, H, n)], shade(wl, .86));
     poly(x, [at(0, H, n), at(W, H, n), at(W, H, D), at(0, H, D)], '#e9e2d6'); poly(x, [at(0, 0, n), at(W, 0, n), at(W, 0, D), at(0, 0, D)], shade(fl, 1)); poly(x, [at(0, 0, D), at(W, 0, D), at(W, H, D), at(0, H, D)], shade(wl, 1));
@@ -114,6 +127,8 @@ window.Planner = (() => {
     if (t === 'kitchen') { box(.1, W - .1, 0, 2.9, D - 2, D, [118, 96, 76]); box(0, W, 2.9, 3.05, D - 2.1, D, [60, 54, 50]); box(.1, W - .1, 5, 7.2, D - 1.1, D, [146, 122, 98]); }
     if (t === 'bath') { box(m - 1.9, m + 1.9, 1.2, 2.8, D - 1.7, D, [122, 96, 72]); box(m - 2, m + 2, 2.8, 2.95, D - 1.8, D, [232, 228, 222]); poly(x, [at(m - 1.5, 3.7, D), at(m + 1.5, 3.7, D), at(m + 1.5, 6.3, D), at(m - 1.5, 6.3, D)], '#c9d3d6'); }
     if (t === 'hall') { rug(4, D * .2, D - 1, '#8a6a56'); box(m - 2.2, m + 2.2, 2.5, 2.7, D - 1.3, D - .1, [92, 64, 42]); for (const s of [-2, 1.9]) box(m + s, m + s + .1, 0, 2.5, D - 1.2, D - 1.1, [150, 116, 60]); }
+    if (t === 'stairs') { const k = Math.max(6, Math.round(Math.min(st.H * .55, 11) / .65)), z0 = D * .3, dz = (D - z0) / k; for (let j = k - 1; j >= 0; j--) box(W * .48, W - .05, 0, .65 * (j + 1), z0 + j * dz, z0 + (j + 1) * dz, [176, 158, 136]); }
+    if (t === 'garage') { const w = Math.min(3, W * .3), a = Math.max(2, D - 15), z = D - 2; for (const q of [-1, 1]) box(m + q * (w - .35) - .35, m + q * (w - .35) + .35, 0, 1.3, a + .3, a + 1.4, [34, 34, 36]); box(m - w * .8, m + w * .8, 2.6, 4.5, a + 4, z - 2, [66, 80, 92]); box(m - w, m + w, .7, 2.7, a, z, [128, 44, 38]); for (const q of [-1, 1]) box(m + q * w * .7 - .4, m + q * w * .7 + .4, 1.7, 2.2, a - .02, a, [236, 230, 212]); box(.2, 1.3, 0, 6, D - 5, D - .3, [120, 104, 86]); }
     if (t === 'shop') { for (const y of [1, 3, 5]) box(.6, W - .6, y, y + .15, D - 1.3, D, [150, 118, 82]); box(m - 2.6, m + 2.6, 0, 3, D * .5, D * .5 + 1.8, [116, 88, 62]); }
   }
   // Light falls on the room as a map: dark where no light reaches, full where it does. The same map works on a photo.
@@ -128,7 +143,7 @@ window.Planner = (() => {
     x.save(); x.imageSmoothingQuality = 'high'; x.globalCompositeOperation = 'multiply'; x.drawImage(lm, 0, 0, cv.width, cv.height); x.restore();
   }
   const halo = (X, Y, r, a) => { const c = HUE[st.tone], q = x.createRadialGradient(X, Y, 0, X, Y, r); q.addColorStop(0, `rgba(${c.join()},${a})`); q.addColorStop(1, `rgba(${c.join()},0)`); x.save(); x.globalCompositeOperation = 'screen'; x.fillStyle = q; x.fillRect(X - r, Y - r, 2 * r, 2 * r); x.restore(); };
-  const spotsAt = () => { const { a, b } = P0().spots, o = []; for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) o.push([(i + .5) * st.W / a, (j + .5) * st.D / b]); return o; };
+  const spotsAt = () => { const { a, b } = P0().spots, o = []; if (out()) { const q = P0().path; for (let j = q.side - 1; j >= 0; j--) for (const X of [st.W / 2 - 3.2, st.W / 2 + 3.2]) o.push([X, (j + .5) * st.D / q.side]); return o; } for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) o.push([(i + .5) * st.W / a, (j + .5) * st.D / b]); return o; };
   const wallAt = (i, du = 0, dy = 0) => i.wall === 'front' ? at(i.u + du, i.y + dy, st.D) : i.wall === 'left' ? at(0, i.y + dy, i.u + du) : at(st.W, i.y + dy, st.D - i.u - du);
   function frameOf(i) { // four corners of a light on the screen: top left, top right, bottom left
     if (st.photo) { const w = i.s * cv.width, hh = w / (i.d === 'spot' ? 1 : L(i.d).r), X = i.px * cv.width, Y = i.py * cv.height; return [[X - w / 2, Y - hh / 2], [X + w / 2, Y - hh / 2], [X - w / 2, Y + hh / 2]]; }
@@ -159,15 +174,17 @@ window.Planner = (() => {
     view(); walls(); const { W, D, H } = st, all = spotsAt();
     glowMap((blob, wash, g, tint) => {
       const lamps = st.items.filter(i => !i.wall), wl = st.items.filter(i => i.wall);
-      wash(Math.min(.55, lamps.length * .24 + (st.spots ? .32 : 0) + (st.strip ? .1 : 0) + wl.length * .03));
       const pool = (X, Z, r, a) => { const p = at(X, 0, Z), e = at(X, 0, Math.max(-sc.c * .6, Z - r)), f = at(X, 0, Z + r); blob(p[0], (e[1] + f[1]) / 2, r * p[2], Math.abs(e[1] - f[1]) / 2, a); };
+      if (out()) { wash(.05 + Math.min(.12, wl.length * .03)); if (st.spots) for (const [X, Z] of all) { pool(X, Z, 4.2, .6); const c = at(X, 1.7, Z); blob(c[0], c[1], 1.6 * c[2], 1.4 * c[2], .6); } }
+      else wash(Math.min(.55, lamps.length * .24 + (st.spots ? .32 : 0) + (st.strip ? .1 : 0) + wl.length * .03));
       for (const i of lamps) { const m = mid(frameOf(i)), c = at(i.x, H, i.z); blob(m[0], m[1], 8 * c[2], 7 * c[2], .6); blob(c[0], c[1], 5 * c[2], 1.6 * c[2], .4); pool(i.x, i.z, 5.5, .45); }
-      if (st.spots) { for (const [X, Z] of all) { const c = at(X, H, Z); pool(X, Z, Math.min(4, H * .36), .26); blob(c[0], c[1], 1.3 * c[2], .6 * c[2], .25); } const last = Math.max(...all.map(s => s[1])); if (D - last < 4) for (const [X, Z] of all) if (Z === last) { const w = at(X, H - 1, D); blob(w[0], w[1] + 1.8 * w[2], 1.9 * w[2], 3.6 * w[2], .32); } }
+      if (st.spots && !out()) { for (const [X, Z] of all) { const c = at(X, H, Z); pool(X, Z, Math.min(4, H * .36), .26); blob(c[0], c[1], 1.3 * c[2], .6 * c[2], .25); } const last = Math.max(...all.map(s => s[1])); if (D - last < 4) for (const [X, Z] of all) if (Z === last) { const w = at(X, H - 1, D); blob(w[0], w[1] + 1.8 * w[2], 1.9 * w[2], 3.6 * w[2], .32); } }
       for (const i of wl) { const m = mid(frameOf(i)), k = wallAt(i)[2], s = i.wall === 'front' ? 1 : .6; blob(m[0], m[1] - m[3] * .55, 1.8 * k * s, 2.6 * k, .7); blob(m[0], m[1] + m[3] * .55, 1.8 * k * s, 2.6 * k, .7); }
       if (st.strip) { const a = 1.5; for (const [w, v] of [[2.2, .1], [1.2, .14], [.5, .3]]) { g.strokeStyle = tint(v); g.lineWidth = w * at(0, H, D)[2] * 1.3; g.lineJoin = 'round'; poly(g, [at(a, H, a), at(W - a, H, a), at(W - a, H, D - a), at(a, H, D - a)]); g.stroke(); } }
     });
     if (st.strip && st.on) { const a = 1.5; poly(x, [at(a, H, a), at(W - a, H, a), at(W - a, H, D - a), at(a, H, D - a)]); x.strokeStyle = `rgba(${HUE[st.tone].map(v => Math.min(255, v + 40)).join()},.95)`; x.lineWidth = 3.5; x.stroke(); }
-    if (st.spots) for (const [X, Z] of all) { const c = at(X, H, Z), r = .24 * c[2]; x.fillStyle = '#b9ae9a'; x.beginPath(); x.ellipse(c[0], c[1], r, r * .42, 0, 0, 7); x.fill(); x.fillStyle = st.on ? '#fffdf6' : '#6d665a'; x.beginPath(); x.ellipse(c[0], c[1], r * .7, r * .28, 0, 0, 7); x.fill(); if (st.on) halo(c[0], c[1], r * 3, .45); }
+    if (st.spots && out()) for (const [X, Z] of all) { box(X - .16, X + .16, 0, 1.5, Z, Z + .3, st.on ? [92, 80, 60] : [26, 24, 24]); const c = at(X, 1.7, Z); x.fillStyle = st.on ? '#fff3d6' : '#4b473f'; x.fillRect(c[0] - .24 * c[2], c[1] - .2 * c[2], .48 * c[2], .42 * c[2]); if (st.on) halo(c[0], c[1], 1.5 * c[2], .5); }
+    if (st.spots && !out()) for (const [X, Z] of all) { const c = at(X, H, Z), r = .24 * c[2]; x.fillStyle = '#b9ae9a'; x.beginPath(); x.ellipse(c[0], c[1], r, r * .42, 0, 0, 7); x.fill(); x.fillStyle = st.on ? '#fffdf6' : '#6d665a'; x.beginPath(); x.ellipse(c[0], c[1], r * .7, r * .28, 0, 0, 7); x.fill(); if (st.on) halo(c[0], c[1], r * 3, .45); }
     st.items.filter(i => i.wall).forEach(fixture); st.items.filter(i => !i.wall).sort((a, b) => b.z - a.z).forEach(fixture);
   }
 
@@ -182,24 +199,24 @@ window.Planner = (() => {
     return !i ? `<p class="mut pl-h">${list().length ? 'Tap a light to move it or change its size.' : st.photo ? 'Choose a light to put in your photo.' : 'Choose a light to put in the room.'}</p>`
       : `<div class="pl-s"><p><b>${i.d === 'spot' ? 'Ceiling spot' : h(L(i.d).name)}</b>${!st.photo ? `, about ${Math.round(i.w * 12)} inches wide` : ''}</p><div>${b('small', ic('minus'), 'Smaller')}${b('big', ic('plus'), 'Bigger')}${!st.photo && !i.wall ? b('up', 'Higher') + b('down', 'Lower') : ''}${b('copy', 'One more')}${b('drop', 'Remove')}</div></div>`;
   }
-  const size = () => st.photo !== null || st.wantPhoto ? '' : `<form class="pl-f" novalidate><label>Kind of room<select id="pl-type">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}"${k === st.type ? ' selected' : ''}>${v[0]}</option>`).join('')}</select></label><div>${[['W', 'Width', 5, 60], ['D', 'Length', 5, 60], ['H', 'Ceiling height', 7, 30]].map(([k, n, a, b]) => `<label for="pl-${k}">${n}<input id="pl-${k}" type="number" inputmode="decimal" min="${a}" max="${b}" step="0.5" value="${st[k]}"></label>`).join('')}</div><p class="mut" id="pl-err">All sizes in feet.</p></form>`;
+  const size = () => st.photo !== null || st.wantPhoto ? '' : `<form class="pl-f" novalidate><label>Kind of room<select id="pl-type">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}"${k === st.type ? ' selected' : ''}>${v[0]}</option>`).join('')}</select></label><div>${[['W', 'Width', 5, 60], ['D', 'Length', 5, 60], ['H', out() ? 'Wall height' : 'Ceiling height', 7, 30]].map(([k, n, a, b]) => `<label for="pl-${k}">${n}<input id="pl-${k}" type="number" inputmode="decimal" min="${a}" max="${b}" step="0.5" value="${st[k]}"></label>`).join('')}</div><p class="mut" id="pl-err">All sizes in feet.</p></form>`;
   const TABS = { hang: 'Ceiling', wall: 'Walls', mirror: 'Mirror' };
   function picker() {
     const l = LIGHTS.filter(x => x.kind === st.tab), now = sel()?.d, tick = (k, n) => `<button data-pl="${k}" aria-pressed="${st[k]}">${n}</button>`;
-    return `<div class="opts pl-tabs" role="group" aria-label="Where the light goes">${Object.entries(TABS).map(([k, n]) => `<button data-pl="tab" data-v="${k}" aria-pressed="${st.tab === k}">${n}</button>`).join('')}</div>
-    ${st.tab === 'hang' ? st.photo ? `<div class="opts"><button data-pl="spot">${ic('plus')}Add a ceiling spot</button></div>` : `<div class="opts">${tick('spots', 'COB spots')}${tick('strip', 'Hidden strip light')}</div>` : ''}
-    <ul class="pl-g">${l.map(x => `<li><button data-pl="put" data-v="${x.id}" aria-pressed="${now === x.id}"><img src="static/room/${x.id}.webp" alt="" loading="lazy"><span>${h(x.name)}</span></button></li>`).join('')}</ul>`;
+    return `<div class="opts pl-tabs" role="group" aria-label="Where the light goes">${Object.entries(TABS).filter(([k]) => st.photo || !out() || k === 'wall').map(([k, n]) => `<button data-pl="tab" data-v="${k}" aria-pressed="${st.tab === k}">${n}</button>`).join('')}</div>
+    ${st.tab === 'hang' ? st.photo ? `<div class="opts"><button data-pl="spot">${ic('plus')}Add a ceiling spot</button></div>` : `<div class="opts">${tick('spots', 'COB spots')}${tick('strip', 'Hidden strip light')}</div>` : !st.photo && out() ? `<div class="opts">${tick('spots', 'Path lights')}</div>` : ''}
+    <ul class="pl-g">${l.map(x => `<li><button data-pl="put" data-v="${x.id}" aria-pressed="${now === x.id}"><img src="static/room/s/${x.id}.webp" alt="" loading="lazy"><span>${h(x.name)}</span></button></li>`).join('')}</ul>`;
   }
   const page = l => l.to[0] === 'p' ? (P(l.to.slice(2)) ? `<a href="#p-${l.to.slice(2)}">See this light</a>` : '') : SRV ? `<a href="${BASE}designs/${l.to.slice(2)}/#${l.id}">See in our designs</a>` : '';
   const used = () => { const n = {}; list().forEach(i => n[i.d] = (n[i.d] || 0) + 1); return Object.entries(n); };
-  const rows = p => [['Main light', `${many(p.lamp.n, 'light')}, about ${p.lamp.size} inches wide`, p.lamp.flat ? 'Your ceiling is low, so choose a flat one close to the roof.' : `It can come down ${p.lamp.drop} feet from the ceiling${['dining', 'kitchen'].includes(st.type) ? ' over the table or counter' : ', so people can still walk under it'}.`, 'Ceiling'],
+  const rows = p => out() ? [['Wall lights', `${p.front} on the front wall`, `About 8 feet apart and ${p.wall.high} feet from the ground, with one on each side of the gate.`, 'Front wall'], ['Path lights', many(p.path.n, 'light'), `${p.path.side} on each side of the path, about ${p.path.gap} feet apart.`, 'Ground'], ['Gate lights', '2 lights', 'One on top of each gate pillar, so visitors see the way in.', 'Gate pillars']] : [['Main light', `${many(p.lamp.n, 'light')}, about ${p.lamp.size} inches wide`, p.lamp.flat ? 'Your ceiling is low, so choose a flat one close to the roof.' : `It can come down ${p.lamp.drop} feet from the ceiling${['dining', 'kitchen'].includes(st.type) ? ' over the table or counter' : ', so people can still walk under it'}.`, 'Ceiling'],
     ['COB spots', `${many(p.spots.n, 'spot')}, ${p.spots.watt} watts each`, `${p.spots.b} rows of ${p.spots.a}. Keep ${p.spots.gx} feet between them across and ${p.spots.gz} feet along the room. These alone can light the whole room.`, 'Ceiling'],
     ['Hidden strip light', `${p.strip.feet} feet, or ${p.strip.metres} metres`, `For a false ceiling 1.5 feet from the walls. At 10 watts a metre it needs ${p.strip.sup[0] > 1 ? `${p.strip.sup[0]} power supplies` : 'a power supply'} of ${p.strip.sup[1]} watts.`, 'Ceiling'],
     ['Wall lights', p.wall.side === p.wall.end ? `Up to ${p.wall.end} on each wall` : `Up to ${p.wall.end} on each ${st.W} foot wall, ${p.wall.side} on each ${st.D} foot wall`, `About 6 feet apart and ${p.wall.high} feet from the floor. Leave out windows and doors. Two are enough for a soft evening light.`, 'Walls']];
   function planBox() {
     const own = !!(st.photo || st.wantPhoto), u = used().filter(([d]) => d !== 'spot'), p = P0();
-    return `${own ? '' : `<h2>What fits in your ${h(st.W)} by ${h(st.D)} foot room</h2><p class="sub">A ${TYPES[st.type][0].toLowerCase()} of this size needs about ${p.lumens.toLocaleString('en-US')} lumens in all. You do not need every row: choose a main light or spots, then add the soft lights you like.</p><table class="pl-p"><thead><tr><th scope="col">Where</th><th scope="col">Light</th><th scope="col">How many</th><th scope="col">How to place</th></tr></thead><tbody>${rows(p).map(([a, b, c, w]) => `<tr><td>${w}</td><th scope="row">${a}</th><td>${b}</td><td>${c}</td></tr>`).join('')}</tbody></table>`}
-    ${u.length ? `<h2 class="pl-u">In your ${own ? 'photo' : 'room'} now</h2><ul class="pl-l2">${u.map(([d, n]) => `<li><img src="static/room/${d}.webp" alt="" width="64" height="64"><div><b>${n} x ${h(L(d).name)}</b><small>${h(L(d).code)}</small></div>${page(L(d))}</li>`).join('')}</ul>` : ''}
+    return `${own ? '' : `<h2>What fits in your ${h(st.W)} by ${h(st.D)} foot ${out() ? 'space' : 'room'}</h2><p class="sub">${out() ? 'Warm light looks best outside. Tell us if the lights will be open to rain, so we suggest ones made for it.' : `A ${TYPES[st.type][0].toLowerCase()} of this size needs about ${p.lumens.toLocaleString('en-US')} lumens in all. You do not need every row: choose a main light or spots, then add the soft lights you like.`}</p><table class="pl-p"><thead><tr><th scope="col">Where</th><th scope="col">Light</th><th scope="col">How many</th><th scope="col">How to place</th></tr></thead><tbody>${rows(p).map(([a, b, c, w]) => `<tr><td>${w}</td><th scope="row">${a}</th><td>${b}</td><td>${c}</td></tr>`).join('')}</tbody></table>`}
+    ${u.length ? `<h2 class="pl-u">In your ${own ? 'photo' : 'room'} now</h2><ul class="pl-l2">${u.map(([d, n]) => `<li><img src="static/room/s/${d}.webp" alt="" width="64" height="64"><div><b>${n} x ${h(L(d).name)}</b><small>${h(L(d).code)}</small></div>${page(L(d))}</li>`).join('')}</ul>` : ''}
     <div class="row pl-go"><button class="btn" data-pl="send">${ic('chat')}Send to us for a price</button><button class="btn line" data-pl="keep">${ic('photo')}Save the picture</button></div><p class="mut">This is a guide to help you choose. We check the sizes and your wiring points with you before you order.</p>`;
   }
   function ui(parts = 'bar pick plan') {
@@ -209,7 +226,7 @@ window.Planner = (() => {
     for (const b of $$('[data-pl=tone]', root)) b.setAttribute('aria-pressed', b.dataset.v === st.tone);
     $('[data-pl=room]', root).setAttribute('aria-pressed', !st.wantPhoto); $('[data-pl=photo]', root).setAttribute('aria-pressed', !!st.wantPhoto); const s = $('[data-pl=on]', root); s.setAttribute('aria-pressed', st.on); $('span', s).textContent = st.on ? 'Switch off' : 'Switch on';
     $('.pl-e', root).hidden = !empty; cv.hidden = empty; $('.pl-t', root).hidden = empty;
-    cv.setAttribute('aria-label', `${st.photo ? 'Your photo' : 'The room'} with ${used().map(([d, n]) => `${n} ${d === 'spot' ? 'ceiling spot' : L(d).name}`).join(', ') || 'no lights chosen yet'}${!st.photo && st.spots ? ', COB spots' : ''}${!st.photo && st.strip ? ', hidden strip light' : ''}`);
+    cv.setAttribute('aria-label', `${st.photo ? 'Your photo' : 'The room'} with ${used().map(([d, n]) => `${n} ${d === 'spot' ? 'ceiling spot' : L(d).name}`).join(', ') || 'no lights chosen yet'}${!st.photo && st.spots ? out() ? ', path lights' : ', COB spots' : ''}${!st.photo && st.strip ? ', hidden strip light' : ''}`);
     paint();
   }
   const shape = () => { const small = innerWidth < 760; if (st.photo) { const k = Math.min(1, 1400 / Math.max(st.photo.width, st.photo.height)); cv.width = Math.round(st.photo.width * k); cv.height = Math.round(st.photo.height * k); } else { cv.width = small ? 900 : 1280; cv.height = small ? 940 : 860; } };
@@ -228,7 +245,7 @@ window.Planner = (() => {
     else if (k === 'hang') { const old = st.items.filter(z => !z.wall), n = old.length || P0().lamp.n; if (old.length) old.forEach(z => { z.d = d; z.w = fitHang(d); z.drop = z.w / L(d).r; inside(z); }); else for (let j = 0; j < n; j++) st.items.push(hang(d, j, n)); st.sel = st.items.find(z => !z.wall).id; }
     else { const old = st.items.filter(z => z.wall && L(z.d).kind === k); if (old.length) old.forEach(z => { z.d = d; z.w = wide(d); inside(z); }); else for (let j = 0; j < (k === 'wall' ? 2 : 1); j++) { const z = onWall(d, j); inside(z); st.items.push(z); } st.sel = st.items.findLast(z => z.d === d).id; }
   }
-  const text = () => { const p = P0(), own = !!st.photo; return [`Hello Aylin Lights, I tried lights in my room on your website.`, own ? 'I used a photo of my room.' : `${TYPES[st.type][0]}: ${st.W} x ${st.D} feet, ceiling ${st.H} feet.`, ...used().map(([d, n]) => d === 'spot' ? `${n} x ceiling spot` : `${n} x ${L(d).name}${L(d).code ? ` (${L(d).code})` : ''}`), ...(own ? [] : [st.spots && `${p.spots.n} x COB spot, ${p.spots.watt} watts`, st.strip && `Hidden strip light, ${p.strip.metres} metres`]), `Light colour: ${TONES[st.tone][0]} ${TONES[st.tone][1]}`, 'Please tell me the sizes and the price.'].filter(Boolean).join('\n'); };
+  const text = () => { const p = P0(), own = !!st.photo; return [`Hello Aylin Lights, I tried lights in my room on your website.`, own ? 'I used a photo of my room.' : `${TYPES[st.type][0]}: ${st.W} x ${st.D} feet, ${out() ? 'wall' : 'ceiling'} ${st.H} feet high.`, ...used().map(([d, n]) => d === 'spot' ? `${n} x ceiling spot` : `${n} x ${L(d).name}${L(d).code ? ` (${L(d).code})` : ''}`), ...(own ? [] : [st.spots && (out() ? `${p.path.n} x path light` : `${p.spots.n} x COB spot, ${p.spots.watt} watts`), st.strip && `Hidden strip light, ${p.strip.metres} metres`]), `Light colour: ${TONES[st.tone][0]} ${TONES[st.tone][1]}`, 'Please tell me the sizes and the price.'].filter(Boolean).join('\n'); };
   const shot = () => new Promise(ok => { sc.clean = true; const s = st.sel; st.sel = null; render(); st.sel = s; cv.toBlob(b => { paint(); ok(b); }, 'image/jpeg', .9); });
   async function save() { const b = await shot(), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'my-room-aylin-lights.jpg'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); toast('The picture is saved on your device.'); }
   const size1 = (i, k) => { if (st.photo) i.s = clamp(i.s * k, .015, .95); else { i.sized = true; const l = L(i.d), same = i.wall ? st.items.filter(z => z.d === i.d) : [i]; same.forEach(z => { const r = z.drop - z.w / l.r; z.w = clamp(z.w * k, .25, Math.min(st.W * .9, (st.H - 1) * l.r)); if (!z.wall) z.drop = z.w / l.r + Math.max(0, r); inside(z); }); } };
@@ -250,7 +267,7 @@ window.Planner = (() => {
   function resize(to) { const a = to.W / st.W, b = to.D / st.D, c = to.H / st.H; Object.assign(st, to); for (const i of st.items) { if (i.wall) { i.u *= i.wall === 'front' ? a : b; i.y *= c; } else { i.x *= a; i.z *= b; if (!i.sized) i.w = fitHang(i.d); i.drop = Math.max(i.w / L(i.d).r, st.H > 12 ? P0().lamp.drop * .6 : 0); } inside(i); } }
   // Which wall, and where on it, a point of the screen shows.
   function toWall(px, py) {
-    const a = at(0, 0, st.D)[0], b = at(st.W, 0, st.D)[0], cx = sc.cw / 2; let wall = px < a ? 'left' : px > b ? 'right' : 'front', k = at(0, 0, st.D)[2], u;
+    const a = at(0, 0, st.D)[0], b = at(st.W, 0, st.D)[0], cx = sc.cw / 2; let wall = out() ? 'front' : px < a ? 'left' : px > b ? 'right' : 'front', k = at(0, 0, st.D)[2], u;
     if (wall === 'front') u = (px - cx) / k + st.W / 2; else { k = Math.abs(px - cx) / (st.W / 2); const z = sc.near * sc.c / k - sc.c; u = wall === 'left' ? z : st.D - z; }
     return { wall, u, y: st.H / 2 - (py - sc.ch / 2) / k };
   }
@@ -276,7 +293,7 @@ window.Planner = (() => {
     if (first) { start(); first = false; } root = el; el.innerHTML = shell(); cv = $('#pl-cv', el); shape(); touch(); let t;
     el.onclick = e => { const b = e.target.closest('[data-pl]'); if (b) DO[b.dataset.pl]?.(b); };
     el.onsubmit = e => e.preventDefault(); $('#pl-file', el).onchange = e => { load(e.target.files[0]); e.target.value = ''; };
-    el.addEventListener('change', e => { if (e.target.id !== 'pl-type') return; st.type = e.target.value; [st.W, st.D, st.H] = TYPES[st.type].slice(2); start(); ui('size bar pick plan'); });
+    el.addEventListener('change', e => { if (e.target.id !== 'pl-type') return; st.type = e.target.value; if (!out() && st.tab === 'wall') st.tab = 'hang'; [st.W, st.D, st.H] = TYPES[st.type].slice(2); start(); ui('size bar pick plan'); });
     el.addEventListener('input', e => { if (!/^pl-[WDH]$/.test(e.target.id)) return; clearTimeout(t); const to = {}; let bad = '';
       for (const k of ['W', 'D', 'H']) { const i = $('#pl-' + k), v = Math.round(parseFloat(i.value) * 2) / 2, ok = v >= +i.min && v <= +i.max; i.setAttribute('aria-invalid', !ok); if (ok) to[k] = v; else bad ||= `Please enter ${i.min} to ${i.max} feet.`; }
       $('#pl-err').textContent = bad || 'All sizes in feet.'; $('#pl-err').classList.toggle('bad', !!bad); if (!bad) t = setTimeout(() => { resize(to); ui('bar pick plan'); }, 250); });

@@ -197,10 +197,15 @@ class Site:
         title, desc = x.get("title") or s["seoTitle"], (x.get("desc") or s["seoDesc"]).replace("\n", " ")
         if len(desc) > 165:
             desc = desc[:165].rsplit(" ", 1)[0].rstrip(",.") + "."
+        # The big first picture of the home page comes right after the scripts (they have high priority, this does not),
+        # unless the owner put his own picture there or hid that part.
+        top = next((h for h in s.get("home") or [] if h.get("k") == "hero"), {})
+        first = not x["path"] and index and not top.get("media") and top.get("on", True) is not False
         url, image = base + self.at(x["path"]), self.full(x.get("img") or "static/logo-512.png")
         tag = lambda k, v: f'<meta property="{k}" content="{e(v)}">'
         n = f' nonce="{nonce}"' if nonce else ""
         return (f'<!--seo--><title>{e(title)}</title><base href="/"><meta name="description" content="{e(desc)}">'
+                + ('<link rel="preload" as="image" href="static/slides/royal-600.webp" media="(max-width:760px)"><link rel="preload" as="image" href="static/slides/royal.webp" media="(min-width:761px)">' if first else "")
                 + (f'<link rel="canonical" href="{e(url)}">' if index else '<meta name="robots" content="noindex">')
                 + tag("og:site_name", "Aylin Lights") + tag("og:locale", "en_PK") + tag("og:type", "product" if x["path"].startswith("p/") else "article" if x["path"].startswith("guide/") else "website") + tag("og:title", title)
                 + tag("og:description", desc) + tag("og:url", url) + tag("og:image", image) + '<meta name="twitter:card" content="summary_large_image">'
