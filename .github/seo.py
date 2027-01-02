@@ -214,4 +214,4 @@ class Site:
     @staticmethod
     def first(x):
         """Plain text that is on the page before the shop itself opens."""
-        return f'<!--first--><div class="first"><a href="/">Aylin Lights and Power Supply</a>{x.get("body", "")}</div><!--/first-->'
+        return f'<!--first--><div class="first"><div class="load" role="status"><img src="/static/logo-192.webp" width="132" height="132" alt=""><p>Where every room tells a story of light</p><small>One moment, we are switching on the lights for you</small></div><a href="/">Aylin Lights and Power Supply</a>{x.get("body", "")}</div><!--/first-->'
