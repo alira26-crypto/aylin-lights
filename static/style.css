@@ -199,3 +199,6 @@ body{--bar:0px}body:has(.build){--bar:42px}.top{top:var(--bar)}@media(max-width:
 .totop{position:fixed;right:18px;bottom:80px;z-index:18;width:50px;height:50px;display:grid;place-items:center;border-radius:50%;background:var(--gold);color:#0b0a08;box-shadow:0 4px 18px #0008}.totop:hover{background:var(--hot)}
 .top nav a.tr{color:var(--hot);font-weight:500}.top .tryb{min-height:44px;padding:0 16px;align-items:center;border-radius:3px;background:var(--gold);color:#0b0a08;font-weight:500;white-space:nowrap}@media(max-width:760px){.top .tryb{order:10;margin-right:8px}.find{flex:1 1 140px;width:auto;min-width:0}.find input{min-width:0}}
 @media(max-width:370px){.top{column-gap:2px}.top .ib{width:38px;min-width:38px}.top .tryb{padding:0 12px}}
+/* Find us everywhere: each card is only as wide as its code, all in the centre, and nothing changes colour under the cursor */
+.nets{text-align:center}.nets ul{justify-content:center;gap:28px 36px}.nets li{flex:0 0 190px!important;min-width:0}.nets li a,.nets li a:hover{background:none;color:inherit;padding:0}.nets .qr{max-width:none}
+@media(max-width:480px){.nets ul{gap:24px 20px}.nets li{flex-basis:calc(50% - 10px)!important;max-width:190px}}
