@@ -5,7 +5,7 @@ const small = u => String(u || '').replace(/^(media\/[a-f0-9]+)\.webp$/, '$1-600
 const DRIVE = /^https:\/\/drive\.google\.com\/file\/d\/([\w-]{20,60})\/view$/; // added in admin: a job copies it to media/ (see site/live_repo)
 const src = u => DRIVE.test(u || '') ? `media/${u.match(DRIVE)[1]}.mp4` : /^(media\/|static\/|\/_blob\/|blob:|https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+(=w\d+)?$)/.test(u || '') ? h(u) : '';
 const link = u => /^https:\/\//.test(u || '') ? h(u) : '#';
-const ICON = { insta: '<rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/>',
+const ICON = { up: '<path d="M12 20V4M5 11l7-7 7 7"/>', insta: '<rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/>', cart: '<path d="M6 8h12l1 13H5zM9 8V6a3 3 0 0 1 6 0v2"/>', x: '<path d="M5 5l14 14M19 5 5 19"/>',
   menu: '<path d="M3 7h18M3 12h18M3 17h18"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', left: '<path d="m15 5-7 7 7 7"/>', right: '<path d="m9 5 7 7-7 7"/>',
   chat: '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.800z"/><path d="M9 9.500c0 3 2.500 5.500 5.500 5.500"/>', share: '<path d="M12 15V4M8 7l4-4 4 4M5 12v8h14v-8"/>', power: '<path d="M12 3v9M6.500 7a8 8 0 1 0 11 0"/>',
@@ -154,12 +154,12 @@ function insta() { const v = films(sec('videos')), n = nets().length ? netBox(se
 function footer(home) {
   const s = S.settings;
   return `${home ? '' : askBox()}
-  <footer><div class="fb"><img src="static/logo-512.webp" width="150" height="150" alt="Aylin Lights and Power Supply" loading="lazy"><p>Lighting your home, charging your life</p></div>
+  <footer><div class="fb"><img src="static/logo-512.webp" width="150" height="150" alt="Aylin Lights and Power Supply" loading="lazy"><p>Lighting your home, powering your moments</p></div>
   <div><h3>Shop</h3><a href="#shop">All lights</a>${SRV ? `<a href="${BASE}designs/">Designs</a>` : ''}<a href="#catalog">Catalogs</a>${cats().slice(0, 6).map(c => `<a href="#c-${h(c.id)}">${h(c.name)}</a>`).join('')}</div>
   <div><h3>Help</h3>${api.still ? '' : '<a href="#track">Track your order</a>'}<a href="#help">Delivery and contact</a><a href="#room">Try lights in your room</a><a href="#guide">Lighting guides</a><a href="#tones">Choose a light colour</a><a href="#saved">Saved lights</a><a href="#privacy">Privacy policy</a></div>
   <div><h3>Contact</h3><a href="tel:${h((s.phone || '').replace(/\s/g, ''))}">${h(s.phone)}</a><a href="mailto:${h(s.email)}">${h(s.email)}</a><span>${h(s.address)}</span>
   <p class="soc">${nets().map(([k, n]) => `<a target="_blank" rel="noopener" href="${link(s[k])}">${n}</a>`).join('')}</p></div></footer>
-  <aside aria-label="Chat"><a class="float" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" href="${h(wa('Hello Aylin Lights'))}">${ic('chat')}<span>WhatsApp</span></a></aside>`;
+  <button class="totop" data-a="top" aria-label="Back to the top" hidden>${ic('up')}</button><aside aria-label="Chat"><a class="float" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" href="${h(wa('Hello Aylin Lights'))}">${ic('chat')}<span>WhatsApp</span></a></aside>`;
 }
 
 /* ---------- the room ---------- */
@@ -462,13 +462,15 @@ function draw() {
   document.body.className = '';
   const view = r.startsWith('p-') ? V.product(r.slice(2)) : r.startsWith('c-') ? V.shop(r.slice(2)) : r === 'shop' ? V.shop() : r === 'sale' ? V.shop(null, true) : r === 'catalog' ? V.catalog() : r.startsWith('guide') ? V.guide(r.slice(6)) : r === 'tones' ? V.home() : (['checkout', 'done', 'track', 'saved', 'account', 'help', 'privacy', 'room', 'lost'].includes(r) ? V[r]() : V.home());
   $('#app').innerHTML = `${header()}<main id="main" tabindex="-1">${view}</main>${footer(HOMES.test(r))}`;
-  wire($('#app')); frame(); show(); spotlight(); codes(); if (r === 'room') openPlanner(); if (cur.open && r === 'p-' + cur.open) fullDetails();
+  wire($('#app')); upBtn(); frame(); show(); spotlight(); codes(); if (r === 'room') openPlanner(); if (cur.open && r === 'p-' + cur.open) fullDetails();
   if (last !== r) { shut(); if (r === 'tones') $('#tones').scrollIntoView(); else if (last !== undefined) { scrollTo(0, stepped ? 0 : spots[r] || 0); if (stepped) $('#main').focus({ preventScroll: true }); } stepped = false; }
   const p = r.startsWith('p-') && P(r.slice(2)), c = r.startsWith('c-') && S.categories.find(c => c.id === r.slice(2)), gd = r.startsWith('guide') && (GUIDES.find(g => g.id === r.slice(6)) || { title: 'Lighting guides' });
   document.title = p ? `${p.name} price in Pakistan | Aylin Lights` : c ? `${CAT_TEXT[c.id]?.title || c.name + ' price in Pakistan'} | Aylin Lights` : r === 'shop' ? 'All lights with prices in Pakistan | Aylin Lights' : r === 'sale' ? 'Lights on sale in Pakistan | Aylin Lights' : r === 'help' ? 'Help, delivery and contact | Aylin Lights' : r === 'room' ? 'Try lights in your room: how many lights fit? | Aylin Lights' : r === 'privacy' ? 'Privacy policy | Aylin Lights' : r === 'catalog' ? 'Light catalogs 2027: fanoos, wall and vanity | Aylin Lights' : gd ? `${gd.title} | Aylin Lights` : S.settings.seoTitle || 'Aylin Lights & Power Supply';
   last = r;
 }
 const frame = () => { for (const s of $$('.room')) s.setAttribute('viewBox', innerWidth < 760 ? '690 0 720 900' : '0 0 1600 900'); for (const b of $$('.igbox')) b.style.setProperty('--k', b.clientWidth / 1000); };
+const upBtn = () => { const b = $('.totop'); if (b) b.hidden = scrollY < 700; };
+addEventListener('scroll', upBtn, { passive: true });
 addEventListener('resize', () => { frame(); const t = $('#track'); if (t) t.scrollTo({ left: slideNow(t) * t.clientWidth }); });
 function openPlanner() { if (window.Planner) return Planner.open($('#planner')); if ($('#pljs')) return; const s = document.createElement('script'); s.id = 'pljs'; s.src = 'static/room.js' + (window.ROOMV ? '?v=' + ROOMV : ''); s.onload = () => $('#planner') && Planner.open($('#planner')); s.onerror = () => { s.remove(); toast('This page did not load. Please refresh it.', true); }; document.body.append(s); }
 function openAdmin() { if (top !== self && !api.preview) return $('#app').innerHTML = '<p class="wrap">Please open admin in its own window.</p>'; /* no other website may show our admin inside its page */ clearInterval(timer); clearInterval(flowTimer); if (window.Admin) return Admin.open(); const s = document.createElement('script'); s.src = 'static/admin.js' + (window.ADMINV ? '?v=' + ADMINV : ''); s.onload = () => Admin.open(); s.onerror = () => toast('The admin did not load. Please refresh the page.', true); document.body.append(s); }
@@ -477,6 +479,7 @@ const keep = fn => { const v = $$('#reel video').find(x => !x.paused), y = scrol
   const n = v && $$('#reel video').find(e => e.getAttribute('src') === v.getAttribute('src')); if (n) { n.replaceWith(v); v.play().catch(() => {}); } };
 
 const A = {
+  top() { scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); $('#main').focus({ preventScroll: true }); },
   menu: () => openLayer(`<div class="sh"><h2>Menu</h2><button class="ib" data-a="shut" aria-label="Close menu">${ic('x')}</button></div><nav class="mn"><a href="#shop">All lights</a>${cats().map(c => `<a href="#c-${h(c.id)}">${h(c.name)}</a>`).join('')}<a href="#catalog">Catalogs</a><a href="#room">Try lights in your room</a><a href="#saved">Saved lights</a>${api.still ? '' : '<a href="#track">Track order</a>'}<a href="#help">Help</a></nav>`, 'left'),
   cart: drawCart, shut,
   sw() { lit = !lit; $('.hero').classList.toggle('off', !lit); $('.sw').setAttribute('aria-pressed', lit); $('.sw span').textContent = lit ? 'Switch off' : 'Switch on'; },
