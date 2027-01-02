@@ -150,7 +150,7 @@ function films(x) {
   const l = reels(), s = S.settings; let n = 0; if (!l.length) return '';
   return rail(h(x.title), l.map(x => { const pic = `<img src="${src(small(x.img))}" alt="" width="379" height="677" loading="lazy" decoding="async">`; return x.video ? `<button class="reelc" data-a="watch" data-i="${n++}"><i>${pic}<em class="playb">${ic('play')}</em></i><b>${h(x.title)}</b><span>Play video</span></button>` : `<a class="reelc" target="_blank" rel="noopener" href="${link(x.url)}"><i>${pic}</i><b>${h(x.title)}</b><span>Watch on Instagram</span></a>`; }).join(''), s.ig ? `<a target="_blank" rel="noopener" href="${link(s.ig)}">Follow ${h(handle(s.ig))}</a>` : '', '', words(x));
 }
-const netBox = x => `<div class="wrap nets"><h2>${h(x.title)}</h2>${x.text ? `<p>${h(x.text)}</p>` : ''}<ul>${nets().map(([k, n]) => `<li><a target="_blank" rel="noopener" href="${link(S.settings[k])}"><i class="qr" data-qr="${h(S.settings[k])}"></i><b>${n}</b><span>${h(handle(S.settings[k]))}</span></a></li>`).join('')}</ul></div>`;
+const netBox = x => `<div class="wrap nets"><h2>${h(x.title)}</h2>${x.text ? `<p>${h(x.text)}</p>` : ''}<ul>${nets().map(([k, n]) => `<li><a target="_blank" rel="noopener" href="${link(S.settings[k])}"><i class="qr" data-qr="${h(S.settings[k])}"></i><b>${n}</b><span>${h({ fb: 'Aylinlights', wa: 'Aylin lights and power supply' }[k] || handle(S.settings[k]))}</span></a></li>`).join('')}</ul></div>`;
 function insta() { const v = films(sec('videos')), n = nets().length ? netBox(sec('social')) : ''; return v || n ? `<div class="social">${v}${n}</div>` : ''; }
 function footer(home) {
   const s = S.settings;
